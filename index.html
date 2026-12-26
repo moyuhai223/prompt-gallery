@@ -35,22 +35,33 @@ body.dark{--panel:#1b1b1e;--selected:#303034;--secondary:#c7c7ce}
 #strip{padding-bottom:4px;gap:10px;scroll-snap-type:x proximity}.thumb{width:118px;scroll-snap-align:start;cursor:grab}.thumb img{width:100%;height:90px}.thumb.dragOver img{outline:3px solid #698cfa;outline-offset:-3px}.thumb .thumbTools{display:flex;gap:2px;align-items:center;margin-top:5px;justify-content:center}.thumb .thumbTools button{position:static;width:27px;height:31px;border-radius:8px;background:var(--soft);color:var(--ink)}.thumb .thumbTools button.coverBtn{flex:1;font-size:12px;white-space:nowrap}.thumb .thumbTools button:disabled{cursor:default;opacity:.38}.thumb .thumbTools button.isCover{color:var(--bg);background:var(--ink);opacity:1}.thumb .thumbTools button:not(:disabled):hover{background:var(--selected)}.thumb .removePic{top:5px;right:5px;width:25px;height:25px}.thumb .removePic svg{height:15px}.thumb .thumbTools svg{width:16px}
 #history{width:100%;border-radius:12px;padding:12px 14px;background:var(--soft);justify-content:flex-start;gap:10px;font-size:14px;font-weight:550}#history svg:last-child{margin-left:auto}#history:hover{background:var(--selected)}#history svg{width:18px}.archive{padding:0 28px 24px;max-width:990px;overflow:auto;overscroll-behavior:contain}.archive header{padding:21px 0 18px;z-index:2;background:var(--bg);border:0}.archive h2{font-size:23px;letter-spacing:-.03em}.archive .tiny{font-size:13px;line-height:1.6}.compareTools{display:flex;gap:18px;align-items:center;margin-bottom:20px}.compareTools select{min-width:0;flex:1;padding:11px 13px;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:12px;font-size:14px}.compareTools label{display:flex;align-items:center;white-space:nowrap;gap:3px;font-size:13px}.compareTools input{accent-color:var(--ink)}.twoUp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.abPic{position:relative;min-width:0}.abPic img{display:block;width:100%;height:clamp(160px,31dvh,335px);border-radius:14px;object-fit:contain;background:var(--soft)}.abLabel{display:flex;gap:9px;align-items:center;font-size:13px;margin:0 0 9px}.abLabel strong{font-weight:600;white-space:nowrap}.abLabel span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--muted)}.abNav{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:#141414b0;color:white;border-radius:50px;font-size:12px;white-space:nowrap}.abNav button{height:30px;width:30px}.abNav button:hover{color:white;background:#fff3}.abNav svg{width:15px}.abRow{border-bottom:1px solid var(--line);padding:15px 0}.abRow h3{font-size:12px;color:var(--muted);margin:0 0 7px;display:flex;align-items:center;gap:8px;font-weight:550}.abRow.changed h3:after{content:'不同';color:#1260ab;background:#e7f2ff;border-radius:5px;padding:1px 5px;font-size:11px}.abRow p{overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.7;font-size:14px}.archiveFoot{gap:12px;padding-top:18px}#compareEmpty{padding:45px 16px;text-align:center;max-width:490px;margin:auto}#trashDialog{max-width:650px}#trashList{margin-top:15px}.deletedWork{display:flex;align-items:center;gap:13px;border-top:1px solid var(--line);padding:14px 0}.deletedWork img{width:66px;height:62px;object-fit:cover;border-radius:11px}.deletedWork .trashInfo{flex:1;min-width:0}.deletedWork strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.deletedWork button{font-size:13px;white-space:nowrap}.trashEmpty{padding:54px 0;text-align:center;color:var(--muted)}
 @media(max-width:680px){.archive{padding:0 15px 17px;width:96vw}.archive header{padding:13px 0}.archive h2{font-size:20px}.twoUp{gap:10px}.compareTools{gap:7px;margin-bottom:12px}.compareTools select{padding:10px 5px;font-size:13px}.compareTools label{font-size:12px}.abPic img{height:clamp(135px,42vw,235px);border-radius:10px}.abRow p{font-size:13px}.abLabel{flex-direction:column;gap:2px;align-items:flex-start}.abLabel span{max-width:100%;font-size:12px}.deletedWork{gap:9px}.deletedWork img{width:45px;height:50px}.deletedWork .ghost{padding:0 9px}.deletedWork strong{font-size:14px}.deletedWork .tiny{font-size:11px}.archiveFoot .tiny{font-size:12px}.archiveFoot{align-items:center}.thumb{width:124px}.thumb .thumbTools button{height:36px;width:30px}}
+.brand{min-width:0}.brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.04em}.brand img,.brand svg{flex:none}.brand img+svg{display:none}.brand img,#logoPreview{object-fit:contain;border-radius:8px}
+.flow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.flow>*{min-width:0}.inset,#batchBar{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:16px;overflow-wrap:anywhere;font-size:14px}
+#batchBar{display:grid;gap:14px;margin-bottom:22px}#batchBar input{flex:1 1 165px}#batchBar select{width:auto;max-width:185px}#batchBar .ghost,#batchBar .primary{min-height:38px;padding:0 14px}#batchToggle,#pickAll,#batchEnd,#openTemplates,#metaApply,#clearLogo{font-size:13px;font-weight:550;color:var(--secondary);padding:5px 9px;border-radius:9px;background:var(--soft)}#batchToggle[aria-pressed=true],#pickAll,#batchEnd,#metaApply{background:var(--ink);color:var(--bg)}
+.art .pickDot{position:absolute;top:12px;left:12px;display:grid;place-items:center;background:#fffe;width:25px;height:25px;border:2px solid white;box-shadow:0 1px 6px #0003;border-radius:50%;color:white;font-size:15px;font-weight:bold}.art[aria-pressed=true] .pickDot{background:#151519}.art[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+#batchBar input,#batchBar select,#templateDialog textarea,#templateDialog select,#metaInfo select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;font:inherit;padding:10px 12px;max-width:100%;min-width:0}#templateDialog textarea{resize:vertical}#tplVars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:10px}#tplVars:empty{display:none}#tplPreview,#metaText{white-space:pre-wrap;max-height:135px;overflow:auto;line-height:1.6}#metaInfo{margin-top:12px}#metaText{margin-top:8px}#metaSelect{flex:1}#openTemplates{margin-left:auto}#templateForm,#siteForm,#userForm{grid-template-columns:minmax(0,1fr)}#templateDialog{width:min(94vw,560px)}#tplDelete{margin-right:auto}#tplPreview:before{content:'预览';display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+#userDialog{width:min(94vw,615px)}.adminHead{padding:25px 26px 0}.adminTabs{border-bottom:1px solid var(--line);margin:0 26px;gap:22px}.adminTabs button{font-size:14px;padding:12px 0;border-radius:0;color:var(--muted);border-bottom:2px solid transparent}.adminTabs [aria-pressed=true]{font-weight:600;color:var(--ink);border-color:currentColor}#usageSummary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:20px 26px 10px}#usageSummary>div{padding:14px;background:var(--soft);border-radius:14px}#usageSummary b{display:block;font-size:clamp(16px,2vw,22px);letter-spacing:-.03em}#storagePane{padding:24px 26px}#usageList{display:grid;gap:18px;margin-bottom:24px}#usageList b{overflow-wrap:anywhere}#usageList progress{display:block;width:100%;height:7px;margin:6px 0;accent-color:var(--ink)}#chooseLogo{cursor:pointer;display:inline-flex;align-items:center;justify-content:center}#userDialog .accountRow{flex-wrap:wrap}#userDialog .accountRow span{min-width:60px;flex:1}#members:empty{display:none}
+@media(max-width:550px){#batchToggle{font-size:12px;padding:4px 6px}#batchBar{padding:12px}#batchBar .flow{gap:7px}#batchBar select,#batchBar input{width:100%;max-width:100%;flex-basis:100%}#userDialog form,#templateDialog form,#storagePane{padding:18px}.adminHead{padding:18px 18px 0}#usageSummary{padding:18px 14px 6px}#usageSummary>div{padding:10px 7px}.adminTabs{margin:0 18px;gap:17px}.adminTabs button{font-size:13px}#tplVars{grid-template-columns:1fr}.mini .flow{gap:8px}#templateForm .ghost,#templateForm .primary{padding:0 11px}.tools .modes{gap:0}}
 </style></head><body>
 <aside id="rail" aria-label="作品导航">
-<div class="between railtop"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 1h4l13 7-15 8L1 8zM1 12l15 8 15-8v5l-15 8-15-8zM1 21l15 8 15-8v4l-15 7-15-7z"/></svg>Prompt.</div><button id="fold" class="ico" aria-label="收起侧栏" title="收起侧栏" data-i="panel"></button></div>
+<div class="between railtop"><div class="brand"><!--site-logo--><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 1h4l13 7-15 8L1 8zM1 12l15 8 15-8v5l-15 8-15-8zM1 21l15 8 15-8v4l-15 7-15-7z"/></svg><span>Prompt.</span></div><button id="fold" class="ico" aria-label="收起侧栏" title="收起侧栏" data-i="panel"></button></div>
 <nav aria-label="作品库"><button id="all" data-i="library">全部作品<small id="total"></small></button><button id="fav" data-i="heart">我的收藏<small id="nFav"></small></button><button id="trash" data-i="trash">回收站<small id="nTrash"></small></button></nav>
 <div class="catlabel between">作品分类<button class="ico" title="管理分类" aria-label="管理分类" id="manageCat" data-i="plus"></button></div><div id="filters"></div>
-<div class="railend"><span data-i="drive"><b id="who">个人账号</b></span><div class="pos"><button class="ico" aria-label="更多设置" data-i="more" id="settings"></button><div class="menu" id="prefs" hidden><button id="accounts" hidden>账号管理</button><button id="security">修改密码</button><button id="theme">深色模式</button><button id="examples">隐藏示例作品</button><hr><button id="backup">导出作品备份</button><button id="restore">导入作品备份</button><hr><button id="logout">退出登录</button><div class="tiny" style="padding:6px 14px">Prompt · 1.1.0-rc.1</div></div></div></div></aside>
+<div class="railend"><span data-i="drive"><b id="who">个人账号</b></span><div class="pos"><button class="ico" aria-label="更多设置" data-i="more" id="settings"></button><div class="menu" id="prefs" hidden><button id="accounts" hidden>管理后台</button><button id="security">修改密码</button><button id="theme">深色模式</button><button id="examples">隐藏示例作品</button><hr><button id="backup">导出作品备份</button><button id="restore">导入作品备份</button><hr><button id="logout">退出登录</button><div class="tiny" style="padding:6px 14px">Prompt · 1.2.0-rc.1</div></div></div></div></aside>
 <div id="veil" hidden></div>
 <main id="workspace">
 <div class="toolbar"><button id="unfold" class="ico" aria-controls="rail" aria-label="展开侧栏" title="展开侧栏" data-i="panel"></button>
 <div class="searchbox" id="searchbox"><button id="search" aria-label="搜索作品" data-i="search"></button><input type="search" id="query" aria-label="搜索" placeholder="搜索作品、提示词、标签或模型" autocomplete="off"><kbd id="shortcut">Ctrl K</kbd><button class="ico" id="stop" aria-label="清除搜索" data-i="close" hidden></button></div>
 <button id="add" class="primary" data-i="plus">新建作品</button></div>
 <p class="alert" hidden id="alert"></p>
-<div class="tools"><div class="row"><h1 id="heading">我的作品</h1><span id="matches" aria-live="polite"></span></div><div class="row"><div class="pos"><button class="sort" id="sortBy"><span id="sortName">最新创建</span><span data-i="down" style="display:flex"></span></button><div class="menu" hidden id="sortMenu"><button>最新创建</button><button>最早创建</button><button>最近修改</button><button>按名称排序</button></div></div><div class="split"></div><div class="modes" role="group" aria-label="作品视图">
+<div class="tools"><div class="row"><h1 id="heading">我的作品</h1><span id="matches" aria-live="polite"></span></div><div class="row"><button id="batchToggle" hidden>多选</button><div class="pos"><button class="sort" id="sortBy"><span id="sortName">最新创建</span><span data-i="down" style="display:flex"></span></button><div class="menu" hidden id="sortMenu"><button>最新创建</button><button>最早创建</button><button>最近修改</button><button>按名称排序</button></div></div><div class="split"></div><div class="modes" role="group" aria-label="作品视图">
 <button class="ico" id="masonry" title="瀑布流视图" aria-label="瀑布流视图" data-i="masonry"></button>
 <button class="ico" id="compact" title="网格视图" aria-label="网格视图" data-i="large"></button>
 <button class="ico" id="list" title="列表视图" aria-label="列表视图" data-i="list"></button></div></div></div>
+<section id="batchBar" hidden aria-label="批量管理">
+ <div class="between"><div class="flow"><b id="pickedCount" aria-live="polite"></b><button id="pickAll">全选当前结果</button></div><button id="batchEnd">退出多选</button></div>
+ <div class="flow"><select id="batchCat" aria-label="批量分类"><option value="">移动到分类…</option></select><input id="batchTags" maxlength="180" aria-label="批量添加标签" placeholder="添加标签，用逗号分隔"><button id="batchApply" class="primary">应用</button><button id="batchLike" class="ghost">收藏</button><button id="batchUnlike" class="ghost">取消收藏</button><button id="batchTrash" class="danger">移入回收站</button></div>
+</section>
 <section id="gallery" class="grid" aria-label="作品列表"></section><footer class="between"><span id="count"></span><button id="hideSamples">隐藏示例作品</button></footer></main>
 <dialog id="detail" aria-label="作品详情"><div class="detailGrid"><div class="stage"><button id="magnify" aria-label="全屏查看图片"><img id="photo" alt="作品大图"></button><div class="arrows" id="pages"><button class="ico" id="prev" aria-label="上一张" data-i="left"></button><span id="page"></span><button class="ico" id="next" aria-label="下一张" data-i="right"></button></div></div><div class="side"><div class="between"><span class="tiny" id="info"></span><div class="row"><button class="heart ico" id="love" data-i="heart" aria-label="收藏"></button><button class="ico" aria-label="关闭详情" data-i="close" data-close></button></div></div><div><h2 id="title"></h2><p id="model" class="tiny"></p></div><div><h3>提示词</h3><p class="note" id="positive"></p></div><div id="extra"></div><button id="history" data-i="history">版本与对比<span data-i="right" style="display:flex;margin-left:auto"></span></button><div class="bottom between"><button class="danger" id="del">删除</button><div class="row"><button id="edit" class="ghost">编辑</button><button id="copy" class="primary" data-i="copy">复制提示词</button></div></div></div></div></dialog>
 <dialog id="compareDialog" class="archive" aria-labelledby="compareTitle">
@@ -66,8 +77,30 @@ body.dark{--panel:#1b1b1e;--selected:#303034;--secondary:#c7c7ce}
   <div id="trashList"></div>
 </dialog>
 <dialog id="zoom" aria-label="全屏预览"><img id="big" alt="全屏图片"><button class="ico" data-i="close" aria-label="退出全屏" data-close></button></dialog>
-<dialog id="editor" aria-label="作品编辑器"><form id="form"><div class="between"><h2 id="formTitle">新建作品</h2><button class="ico" type="button" aria-label="关闭编辑器" data-i="close" data-close></button></div><div class="fields"><div class="full"><button type="button" class="drop" id="drop" data-i="upload">选择或拖入效果图片<span class="tiny">第一张为封面，可拖动排序 · 最多 20 张，单张不超过 30 MB</span></button><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden id="files"><div id="strip" class="strip"></div></div><label>作品名称<input id="name" placeholder="给作品起个名字" required maxlength="90"></label><label>分类<select id="cat"></select></label><label class="full">提示词<textarea required id="prompt" rows="4" placeholder="输入生成图片时使用的提示词…"></textarea></label><label class="full">使用模型（选填）<input id="engine" placeholder="输入模型名称或版本"></label><label class="full">标签（选填）<input id="tags" maxlength="180" placeholder="多个标签用逗号分隔，例如：清晨，海边"></label><details class="full" id="opts"><summary>反向提示词、参数与备注</summary><label>反向提示词<textarea id="negative" rows="2"></textarea></label><label>生成参数<input id="params" placeholder="尺寸、Seed、采样步数等"></label><label>创作备注<textarea id="memo" rows="2"></textarea></label></details></div><div class="between"><span class="tiny">仅当前账号可见</span><div class="row"><button type="button" class="ghost" data-close>取消</button><button class="primary" type="submit" id="save">保存作品</button></div></div></form></dialog>
-<dialog class="mini" id="userDialog" aria-label="账号管理"><form id="userForm"><div class="between"><h2>账号管理</h2><button type="button" class="ico" data-i="close" data-close aria-label="关闭"></button></div><div id="members"></div><label>账号<input id="accountName" autocomplete="off" required pattern="[a-zA-Z0-9_.\-]{3,40}" placeholder="3–40 位英文、数字、点、下划线或短横线"></label><label>初始密码 / 新密码<input id="accountPass" type="password" minlength="12" required autocomplete="new-password" placeholder="至少 12 个字符"></label><div class="row"><button class="ghost" type="button" id="cancelUser">清空</button><button class="primary" id="createUser">创建账号</button></div></form></dialog>
+<dialog id="editor" aria-label="作品编辑器"><form id="form"><div class="between"><h2 id="formTitle">新建作品</h2><button class="ico" type="button" aria-label="关闭编辑器" data-i="close" data-close></button></div><div class="fields"><div class="full"><button type="button" class="drop" id="drop" data-i="upload">选择或拖入效果图片<span class="tiny">第一张为封面，可拖动排序 · 最多 20 张，单张不超过 30 MB</span></button><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden id="files"><div id="strip" class="strip"></div>
+<section class="inset" id="metaInfo" hidden><div class="flow"><select id="metaSelect" aria-label="识别来源"></select><button type="button" id="metaApply">填入识别结果</button></div><div id="metaText" class="tiny"></div></section></div><label>作品名称<input id="name" placeholder="给作品起个名字" required maxlength="90"></label><label>分类<select id="cat"></select></label><div class="full"><div class="between"><label for="prompt">提示词</label><button type="button" id="openTemplates">提示词模板</button></div><label><textarea required id="prompt" rows="4" placeholder="输入生成图片时使用的提示词…" aria-label="提示词"></textarea></label></div><label class="full">使用模型（选填）<input id="engine" placeholder="输入模型名称或版本"></label><label class="full">标签（选填）<input id="tags" maxlength="180" placeholder="多个标签用逗号分隔，例如：清晨，海边"></label><details class="full" id="opts"><summary>反向提示词、参数与备注</summary><label>反向提示词<textarea id="negative" rows="2"></textarea></label><label>生成参数<input id="params" placeholder="尺寸、Seed、采样步数等"></label><label>创作备注<textarea id="memo" rows="2"></textarea></label></details></div><div class="between"><span class="tiny">仅当前账号可见</span><div class="row"><button type="button" class="ghost" data-close>取消</button><button class="primary" type="submit" id="save">保存作品</button></div></div></form></dialog>
+<dialog id="templateDialog" class="mini" aria-label="提示词模板">
+ <form id="templateForm">
+  <div class="between"><h2>提示词模板</h2><button type="button" class="ico" data-i="close" aria-label="关闭模板" data-close></button></div>
+  <select aria-label="选择模板" id="tplPick"></select>
+  <label>模板名称<input id="tplName" maxlength="40" placeholder="例如：旅行摄影" required></label>
+  <label>模板内容<textarea id="tplBody" rows="4" maxlength="6000" placeholder="{{主体}}，{{光线}}，35mm 胶片质感" required></textarea><span class="tiny">用 {{变量名}} 留出可替换的内容。变量值不会写入模板。</span></label>
+  <div id="tplVars"></div><div id="tplPreview" class="inset"></div>
+  <div class="flow"><button type="button" id="tplDelete" class="danger">删除</button><button class="ghost" id="tplSave">保存模板</button><button type="button" class="primary" id="tplUse">填入提示词</button></div>
+ </form>
+</dialog>
+<dialog class="mini" id="userDialog" aria-label="管理后台">
+ <div class="between adminHead"><h2>管理后台</h2><button type="button" class="ico" data-i="close" data-close aria-label="关闭"></button></div>
+ <div id="usageSummary"></div>
+ <div class="flow adminTabs"><button id="usersTab" aria-pressed="true">账号管理</button><button id="storageTab">媒体用量</button><button id="siteTab">站点设置</button></div>
+ <div id="storagePane" hidden><div id="usageList"></div><p class="tiny">统计库内原图与缩略图，包括历史、回收站和暂存图片，不含整站备份。</p></div>
+ <form id="siteForm" hidden>
+  <label>网站名称<input id="siteName" required maxlength="32" placeholder="Prompt."></label>
+  <div class="flow"><img id="logoPreview" alt="站点图标" hidden width="48" height="48"><label class="ghost" id="chooseLogo">上传 Logo<input id="siteLogo" hidden type="file" accept="image/png,image/jpeg,image/webp"></label><button type="button" id="clearLogo">恢复默认图标</button></div>
+  <p class="tiny">支持 PNG、JPEG、WebP（最高 2 MB）。名称和图标会显示在公开登录页与作品库。</p>
+  <div class="row"><button id="saveSite" class="primary">保存站点设置</button></div>
+ </form>
+<form id="userForm"><div id="members"></div><label>账号<input id="accountName" autocomplete="off" required pattern="[a-zA-Z0-9_.\-]{3,40}" placeholder="3–40 位英文、数字、点、下划线或短横线"></label><label>初始密码 / 新密码<input id="accountPass" type="password" minlength="12" required autocomplete="new-password" placeholder="至少 12 个字符"></label><div class="row"><button class="ghost" type="button" id="cancelUser">清空</button><button class="primary" id="createUser">创建账号</button></div></form></dialog>
 <dialog class="mini" id="passDialog" aria-label="修改密码"><form id="passForm"><div class="between"><h2>修改密码</h2><button type="button" class="ico" data-i="close" data-close aria-label="关闭"></button></div><label>当前密码<input type="password" required autocomplete="current-password" id="oldPass"></label><label>新密码<input type="password" required minlength="12" autocomplete="new-password" id="newPass" placeholder="至少 12 个字符"></label><button class="primary">保存并重新登录</button></form></dialog>
 <dialog class="mini" id="catDialog" aria-label="管理分类"><form id="catForm"><div class="between"><h2>管理分类</h2><button type="button" class="ico" data-i="close" data-close aria-label="关闭"></button></div><p class="tiny">内置分类保留。可在此添加、重命名或删除自己的分类。</p><div id="customList"></div><label>分类名称<input id="newCat" required maxlength="24" placeholder="例如：产品摄影"></label><button class="primary">保存分类</button></form></dialog>
 <input hidden type="file" id="importFile" accept="application/json,.json"><div role="status" id="toast" hidden></div>
@@ -212,7 +245,7 @@ const samples=[
 ];
 const cats=['全部','自然','人像','建筑','静物','艺术','其他'],press=(n,b)=>n.setAttribute('aria-pressed',!!b),val=id=>$(id).value.trim(),uid=()=>crypto.randomUUID();
 let items=[],prefs={custom:[],hidden:false,dark:false,large:false,favs:[]},category='全部',saved=false,sort=0,current,index=0,draft=[],editing,busy=0,timer;
-function toast(t){clearTimeout(timer);const n=$('toast');(document.querySelector('dialog.archive[open]')||document.querySelector('dialog[open]')||document.body).append(n);n.textContent=t;n.hidden=false;timer=setTimeout(()=>n.hidden=true,2700)}
+function toast(t){clearTimeout(timer);const n=$('toast');(document.querySelector('#templateDialog[open],dialog.archive[open]')||document.querySelector('dialog[open]')||document.body).append(n);n.textContent=t;n.hidden=false;timer=setTimeout(()=>n.hidden=true,2700)}
 let owner=0,rev=0,writing=false,bin=[];
 async function api(path,payload){
  const post=payload!==undefined,raw=payload instanceof Blob;
@@ -226,6 +259,7 @@ async function dbStart(){
  if(views.includes(s.prefs.view))prefs.view=s.prefs.view;
  if(Array.isArray(s.prefs.favs))prefs.favs=s.prefs.favs.filter(x=>typeof x==='string');
  prefs.custom=Array.isArray(s.prefs.custom)?s.prefs.custom.filter(x=>typeof x==='string'):[];
+ prefs.templates=Array.isArray(s.prefs.templates)?s.prefs.templates.filter(t=>typeof t?.name==='string'&&typeof t?.body==='string'):[];
  $('who').textContent=s.name;$('accounts').hidden=!s.admin;categories();render();
 }
 async function uploadImage(src){if(src.startsWith('/media/'))return src;if(!validSrc(src))throw Error('请选择 PNG、JPEG、WebP 或 GIF 图片');const blob=await (await fetch(src)).blob();if(blob.size>30*1024*1024)throw Error('单张图片不可超过 30 MB');return api('upload',blob)}
@@ -263,11 +297,14 @@ function layout(){
  });
 }
 new ResizeObserver(layout).observe(gallery);gallery.addEventListener('load',layout,true);window.addEventListener('resize',layout);
-function categories(){const selected=$('cat').value;cats.splice(7,Infinity,...prefs.custom);$('filters').replaceChildren();$('cat').replaceChildren();for(const [i,cat] of cats.slice(1).entries()){
+function categories(){
+ const prev=$('batchCat').value;$('batchCat').replaceChildren(new Option('移动到分类…',''));
+const selected=$('cat').value;cats.splice(7,Infinity,...prefs.custom);$('filters').replaceChildren();$('cat').replaceChildren();for(const [i,cat] of cats.slice(1).entries()){
  let b=el('button','');b.append(el('span','catText',cat));b.title=cat;b.insertAdjacentHTML('afterbegin',icon(['mountain','person','building','box','art','folder'][i]||'folder'));b.append(el('small',''));b.dataset.cat=cat;
  b.onclick=()=>{category=category===cat?'全部':cat;drawer(false);render();window.scrollTo(0,0)};
- $('filters').append(b);$('cat').add(new Option(cat,cat));
+ $('filters').append(b);$('cat').add(new Option(cat,cat));$('batchCat').add(new Option(cat,cat));
 }
+if(cats.includes(prev))$('batchCat').value=prev;
 if(cats.includes(selected)&&selected!=='全部')$('cat').value=selected;}
 function render(){
  document.body.classList.toggle('dark',prefs.dark);document.body.classList.toggle('folded',!!prefs.folded);
@@ -280,7 +317,10 @@ function render(){
  $('stop').hidden=!$('query').value;$('shortcut').hidden=!$('stop').hidden;
  for(const b of $('filters').children){press(b,category===b.dataset.cat);b.lastElementChild.textContent=scope.filter(r=>r.cat===b.dataset.cat).length}
 const q=val('query').toLowerCase(),g=$('gallery');g.replaceChildren();let show=items.concat(prefs.hidden?[]:samples).filter(r=>(!saved||liked(r))&&(category==='全部'||category===r.cat)&&[r.name,r.prompt,r.engine,r.cat,r.negative,r.params,r.memo,r.tags].join(' ').toLowerCase().includes(q));show.sort([(a,b)=>b.time-a.time,(a,b)=>a.time-b.time,(a,b)=>b.updated-a.updated,(a,b)=>a.name.localeCompare(b.name,'zh-CN')][sort]);
- for(let r of show){let card=el('article','card'),art=el('button','art'),pic=el('img','');pic.loading='lazy';pic.alt=r.name;pic.src=r.images[0]+(r.demo?'':'?thumb=1');if(r.pos)pic.style.objectPosition=r.pos;art.append(pic);if(r.images.length>1){let n=el('span','multi',r.images.length);n.insertAdjacentHTML('afterbegin',icon('copy'));art.append(n)}let meta=el('div','meta'),info=el('div',''),name=el('button','name',r.name),sub=el('div','sub');sub.append(el('span','',r.cat),el('span','','·'),el('span','',date(r.time)));let star=el('button','heart ico');star.innerHTML=icon('heart');star.setAttribute('aria-label',(liked(r)?'取消收藏':'收藏')+r.name);press(star,liked(r));star.onclick=()=>like(r);name.onclick=art.onclick=()=>openDetail(r);info.append(name,sub);if(r.tags)info.append(el('p','tagLine',r.tags.split(/[,，]+/).map(t=>'#'+t.trim()).join('  ')));if(mode==='list')info.append(el('p','excerpt',r.prompt));meta.append(info,star);card.append(art,meta);g.append(card)}
+ visibleWorks=show.filter(r=>!r.demo);$('batchToggle').hidden=!items.length||selecting;
+ if(selecting){show=visibleWorks;const valid=new Set(show.map(r=>r.id));for(const id of picked)if(!valid.has(id))picked.delete(id)}
+ selectionUI();
+ for(let r of show){let card=el('article','card'),art=el('button','art'),pic=el('img','');pic.loading='lazy';pic.alt=r.name;pic.src=r.images[0]+(r.demo?'':'?thumb=1');if(r.pos)pic.style.objectPosition=r.pos;art.append(pic);if(r.images.length>1){let n=el('span','multi',r.images.length);n.insertAdjacentHTML('afterbegin',icon('copy'));art.append(n)}let meta=el('div','meta'),info=el('div',''),name=el('button','name',r.name),sub=el('div','sub');sub.append(el('span','',r.cat),el('span','','·'),el('span','',date(r.time)));let star=el('button','heart ico');star.innerHTML=icon('heart');star.setAttribute('aria-label',(liked(r)?'取消收藏':'收藏')+r.name);press(star,liked(r));star.onclick=()=>like(r);name.onclick=art.onclick=()=>openDetail(r);info.append(name,sub);if(r.tags)info.append(el('p','tagLine',r.tags.split(/[,，]+/).map(t=>'#'+t.trim()).join('  ')));if(mode==='list')info.append(el('p','excerpt',r.prompt));meta.append(info,star);card.append(art,meta);if(selecting)bindSelection(r,art,name,star);g.append(card)}
  $('matches').textContent=show.length;layout();
  if(!show.length){let box=el('div','empty'),filtered=q||category!=='全部',btn=el('button','primary',filtered?'清除筛选':saved?'浏览作品':'新建作品');box.append(el('h2','',filtered?'没有找到匹配的作品':saved?'还没有收藏':'添加你的第一件作品'),el('p','',filtered?'试试其他关键词或分类。':saved?'点击作品下方的爱心即可收藏。':'保存一张效果图和它的提示词。'),btn);btn.onclick=()=>filtered?switchPage(saved):saved?switchPage(false):editor();g.append(box)}$('count').textContent=`${items.length} 件个人作品`+(prefs.hidden?'':'　·　9 件示例（Unsplash 摄影）');document.body.dataset.ready='true'}
 function switchPage(f){saved=f;category='全部';$('query').value='';render();window.scrollTo(0,0)}
@@ -292,7 +332,7 @@ function openDetail(r){current=r;index=0;page(0);$('info').textContent=r.cat+'�
 $('love').onclick=()=>like(current);$('prev').onclick=()=>page(-1);$('next').onclick=()=>page(1);$('magnify').onclick=()=>{$('big').src=current.images[index];$('zoom').showModal()};$('big').onclick=()=>$('zoom').close();$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(current.prompt);toast('提示词已复制')}catch{let s=getSelection();s.selectAllChildren($('positive'));toast('已选中，请按 Ctrl+C 复制')}};
 $('del').onclick=async()=>{if(confirm('将这件作品移入回收站？30 天内可以恢复。')&&await commit([],[current.id])){$('detail').close();toast('已移入回收站，30 天内可恢复')}};
 for(let b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();for(let d of document.querySelectorAll('dialog'))d.onclick=e=>{if(e.target===d)d.close()};
-document.addEventListener('keydown',e=>{if(document.querySelector('dialog.mini[open],dialog.archive[open]')||$('editor').open)return;if($('detail').open){if(e.key==='ArrowLeft')page(-1);if(e.key==='ArrowRight')page(1);return}if(e.key==='Escape'&&document.body.classList.contains('openRail')){drawer(false);return}if(e.key==='Escape'){closeMenus();$('stop').click()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('search').click()}});
+document.addEventListener('keydown',e=>{if(document.querySelector('dialog.mini[open],dialog.archive[open]')||$('editor').open)return;if($('detail').open){if(e.key==='ArrowLeft')page(-1);if(e.key==='ArrowRight')page(1);return}if(e.key==='Escape'&&document.body.classList.contains('openRail')){drawer(false);return}if(e.key==='Escape'&&selecting){selectionMode(false);return}if(e.key==='Escape'){closeMenus();$('stop').click()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('search').click()}});
 function editor(r){editing=r&&!r.demo?r:null;$('form').reset();$('opts').open=false;$('formTitle').textContent=editing?'编辑作品':'新建作品';draft=editing?[...r.images]:[];for(let k of ['name','prompt','engine','memo','params','negative','tags'])$(k).value=r?.[k]||'';$('cat').value=r?.cat||(category==='全部'?'自然':category);thumbs();$('editor').showModal();$('editor').scrollTop=0}
 $('add').onclick=()=>editor();$('edit').onclick=()=>{$('detail').close();editor(current)};
 let dragFrom=-1;
@@ -302,7 +342,7 @@ function moveImage(from,to){
  $('strip').children[to].scrollIntoView({block:'nearest',inline:'nearest'});
 }
 function thumbs(){
- $('strip').replaceChildren();dragFrom=-1;
+ syncMetadata();$('strip').replaceChildren();dragFrom=-1;
  draft.forEach((src,i)=>{
   const tile=el('div','thumb'),img=el('img',''),tools=el('div','thumbTools');
   tile.draggable=true;img.draggable=false;img.src=src.startsWith('/media/')?src+'?thumb=1':src;img.alt='预览 '+(i+1);
@@ -324,7 +364,9 @@ function thumbs(){
  });
 }
 const validSrc=s=>typeof s==='string'&&/^data:image\/(?:png|jpeg|webp|gif);base64,[a-zA-Z0-9+/]+=*$/.test(s);
-async function addImages(files){let batch=draft;busy++;$('save').disabled=true;try{for(let f of files){if(draft.length>=20){toast('最多 20 张图片');break}if(f.size>30*1024*1024){toast('图片超过 30 MB');continue}if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type)){toast('请选择 PNG、JPEG、WebP 或 GIF 图片');continue}try{let src=await new Promise((ok,fail)=>{let fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=fail;fr.readAsDataURL(f)});let pic=new Image();pic.src=src;await pic.decode();if(batch!==draft)break;draft.push(src);thumbs()}catch{toast('无法读取图片：'+f.name)}}}finally{$('save').disabled=!!(--busy)}}
+async function addImages(files){let batch=draft;busy++;$('save').disabled=true;try{for(let f of files){if(draft.length>=20){toast('最多 20 张图片');break}if(f.size>30*1024*1024){toast('图片超过 30 MB');continue}if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type)){toast('请选择 PNG、JPEG、WebP 或 GIF 图片');continue}try{let src=await new Promise((ok,fail)=>{let fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=fail;fr.readAsDataURL(f)});let pic=new Image();pic.src=src;await pic.decode();if(batch!==draft)break;
+ const m=await readPromptPNG(f).catch(()=>null);if(batch!==draft||draft.length>=20)break;
+ if(m)detected.set(src,m);draft.push(src);thumbs()}catch{toast('无法读取图片：'+f.name)}}}finally{$('save').disabled=!!(--busy)}}
 $('drop').onclick=()=>$('files').click();$('files').onchange=()=>{addImages([...$('files').files]);$('files').value=''};for(let k of ['dragover','dragleave','drop'])$('drop').addEventListener(k,e=>{e.preventDefault();$('drop').classList.toggle('over',k==='dragover');if(k==='drop')addImages([...e.dataTransfer.files])});document.addEventListener('paste',e=>{let files=[...e.clipboardData.files].filter(f=>f.type.startsWith('image/'));if(!files.length||$('detail').open||document.querySelector('dialog.mini[open],dialog.archive[open]'))return;e.preventDefault();if(!$('editor').open)editor();addImages(files)});
 $('form').onsubmit=async e=>{e.preventDefault();if(!draft.length)return toast('请先添加效果图片');if(!val('name')||!val('prompt'))return toast('请填写作品名称和提示词');let t=Date.now(),r={id:editing?.id||uid(),time:editing?.time||t,updated:t,star:editing?.star||false,images:[...draft]};for(let k of ['name','cat','prompt','engine','params','memo','negative','tags'])r[k]=val(k);$('save').disabled=true;try{if(await commit([r])){$('editor').close();if(!editing){sort=0;$('sortName').textContent='最新创建';switchPage(false)}toast('作品已保存')}}finally{$('save').disabled=false}};
 function showDialog(id){drawer(false);$(id).showModal()}
@@ -333,8 +375,8 @@ $('security').onclick=()=>{ $('passForm').reset();showDialog('passDialog') };
 $('passForm').onsubmit=async e=>{e.preventDefault();try{await api('password',{old:$('oldPass').value,password:$('newPass').value});location.replace('/')}catch(e){toast(e.message)}};
 async function members(){const list=await api('users');$('members').replaceChildren();for(let u of list){let row=el('div','accountRow'),t=el('span','',u.name+(u.admin?' · 管理员':u.disabled?' · 已停用':''));row.append(t);if(!u.admin){let toggle=el('button','ghost',u.disabled?'启用':'停用'),reset=el('button','ghost','重置密码');toggle.type=reset.type='button';toggle.onclick=async()=>{try{await api('users',{action:u.disabled?'enable':'disable',id:u.id});await members()}catch(e){toast(e.message)}};reset.onclick=()=>{$('accountName').value=u.name;$('accountName').disabled=true;$('userForm').dataset.id=u.id;$('createUser').textContent='保存新密码';$('accountPass').focus()};row.append(reset,toggle)}$('members').append(row)}}
 function clearUser(){$('userForm').reset();$('accountName').disabled=false;delete $('userForm').dataset.id;$('createUser').textContent='创建账号'}
-$('cancelUser').onclick=clearUser;$('accounts').onclick=async()=>{clearUser();showDialog('userDialog');try{await members()}catch(e){toast(e.message)}};
-$('userForm').onsubmit=async e=>{e.preventDefault();const id=Number($('userForm').dataset.id)||0;try{await api('users',{action:id?'reset':'create',id,name:val('accountName'),password:$('accountPass').value});clearUser();await members();toast(id?'已重置密码，原登录已失效':'账号已创建')}catch(e){toast(e.message)}};
+$('cancelUser').onclick=clearUser;$('accounts').onclick=async()=>{clearUser();adminTab('usersTab');$('siteTab').disabled=true;showDialog('userDialog');try{await Promise.all([members(),usage(true)])}catch(e){toast(e.message)}};
+$('userForm').onsubmit=async e=>{e.preventDefault();const id=Number($('userForm').dataset.id)||0;try{await api('users',{action:id?'reset':'create',id,name:val('accountName'),password:$('accountPass').value});clearUser();await Promise.all([members(),usage()]);toast(id?'已重置密码，原登录已失效':'账号已创建')}catch(e){toast(e.message)}};
 function customList(){const root=$('customList');root.replaceChildren();for(let c of prefs.custom){let row=el('div','accountRow'),rename=el('button','ghost','重命名'),del=el('button','ghost','删除');rename.type=del.type='button';row.append(el('span','',c),rename,del);root.append(row);rename.onclick=()=>{ $('newCat').value=c;$('catForm').dataset.from=c;$('newCat').focus()};del.onclick=async()=>{if(!confirm('删除分类「'+c+'」？其中的作品将移到「其他」。'))return;await changeCat(c,'')}}}
 async function changeCat(from,to){if(to===from)return;if(to&&(cats.includes(to)||to.length>24))return toast('分类重复或名称过长');let custom=prefs.custom.filter(c=>c!==from);if(to)custom.push(to);if(custom.length>80)return toast('最多支持 80 个自定义分类');const rows=items.filter(r=>r.cat===from).map(r=>({...r,cat:to||'其他'}));if(await commit(rows,[],{...prefs,custom})){if(category===from)category=to||'其他';render();$('catForm').reset();delete $('catForm').dataset.from;customList()}}
 $('manageCat').onclick=()=>{delete $('catForm').dataset.from;$('catForm').reset();customList();showDialog('catDialog')};$('catForm').onsubmit=e=>{e.preventDefault();const to=val('newCat');if(to)changeCat($('catForm').dataset.from||'',to)};
@@ -406,5 +448,129 @@ function showTrash(){
 }
 $('trash').onclick=()=>{showTrash();showDialog('trashDialog')};
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+// Metadata is keyed by the image, not its position in a sortable draft.
+const detected=new Map();
+function syncMetadata(){
+ const pick=$('metaSelect'),old=draft[Number(pick.value)];pick.replaceChildren();
+ for(const src of detected.keys())if(!draft.includes(src))detected.delete(src);
+ draft.forEach((src,i)=>{const m=detected.get(src);if(m)pick.add(new Option(`图片 ${i+1} · ${m.source}`,i))});
+ $('metaInfo').hidden=!pick.length;
+ if(old&&detected.has(old))pick.value=String(draft.indexOf(old));
+ previewMetadata();
+}
+function previewMetadata(){const m=detected.get(draft[Number($('metaSelect').value)]);$('metaText').textContent=m?[m.prompt,m.negative&&'反向：'+m.negative,m.engine,m.params].filter(Boolean).join('\n'):''}
+$('metaSelect').onchange=previewMetadata;
+$('metaApply').onclick=()=>{
+ const m=detected.get(draft[Number($('metaSelect').value)]);if(!m)return;
+ const fields=['prompt','negative','engine','params'].filter(k=>m[k]);
+ if(fields.some(k=>val(k)&&val(k)!==m[k])&&!confirm('识别结果将替换已填写的对应字段，继续吗？'))return;
+ for(const k of fields)$(k).value=m[k];
+ if(m.negative||m.params)$('opts').open=true;toast('已填入，请核对后保存');
+};
+$('editor').addEventListener('close',()=>{detected.clear();draft=[];syncMetadata()});
+
+// Templates live in the signed-in user's revision-checked preferences.
+const builtins=[{name:'旅行摄影',body:'{{主体}}，{{光线}}，低机位，35mm 胶片摄影，自然色彩，细腻颗粒。'},{name:'产品海报',body:'{{产品}}，{{背景}}，柔和的侧光，{{主色}}色调，画面上方留白，商业静物摄影。'}];
+const placeholder=/\{\{\s*([^{}\n]{1,32}?)\s*\}\}/g;
+function templateList(selected){
+ const pick=$('tplPick');pick.replaceChildren(new Option('＋ 新建模板','new'));
+ prefs.templates.forEach((t,i)=>pick.add(new Option(t.name,String(i))));
+ builtins.forEach((t,i)=>pick.add(new Option('示例 · '+t.name,'s'+i)));
+ pick.value=selected;loadTemplate();
+}
+function loadTemplate(){
+ const id=val('tplPick'),sample=id.startsWith('s');
+ const t=sample?builtins[Number(id.slice(1))]:prefs.templates[id];
+ $('tplName').value=t?.name||'';$('tplBody').value=t?.body||val('prompt');
+ $('tplDelete').hidden=!t||sample;$('tplSave').textContent=t&&!sample?'保存修改':'保存模板';
+ $('tplVars').replaceChildren();templateInputs();
+}
+function variables(){return new Map([...$('tplVars').querySelectorAll('input')].map(n=>[n.dataset.key,n.value.trim()]))}
+function templateInputs(){
+ const values=variables(),root=$('tplVars');root.replaceChildren();
+ const keys=new Set([...val('tplBody').matchAll(placeholder)].map(m=>m[1].trim()).filter(Boolean));
+ for(const key of keys){const label=el('label','',key),input=el('input','');input.dataset.key=key;input.maxLength=300;input.placeholder='填写'+key;input.value=values.get(key)||'';input.oninput=previewTemplate;label.append(input);root.append(label)}
+ previewTemplate();
+}
+function previewTemplate(){const values=variables();$('tplPreview').textContent=val('tplBody').replace(placeholder,(m,k)=>values.get(k.trim())||m)}
+$('tplBody').oninput=templateInputs;$('tplPick').onchange=loadTemplate;
+$('openTemplates').onclick=()=>{templateList(prefs.templates.length?'0':val('prompt')?'new':'s0');showDialog('templateDialog')};
+$('templateForm').onsubmit=async e=>{
+ e.preventDefault();const name=val('tplName'),body=val('tplBody'),list=[...prefs.templates],at=Number(val('tplPick'));
+ if(!name||!body||body.length>6000)return toast('请填写名称和内容，内容最多 6000 字');
+ if(list.some((t,i)=>i!==at&&t.name===name))return toast('已有同名模板');
+ const pos=Number.isInteger(at)?at:list.length;list[pos]={name,body};
+ if(list.length>40||new Blob([JSON.stringify(list)]).size>48000)return toast('最多 40 个模板，总容量 48 KB');
+ if(await update({templates:list})){const old=variables();templateList(String(pos));for(const n of $('tplVars').querySelectorAll('input'))n.value=old.get(n.dataset.key)||'';previewTemplate();toast('模板已保存')}
+};
+$('tplDelete').onclick=async()=>{const i=Number(val('tplPick'));if(Number.isInteger(i)&&confirm('删除此模板？已保存的作品不受影响。')&&await update({templates:prefs.templates.filter((_,j)=>i!==j)}))templateList('new')};
+$('tplUse').onclick=()=>{
+ const missing=[...$('tplVars').querySelectorAll('input')].find(n=>!n.value.trim());if(missing){missing.focus();return toast('请先填好模板变量')}
+ const next=$('tplPreview').textContent;if(!next)return toast('请输入模板内容');
+ if(val('prompt')&&val('prompt')!==next&&!confirm('用模板替换当前提示词？'))return;
+ $('prompt').value=next;$('templateDialog').close();$('prompt').focus();
+};
+
+// Restrict every operation to the filtered, visible account-owned work IDs.
+let selecting=false,visibleWorks=[];const picked=new Set();
+function selectionUI(){
+ $('batchBar').hidden=!selecting;
+ $('pickedCount').textContent=`已选 ${picked.size} / ${visibleWorks.length}`;
+ $('pickAll').textContent=picked.size&&picked.size===visibleWorks.length?'清空选择':'全选当前结果';
+ for(const id of ['batchApply','batchLike','batchUnlike','batchTrash'])$(id).disabled=!picked.size;
+}
+function bindSelection(r,art,name,star){
+ const dot=el('span','pickDot');dot.setAttribute('aria-hidden','true');art.append(dot);star.hidden=true;
+ function paint(){const on=picked.has(r.id);press(art,on);dot.textContent=on?'✓':'';art.setAttribute('aria-label',(on?'取消选择':'选择')+r.name)}
+ art.onclick=name.onclick=()=>{if(picked.has(r.id))picked.delete(r.id);else picked.add(r.id);paint();selectionUI()};paint();
+}
+function selectionMode(on){selecting=on;picked.clear();$('batchTags').value='';$('batchCat').value='';render()}
+$('batchToggle').onclick=()=>selectionMode(!selecting);$('batchEnd').onclick=()=>selectionMode(false);
+$('pickAll').onclick=()=>{if(picked.size===visibleWorks.length)picked.clear();else visibleWorks.forEach(r=>picked.add(r.id));render()};
+const tagList=text=>text.split(/[,，]/).map(t=>t.trim()).filter(Boolean);
+async function batchAction(action){
+ const group=visibleWorks.filter(r=>picked.has(r.id));if(!group.length)return;
+ let ok=false;
+ if(action==='trash'){
+  if(!confirm(`将所选 ${group.length} 件作品移入回收站？30 天内可恢复。`))return;
+  ok=await commit([],group.map(r=>r.id));
+ }else{
+  const cat=val('batchCat'),extra=tagList(val('batchTags'));
+  if(action==='edit'&&!cat&&!extra.length)return toast('请选择分类或填写标签');
+  const rows=group.map(r=>action==='edit'?{...r,cat:cat||r.cat,tags:extra.length?[...new Set([...tagList(r.tags),...extra])].join('，'):r.tags,updated:Date.now()}:{...r,star:action==='like'});
+  if(action==='edit'&&extra.length&&rows.some(r=>r.tags.length>180))return toast('合并后标签超过 180 字，未作修改');
+  ok=await commit(rows);
+ }
+ if(ok){selectionMode(false);toast(`已处理 ${group.length} 件作品`)}
+}
+for(const [id,action] of Object.entries({batchLike:'like',batchUnlike:'unlike',batchTrash:'trash',batchApply:'edit'}))$(id).onclick=()=>batchAction(action);
+
+// Site settings are server-authorized. Only the public name and logo reach the login page.
+let siteRevision=0,logoValue='',adminRequest=0;
+const bytesLabel=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':n>=1024?Math.round(n/1024)+' KB':n+' B';
+function adminTab(id){for(const [tab,pane] of [['usersTab','userForm'],['storageTab','storagePane'],['siteTab','siteForm']]){press($(tab),tab===id);$(pane).hidden=tab!==id}}
+for(const id of ['usersTab','storageTab','siteTab'])$(id).onclick=()=>adminTab(id);
+function setLogo(src){logoValue=src;$('logoPreview').hidden=!src;if(src)$('logoPreview').src=src;else $('logoPreview').removeAttribute('src')}
+async function usage(load=false){
+ const key=++adminRequest;const {site,usage:stats}=await api('admin');if(key!==adminRequest)return;
+ if(load){siteRevision=site.rev;$('siteName').value=site.name;setLogo(site.logo);$('siteTab').disabled=false}
+ const sum=k=>stats.reduce((a,u)=>a+u[k],0),total=sum('Bytes');$('usageSummary').replaceChildren();$('usageList').replaceChildren();
+ for(const [title,value] of [['账号',stats.length],['作品',sum('Works')],['媒体用量',bytesLabel(total)]]){const box=el('div','');box.append(el('span','tiny',title),el('b','',value));$('usageSummary').append(box)}
+ for(const u of stats){const row=el('div',''),head=el('div','between'),bar=el('progress','');head.append(el('b','',u.Name),el('span','',bytesLabel(u.Bytes)));bar.max=total||1;bar.value=u.Bytes;bar.setAttribute('aria-label',u.Name+' 媒体占比');row.append(head,bar,el('span','tiny',`${u.Works} 件作品 · ${u.Images} 张图片 · 回收站 ${u.Trash} 件`));$('usageList').append(row)}
+}
+$('clearLogo').onclick=()=>setLogo('');
+$('siteLogo').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ if(file.size>2*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type))return toast('请使用 2 MB 内的 PNG、JPEG 或 WebP');
+ $('saveSite').disabled=true;
+ try{const img=await createImageBitmap(file),canvas=document.createElement('canvas');canvas.width=canvas.height=128;const scale=128/Math.max(img.width,img.height),w=img.width*scale,h=img.height*scale;canvas.getContext('2d').drawImage(img,(128-w)/2,(128-h)/2,w,h);img.close();setLogo(canvas.toDataURL('image/png'))}
+ catch{toast('无法读取此图标')}finally{$('saveSite').disabled=false}
+};
+$('siteForm').onsubmit=async e=>{
+ e.preventDefault();$('saveSite').disabled=true;
+ try{await api('admin',{name:val('siteName'),logo:logoValue,rev:siteRevision});location.reload()}
+ catch(err){toast(err.message);$('saveSite').disabled=false}
+};
+
 dbStart().catch(e=>{$('alert').hidden=false;$('alert').textContent='读取失败，请刷新页面：'+e.message;$('add').disabled=true});
 </script></body></html>

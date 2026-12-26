@@ -11,7 +11,18 @@
 - **浏览**：瀑布流、网格、列表，支持深色模式与手机抽屉导航。
 - **部署**：Go 单文件嵌入网页，SQLite 管理账号、作品、原图和缩略图。无需 Docker、Node.js、外部数据库或服务器端 Go 环境。
 
-## v1.1.0-rc.1 · 预览版
+## v1.2.0-rc.1 · 预览版
+
+- **识别图片参数**：新建或编辑作品时添加 PNG 原图。可读取常见的 WebUI `parameters` 与 ComfyUI `prompt`（直接连接文本编码器的 KSampler / KSamplerAdvanced）。选择图片并点「填入识别结果」，核对提示词、反向提示词、模型与采样参数后再保存。不会猜测已被擦除的参数，复杂节点图可能只读到部分字段。仅在浏览器本地解析，保存作品时仍会上传含原始元数据的原图到自己的服务器。
+- **提示词模板**：编辑器 → 提示词模板。试试 `{{主体}}，{{光线}}，35mm 胶片`；同名变量只需填一次。模板按账号保存，最多 40 个、合计 48 KB。填入的变量值只用于这次创作，不随模板保存。
+- **批量管理**：有自己的作品后，点「多选」，可批量改分类、追加去重标签、收藏或取消收藏、移入回收站。全选只作用于当前搜索与分类结果，不包括示例。缩小范围时会取消选中已隐藏的作品。
+- **管理后台**：管理员点击左下角「… → 管理后台」，管理账号、查看各账号媒体占用、设置网站名称及 Logo。用量是原图和缩略图的字节数，不是 VPS 磁盘总用量。名称与图标会公开显示在登录页，不要放入私人信息。普通用户无法访问管理接口。
+
+[图片参数](docs/metadata.png) · [模板](docs/template.png) · [批量整理](docs/batch.png) · [手机预览](docs/batch-mobile.png) · [用量统计](docs/storage.png) · [站点设置](docs/branding.png)
+
+模板、站点设置、历史版本与回收站仅随整站快照备份，不包含在个人作品 JSON 里。升级前请确保有可用的整站备份。
+
+## v1.1 功能
 
 - **版本与对比**：打开自己的作品 → 版本与对比。编辑后保留最近 20 个历史版本，可单独翻看两侧图片，在「只看不同」里对照提示词、模型、参数等字段；选择另一件作品也能并排比较。恢复旧版本会保留当前收藏状态，并把变更前的内容归档。单纯收藏不会占用历史名额。
 - **图片排序**：编辑时拖动缩略图，或用左右按钮移动。点击「设为封面」会将图片移到首位。保存后生效。
@@ -22,26 +33,26 @@
 
 [图片排序与封面](docs/editor.png) · [手机端对比](docs/compare-mobile.png)
 
-**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
+**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0 或 v1.1.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
 
 ## 一键安装
 
 适用于使用 systemd 的 Debian / Ubuntu（Linux x86_64、ARM64）。在 **VPS 的 root 终端**（例如 1Panel 终端）执行：
 
 ```bash
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.1.0-rc.1/install.sh | bash
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.2.0-rc.1/install.sh | bash
 ```
 
 脚本会识别 CPU、下载固定版本的安装包、校验 SHA256、创建专用系统用户和开机自启服务。请按提示设置管理员账号和密码，**无默认密码**。已有安装不会被覆盖。管理端口只监听 `127.0.0.1:8899`，不要在防火墙放行 8899。若不想直接执行网络脚本，可以先下载到空目录，阅读后再运行：
 
 ```bash
-curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.1.0-rc.1/install.sh -o install.sh
+curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.2.0-rc.1/install.sh -o install.sh
 less install.sh
 bash install.sh --check  # 只下载、校验，不安装
 bash install.sh
 ```
 
-**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v1.1.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
+**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v1.2.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
 
 ```bash
 curl -fsS http://127.0.0.1:8899/healthz   # 正常返回 prompt-ready
@@ -58,8 +69,8 @@ journalctl -u prompt -n 50 --no-pager
 ## 更新和备份
 
 ```bash
-# 升级到 v1.1.0-rc.1 预览版，更新前会先备份
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.1.0-rc.1/install.sh | bash -s -- --update
+# 升级到 v1.2.0-rc.1 预览版，更新前会先备份
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.2.0-rc.1/install.sh | bash -s -- --update
 # 在线快照：也可在 1Panel 计划任务中以 root 每天运行
 bash /opt/prompt/backup.sh
 # 恢复会停服并替换整库，务必换成自己可信的快照名
@@ -78,6 +89,8 @@ bash /opt/prompt/restore.sh /opt/prompt/backups/实际快照名.db
 go mod verify
 go test ./...
 go vet ./...
+# 可选：仅开发测试 PNG 解析器需要 Node 22+
+node --test metadata.test.cjs
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags='-s -w' -o prompt .
 # 首次运行交互读取密码，不要把真实密码写进命令行
 read -rsp '管理员密码（至少 12 个字符）：' pw; echo

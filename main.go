@@ -26,6 +26,9 @@ import (
 	"time"
 )
 
+//go:embed metadata.cjs
+var metadataJS []byte
+
 //go:embed index.html
 var home []byte
 
@@ -70,7 +73,7 @@ func setup(path string) error {
 		return err
 	}
 	db.SetMaxOpenConns(1)
-	_, err = db.Exec(`PRAGMA busy_timeout=8000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON;` + schema + archiveSchema)
+	_, err = db.Exec(`PRAGMA busy_timeout=8000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON;` + schema + archiveSchema + siteSchema)
 	return err
 }
 func main() {
@@ -81,7 +84,7 @@ func main() {
 	version := flag.Bool("version", false, "show release")
 	flag.Parse()
 	if *version {
-		fmt.Println("Prompt 1.1.0-rc.1")
+		fmt.Println("Prompt 1.2.0-rc.1")
 		return
 	}
 	if *check != "" {
@@ -246,10 +249,14 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		end := bytes.LastIndex(body, []byte("</script>"))
 		if path == "/app.js" {
 			h.Set("Content-Type", "text/javascript; charset=utf-8")
+			if u.ID != 0 {
+				w.Write(metadataJS)
+				io.WriteString(w, "\n;")
+			}
 			w.Write(body[start+8 : end])
 		} else {
 			h.Set("Content-Type", "text/html; charset=utf-8")
-			w.Write(body[:start])
+			io.WriteString(w, branded(body[:start]))
 			io.WriteString(w, `<script src="/app.js"></script>`)
 			w.Write(body[end+9:])
 		}
@@ -283,6 +290,8 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		reply(w, true)
 	case post && path == "/api/password":
 		manage(w, r, u, true)
+	case path == "/api/admin" && u.Admin:
+		siteAdmin(w, r)
 	case path == "/api/users" && u.Admin:
 		if post {
 			manage(w, r, u, false)
