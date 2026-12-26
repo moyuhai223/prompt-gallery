@@ -26,6 +26,9 @@ import (
 	"time"
 )
 
+//go:embed organize.js
+var organizerJS []byte
+
 //go:embed metadata.cjs
 var metadataJS []byte
 
@@ -274,6 +277,10 @@ func serve(w http.ResponseWriter, r *http.Request) {
 				io.WriteString(w, "\n;")
 			}
 			w.Write(body[start+8 : end])
+			if u.ID != 0 {
+				io.WriteString(w, "\n;")
+				w.Write(organizerJS)
+			}
 		} else {
 			h.Set("Content-Type", "text/html; charset=utf-8")
 			io.WriteString(w, branded(body[:start]))
@@ -325,6 +332,8 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		state(w, u)
 	case post && path == "/api/save":
 		save(w, r, u)
+	case post && path == "/api/duplicates":
+		duplicates(w, r, u)
 	case post && path == "/api/upload":
 		upload(w, r, u)
 	case !post && strings.HasPrefix(path, "/media/"):

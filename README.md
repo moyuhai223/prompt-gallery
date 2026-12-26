@@ -11,7 +11,28 @@
 - **浏览**：瀑布流、网格、列表，支持深色模式与手机抽屉导航。
 - **部署**：Go 单文件嵌入网页，SQLite 管理账号、作品及媒体，原图可选私有对象存储。无需 Docker、Node.js、外部数据库或服务器端 Go 环境。
 
-## v1.6.0-rc.1 · 预览版
+## v1.7.0-rc.1 · 预览版
+
+### 一次整理多张效果图
+
+在左侧 **智能整理** 中拖入、粘贴或选择图片。每张新图会生成一件私密作品。也可以在作品库中使用 **多选 → 智能整理**，根据已有作品的封面补充或重写资料。
+
+1. **先查重**：每批最多 50 张，单张最多 30 MB、2400 万像素，支持 PNG、JPEG、WebP 和 GIF。浏览器在本地预览，向本站发送文件大小及 SHA-256 指纹，与本批次和本人作品库中的原图比对。重复项默认跳过，可以手动勾选。只识别字节完全相同的文件，不会把裁剪、压缩或仅画面相似的图片判为重复。查重不涉及其他账号、历史版本或回收站，不会删除图片。
+2. **再整理**：选择服务和需要处理的图片，点击「开始整理」并确认。每张图使用一次视觉请求，返回作品名、分类、风格标签和中文提示词。类别从自然、人像、建筑、静物、艺术、其他中推荐，可自行改为已有的自定义分类。风格会放进标签，便于以后检索。反推是模型给出的描述，不等于原始生成参数。
+3. **逐张核对**：选择队列中的图片，可修改字段、对照整理前的内容、还原单项。中英翻译复用文本模型，每次仅发送当前提示词，采用译文前不会替换原文。失败后可只重试未完成项，已成功的图片不会再次发送。未启用 AI 也可手动填写、查重和批量保存。
+4. **确认保存**：只有点击并确认保存才会将勾选的新原图上传至本站；不会自动公开。编辑已有作品会保留全部原图、模型、参数、反向提示词、备注和收藏，按旧版规则保留历史。**修改作品内容会撤销该作品已生成的分享和广场投稿**，需要重新分享或投稿。
+
+[开始整理](docs/organize-start.png) · [重复提示](docs/organize-duplicates.png) · [批量核对](docs/organize-review.png) · [翻译预览](docs/organize-translate.png) · [整理旧作](docs/organize-existing.png) · [手机预览](docs/organize-mobile.png)
+
+### 服务配置、隐私和费用
+
+在 **管理后台 → AI 接口** 配置可信的 HTTPS 服务、密钥、文本和视觉模型。沿用已有服务、成员授权、每月额度和每账号每分钟 10 次请求的限制。视觉模型留空时使用文本模型，此时该模型也必须支持图片输入。图片整理要求接口支持非流式 `/chat/completions`、`image_url` 和结构化 JSON 文本回复。配置后建议先用一张非敏感图片测试。测试及截图使用模拟服务响应，未消耗真实模型额度。
+
+- 整理仅向所选服务发送重新编码的 JPEG 预览（最长边 1280 像素）和内置整理指令，不附带文件名、私有笔记或已有提示词。已有作品使用封面缩略图。预览本身仍可能含有敏感内容。翻译另计一次文本请求。
+- 请求按顺序处理。可停止后续任务，但已发出的请求仍可能计费。失败的上游请求同样消耗请求额度；遇到权限、额度或服务配置变化等情况会暂停，请检查提示后再操作。**整理队列不是后台任务**，请保留页面，关闭或刷新会丢弃未保存的草稿。
+- 本地原图先按文件大小筛选，再核对内容；云端原图使用上传时记录的指纹，不需要为查重下载原图。单次查重读取的本地候选原图上限为 256 MiB，超过时请缩小批次。
+
+## v1.6 功能
 
 ### 作品广场与创作者主页
 
@@ -128,26 +149,26 @@
 
 [图片排序与封面](docs/editor.png) · [手机端对比](docs/compare-mobile.png)
 
-**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1、v1.4.0-rc.1 或 v1.5.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
+**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1、v1.4.0-rc.1、v1.5.0-rc.1 或 v1.6.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
 
 ## 一键安装
 
 适用于使用 systemd 的 Debian / Ubuntu（Linux x86_64、ARM64）。在 **VPS 的 root 终端**（例如 1Panel 终端）执行：
 
 ```bash
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.6.0-rc.1/install.sh | bash
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.7.0-rc.1/install.sh | bash
 ```
 
 脚本会识别 CPU、下载固定版本的安装包、校验 SHA256、创建专用系统用户和开机自启服务。请按提示设置管理员账号和密码，**无默认密码**。已有安装不会被覆盖。管理端口只监听 `127.0.0.1:8899`，不要在防火墙放行 8899。若不想直接执行网络脚本，可以先下载到空目录，阅读后再运行：
 
 ```bash
-curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.6.0-rc.1/install.sh -o install.sh
+curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.7.0-rc.1/install.sh -o install.sh
 less install.sh
 bash install.sh --check  # 只下载、校验，不安装
 bash install.sh
 ```
 
-**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v1.6.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
+**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v1.7.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
 
 ```bash
 curl -fsS http://127.0.0.1:8899/healthz   # 正常返回 prompt-ready
@@ -164,8 +185,8 @@ journalctl -u prompt -n 50 --no-pager
 ## 更新和备份
 
 ```bash
-# 升级到 v1.6.0-rc.1 预览版，更新前会先备份
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.6.0-rc.1/install.sh | bash -s -- --update
+# 升级到 v1.7.0-rc.1 预览版，更新前会先备份
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.7.0-rc.1/install.sh | bash -s -- --update
 # 在线快照：也可在 1Panel 计划任务中以 root 每天运行
 bash /opt/prompt/backup.sh
 # 恢复会停服并替换整库，务必换成自己可信的快照名
