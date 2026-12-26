@@ -73,7 +73,7 @@ func setup(path string) error {
 		return err
 	}
 	db.SetMaxOpenConns(1)
-	_, err = db.Exec(`PRAGMA busy_timeout=8000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON;` + schema + archiveSchema + siteSchema)
+	_, err = db.Exec(`PRAGMA busy_timeout=8000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON;` + schema + archiveSchema + siteSchema + shareSchema)
 	return err
 }
 func main() {
@@ -84,7 +84,7 @@ func main() {
 	version := flag.Bool("version", false, "show release")
 	flag.Parse()
 	if *version {
-		fmt.Println("Prompt 1.2.0-rc.1")
+		fmt.Println("Prompt " + strings.TrimPrefix(versionTag, "v"))
 		return
 	}
 	if *check != "" {
@@ -103,7 +103,7 @@ func main() {
 		must(err)
 		snap, err := sql.Open("sqlite", filepath.ToSlash(*backup))
 		must(err)
-		_, err = snap.Exec(`DELETE FROM sessions`)
+		_, err = snap.Exec(`DELETE FROM sessions; DELETE FROM shares;`)
 		must(err)
 		must(snap.Close())
 		must(checkDB(*backup))
@@ -162,6 +162,7 @@ func checkDB(path string) error {
 func cleanup() {
 	for {
 		now := time.Now().Unix()
+		_, _ = db.Exec("DELETE FROM shares WHERE expires<=?", now)
 		if err := expireTrash(time.Unix(now, 0)); err != nil {
 			log.Print("trash cleanup: ", err)
 		}
@@ -213,6 +214,21 @@ func serve(w http.ResponseWriter, r *http.Request) {
 	}
 	if post && (r.Header.Get("X-Prompt") != "1" || r.Header.Get("Sec-Fetch-Site") == "cross-site") {
 		fail(w, 403, "请求被拒绝")
+		return
+	}
+	if !post && (path == "/share/" || path == "/share.js") {
+		h.Set("X-Robots-Tag", "noindex, nofollow, noarchive")
+		if path == "/share.js" {
+			h.Set("Content-Type", "text/javascript; charset=utf-8")
+			w.Write(publicJS)
+		} else {
+			h.Set("Content-Type", "text/html; charset=utf-8")
+			io.WriteString(w, branded(publicPage))
+		}
+		return
+	}
+	if post && path == "/api/shared" {
+		visit(w, r)
 		return
 	}
 	if !post && path == "/healthz" {
@@ -271,6 +287,14 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch {
+	case path == "/api/ai":
+		aiTool(w, r, u)
+	case path == "/api/admin/ai" && u.Admin:
+		configureAI(w, r)
+	case post && path == "/api/admin/updates" && u.Admin:
+		updates(w, r)
+	case path == "/api/shares":
+		shares(w, r, u)
 	case !post && path == "/api/history":
 		history(w, r, u)
 	case !post && path == "/api/state":

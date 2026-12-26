@@ -42,12 +42,16 @@ body.dark{--panel:#1b1b1e;--selected:#303034;--secondary:#c7c7ce}
 #batchBar input,#batchBar select,#templateDialog textarea,#templateDialog select,#metaInfo select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;font:inherit;padding:10px 12px;max-width:100%;min-width:0}#templateDialog textarea{resize:vertical}#tplVars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:10px}#tplVars:empty{display:none}#tplPreview,#metaText{white-space:pre-wrap;max-height:135px;overflow:auto;line-height:1.6}#metaInfo{margin-top:12px}#metaText{margin-top:8px}#metaSelect{flex:1}#openTemplates{margin-left:auto}#templateForm,#siteForm,#userForm{grid-template-columns:minmax(0,1fr)}#templateDialog{width:min(94vw,560px)}#tplDelete{margin-right:auto}#tplPreview:before{content:'预览';display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
 #userDialog{width:min(94vw,615px)}.adminHead{padding:25px 26px 0}.adminTabs{border-bottom:1px solid var(--line);margin:0 26px;gap:22px}.adminTabs button{font-size:14px;padding:12px 0;border-radius:0;color:var(--muted);border-bottom:2px solid transparent}.adminTabs [aria-pressed=true]{font-weight:600;color:var(--ink);border-color:currentColor}#usageSummary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:20px 26px 10px}#usageSummary>div{padding:14px;background:var(--soft);border-radius:14px}#usageSummary b{display:block;font-size:clamp(16px,2vw,22px);letter-spacing:-.03em}#storagePane{padding:24px 26px}#usageList{display:grid;gap:18px;margin-bottom:24px}#usageList b{overflow-wrap:anywhere}#usageList progress{display:block;width:100%;height:7px;margin:6px 0;accent-color:var(--ink)}#chooseLogo{cursor:pointer;display:inline-flex;align-items:center;justify-content:center}#userDialog .accountRow{flex-wrap:wrap}#userDialog .accountRow span{min-width:60px;flex:1}#members:empty{display:none}
 @media(max-width:550px){#batchToggle{font-size:12px;padding:4px 6px}#batchBar{padding:12px}#batchBar .flow{gap:7px}#batchBar select,#batchBar input{width:100%;max-width:100%;flex-basis:100%}#userDialog form,#templateDialog form,#storagePane{padding:18px}.adminHead{padding:18px 18px 0}#usageSummary{padding:18px 14px 6px}#usageSummary>div{padding:10px 7px}.adminTabs{margin:0 18px;gap:17px}.adminTabs button{font-size:13px}#tplVars{grid-template-columns:1fr}.mini .flow{gap:8px}#templateForm .ghost,#templateForm .primary{padding:0 11px}.tools .modes{gap:0}}
+#userDialog .adminTabs{gap:0;justify-content:space-between;flex-wrap:nowrap;overflow:auto}#userDialog .adminTabs button{white-space:nowrap;flex:none}#userDialog .adminTabs button+button{margin-left:12px}.mini label.check{display:flex;align-items:center;gap:8px;cursor:pointer}.check input[type=checkbox]{appearance:auto;width:17px;height:17px;padding:0;margin:0;accent-color:var(--ink)}.modelPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.modelPair label{min-width:0}
+#updatePane,#shareOptions,#linkBox,#aiWords{display:grid;gap:15px;min-width:0}#updatePane{padding:24px 26px}#updatePane a{color:var(--ink);font-size:14px}#releaseResult{display:grid;gap:14px}.releaseRow{background:var(--soft);border-radius:15px;padding:15px;color:var(--ink)}.releaseRow code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}.releaseRow b{font-size:15px}
+#helpAI,#shareWork{background:var(--soft);font-weight:550;font-size:13px;border-radius:9px;padding:5px 10px}#helpAI{color:var(--ink)}#helpAI svg{width:14px;height:14px}#shareWork{padding:10px 14px;align-self:flex-start}#aiForm,#shareForm,#aiConfig{grid-template-columns:minmax(0,1fr)}#aiDialog{width:min(94vw,570px)}.aiModes{background:var(--soft);padding:4px;border-radius:14px;gap:4px}.aiModes button{flex:1;color:var(--muted);font-size:14px;font-weight:550;padding:10px;border-radius:11px}.aiModes [aria-pressed=true]{color:var(--ink);background:var(--bg);box-shadow:0 1px 6px #0001}#aiPreview{object-fit:contain;width:100%;height:clamp(135px,25vh,255px);display:block;border-radius:14px;background:var(--soft);margin-bottom:10px}#aiAnswer .flow{justify-content:flex-end;margin-top:15px}#aiDestination{display:block;margin-bottom:5px}#aiStatus{overflow-wrap:anywhere;margin-right:10px}.shareHead img{width:68px;height:68px;object-fit:cover;border-radius:12px}.shareHead>div{flex:1;overflow-wrap:anywhere}#shareActive{display:grid;gap:10px}#revokeLink{justify-self:start}#shareOptions select,#aiForm select,#aiForm textarea{min-width:0;max-width:100%;margin:0}#shareDialog,#aiDialog{overscroll-behavior:contain}#aiForm button:disabled,#makeLink:disabled,#checkUpdate:disabled{opacity:.5;cursor:default}
+@media(max-width:550px){#userDialog .adminTabs{margin:0 12px}#userDialog .adminTabs button{font-size:12px}#userDialog .adminTabs button+button{margin-left:10px}#shareForm,#aiForm,#updatePane{padding:18px}.modelPair{grid-template-columns:minmax(0,1fr)}#aiForm .primary,#aiForm .ghost{padding:0 12px}#helpAI,#openTemplates{font-size:12px;padding:5px 7px}}
 </style></head><body>
 <aside id="rail" aria-label="作品导航">
 <div class="between railtop"><div class="brand"><!--site-logo--><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 1h4l13 7-15 8L1 8zM1 12l15 8 15-8v5l-15 8-15-8zM1 21l15 8 15-8v4l-15 7-15-7z"/></svg><span>Prompt.</span></div><button id="fold" class="ico" aria-label="收起侧栏" title="收起侧栏" data-i="panel"></button></div>
 <nav aria-label="作品库"><button id="all" data-i="library">全部作品<small id="total"></small></button><button id="fav" data-i="heart">我的收藏<small id="nFav"></small></button><button id="trash" data-i="trash">回收站<small id="nTrash"></small></button></nav>
 <div class="catlabel between">作品分类<button class="ico" title="管理分类" aria-label="管理分类" id="manageCat" data-i="plus"></button></div><div id="filters"></div>
-<div class="railend"><span data-i="drive"><b id="who">个人账号</b></span><div class="pos"><button class="ico" aria-label="更多设置" data-i="more" id="settings"></button><div class="menu" id="prefs" hidden><button id="accounts" hidden>管理后台</button><button id="security">修改密码</button><button id="theme">深色模式</button><button id="examples">隐藏示例作品</button><hr><button id="backup">导出作品备份</button><button id="restore">导入作品备份</button><hr><button id="logout">退出登录</button><div class="tiny" style="padding:6px 14px">Prompt · 1.2.0-rc.1</div></div></div></div></aside>
+<div class="railend"><span data-i="drive"><b id="who">个人账号</b></span><div class="pos"><button class="ico" aria-label="更多设置" data-i="more" id="settings"></button><div class="menu" id="prefs" hidden><button id="accounts" hidden>管理后台</button><button id="security">修改密码</button><button id="theme">深色模式</button><button id="examples">隐藏示例作品</button><hr><button id="backup">导出作品备份</button><button id="restore">导入作品备份</button><hr><button id="logout">退出登录</button><div class="tiny" style="padding:6px 14px">Prompt · 1.3.0-rc.1</div></div></div></div></aside>
 <div id="veil" hidden></div>
 <main id="workspace">
 <div class="toolbar"><button id="unfold" class="ico" aria-controls="rail" aria-label="展开侧栏" title="展开侧栏" data-i="panel"></button>
@@ -63,7 +67,7 @@ body.dark{--panel:#1b1b1e;--selected:#303034;--secondary:#c7c7ce}
  <div class="flow"><select id="batchCat" aria-label="批量分类"><option value="">移动到分类…</option></select><input id="batchTags" maxlength="180" aria-label="批量添加标签" placeholder="添加标签，用逗号分隔"><button id="batchApply" class="primary">应用</button><button id="batchLike" class="ghost">收藏</button><button id="batchUnlike" class="ghost">取消收藏</button><button id="batchTrash" class="danger">移入回收站</button></div>
 </section>
 <section id="gallery" class="grid" aria-label="作品列表"></section><footer class="between"><span id="count"></span><button id="hideSamples">隐藏示例作品</button></footer></main>
-<dialog id="detail" aria-label="作品详情"><div class="detailGrid"><div class="stage"><button id="magnify" aria-label="全屏查看图片"><img id="photo" alt="作品大图"></button><div class="arrows" id="pages"><button class="ico" id="prev" aria-label="上一张" data-i="left"></button><span id="page"></span><button class="ico" id="next" aria-label="下一张" data-i="right"></button></div></div><div class="side"><div class="between"><span class="tiny" id="info"></span><div class="row"><button class="heart ico" id="love" data-i="heart" aria-label="收藏"></button><button class="ico" aria-label="关闭详情" data-i="close" data-close></button></div></div><div><h2 id="title"></h2><p id="model" class="tiny"></p></div><div><h3>提示词</h3><p class="note" id="positive"></p></div><div id="extra"></div><button id="history" data-i="history">版本与对比<span data-i="right" style="display:flex;margin-left:auto"></span></button><div class="bottom between"><button class="danger" id="del">删除</button><div class="row"><button id="edit" class="ghost">编辑</button><button id="copy" class="primary" data-i="copy">复制提示词</button></div></div></div></div></dialog>
+<dialog id="detail" aria-label="作品详情"><div class="detailGrid"><div class="stage"><button id="magnify" aria-label="全屏查看图片"><img id="photo" alt="作品大图"></button><div class="arrows" id="pages"><button class="ico" id="prev" aria-label="上一张" data-i="left"></button><span id="page"></span><button class="ico" id="next" aria-label="下一张" data-i="right"></button></div></div><div class="side"><div class="between"><span class="tiny" id="info"></span><div class="row"><button class="heart ico" id="love" data-i="heart" aria-label="收藏"></button><button class="ico" aria-label="关闭详情" data-i="close" data-close></button></div></div><div><h2 id="title"></h2><p id="model" class="tiny"></p></div><div><h3>提示词</h3><p class="note" id="positive"></p></div><div id="extra"></div><button id="shareWork">分享作品</button><button id="history" data-i="history">版本与对比<span data-i="right" style="display:flex;margin-left:auto"></span></button><div class="bottom between"><button class="danger" id="del">删除</button><div class="row"><button id="edit" class="ghost">编辑</button><button id="copy" class="primary" data-i="copy">复制提示词</button></div></div></div></div></dialog>
 <dialog id="compareDialog" class="archive" aria-labelledby="compareTitle">
   <header class="between"><h2 id="compareTitle">版本与对比</h2><button class="ico" data-i="close" data-close aria-label="关闭对比"></button></header>
   <div class="compareTools"><select id="versionPick" aria-label="选择历史版本或其他作品"></select><label><input type="checkbox" id="diffOnly"> 只看不同</label></div>
@@ -78,7 +82,26 @@ body.dark{--panel:#1b1b1e;--selected:#303034;--secondary:#c7c7ce}
 </dialog>
 <dialog id="zoom" aria-label="全屏预览"><img id="big" alt="全屏图片"><button class="ico" data-i="close" aria-label="退出全屏" data-close></button></dialog>
 <dialog id="editor" aria-label="作品编辑器"><form id="form"><div class="between"><h2 id="formTitle">新建作品</h2><button class="ico" type="button" aria-label="关闭编辑器" data-i="close" data-close></button></div><div class="fields"><div class="full"><button type="button" class="drop" id="drop" data-i="upload">选择或拖入效果图片<span class="tiny">第一张为封面，可拖动排序 · 最多 20 张，单张不超过 30 MB</span></button><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden id="files"><div id="strip" class="strip"></div>
-<section class="inset" id="metaInfo" hidden><div class="flow"><select id="metaSelect" aria-label="识别来源"></select><button type="button" id="metaApply">填入识别结果</button></div><div id="metaText" class="tiny"></div></section></div><label>作品名称<input id="name" placeholder="给作品起个名字" required maxlength="90"></label><label>分类<select id="cat"></select></label><div class="full"><div class="between"><label for="prompt">提示词</label><button type="button" id="openTemplates">提示词模板</button></div><label><textarea required id="prompt" rows="4" placeholder="输入生成图片时使用的提示词…" aria-label="提示词"></textarea></label></div><label class="full">使用模型（选填）<input id="engine" placeholder="输入模型名称或版本"></label><label class="full">标签（选填）<input id="tags" maxlength="180" placeholder="多个标签用逗号分隔，例如：清晨，海边"></label><details class="full" id="opts"><summary>反向提示词、参数与备注</summary><label>反向提示词<textarea id="negative" rows="2"></textarea></label><label>生成参数<input id="params" placeholder="尺寸、Seed、采样步数等"></label><label>创作备注<textarea id="memo" rows="2"></textarea></label></details></div><div class="between"><span class="tiny">仅当前账号可见</span><div class="row"><button type="button" class="ghost" data-close>取消</button><button class="primary" type="submit" id="save">保存作品</button></div></div></form></dialog>
+<section class="inset" id="metaInfo" hidden><div class="flow"><select id="metaSelect" aria-label="识别来源"></select><button type="button" id="metaApply">填入识别结果</button></div><div id="metaText" class="tiny"></div></section></div><label>作品名称<input id="name" placeholder="给作品起个名字" required maxlength="90"></label><label>分类<select id="cat"></select></label><div class="full"><div class="between"><label for="prompt">提示词</label><div class="flow"><button type="button" id="openTemplates">提示词模板</button><button type="button" id="helpAI">✦ AI 助手</button></div></div><label><textarea required id="prompt" rows="4" placeholder="输入生成图片时使用的提示词…" aria-label="提示词"></textarea></label></div><label class="full">使用模型（选填）<input id="engine" placeholder="输入模型名称或版本"></label><label class="full">标签（选填）<input id="tags" maxlength="180" placeholder="多个标签用逗号分隔，例如：清晨，海边"></label><details class="full" id="opts"><summary>反向提示词、参数与备注</summary><label>反向提示词<textarea id="negative" rows="2"></textarea></label><label>生成参数<input id="params" placeholder="尺寸、Seed、采样步数等"></label><label>创作备注<textarea id="memo" rows="2"></textarea></label></details></div><div class="between"><span class="tiny">仅当前账号可见</span><div class="row"><button type="button" class="ghost" data-close>取消</button><button class="primary" type="submit" id="save">保存作品</button></div></div></form></dialog>
+<dialog class="mini" id="aiDialog" aria-label="AI 提示词助手">
+<form id="aiForm"><div class="between"><h2>AI 提示词助手</h2><button class="ico" type="button" data-i="close" data-close aria-label="关闭 AI 助手"></button></div>
+<div class="flow aiModes"><button type="button" id="aiVision">图片反推</button><button type="button" id="aiWriting">处理文字</button></div>
+<div id="aiPictures"><img id="aiPreview" alt="即将发送的预览图" hidden><select aria-label="选择图片" id="aiImage"></select><p class="tiny" id="needImage">请先在作品编辑器添加图片。</p></div>
+<div id="aiWords"><label>操作<select id="aiAction"><option value="polish">润色提示词</option><option value="expand">扩写细节</option><option value="en">翻译成英文</option><option value="zh">翻译成中文</option></select></label><label>原文<textarea id="aiSource" rows="4" maxlength="16000"></textarea></label></div>
+<div class="inset"><b id="aiDestination"></b><div class="tiny" id="aiNotice"></div></div>
+<div class="between"><span id="aiStatus" role="status" class="tiny"></span><button class="primary" id="askAI">发送并生成</button></div>
+<div id="aiAnswer" hidden><label>生成结果 · 可编辑<textarea id="aiResult" rows="6"></textarea></label><div class="flow"><button class="ghost" id="appendAI" type="button">追加到末尾</button><button class="primary" id="applyAI" type="button">填入提示词</button></div></div>
+</form></dialog>
+<dialog class="mini" id="shareDialog" aria-label="分享作品"><form id="shareForm">
+<div class="between"><h2>分享作品</h2><button type="button" class="ico" data-i="close" data-close aria-label="关闭分享" ></button></div>
+<div class="flow shareHead"><img id="shareCover" alt="封面"><div><b id="shareName"></b><div class="tiny" id="shareCount"></div></div></div>
+<div id="shareActive" class="inset" hidden><div id="shareUntil"></div><button type="button" class="danger" id="revokeLink">撤销分享</button></div>
+<div id="linkBox" hidden><label>链接仅显示一次，请立即复制<input readonly id="shareURL"></label><button type="button" class="primary" id="copyURL">复制链接</button></div>
+<div id="shareOptions"><label>有效期<select id="shareHours"><option value="1">1 小时</option><option value="24" selected>24 小时</option><option value="168">7 天</option><option value="720">30 天</option></select></label>
+<label>访问密码（可选）<input type="password" autocomplete="new-password" id="sharePassword" minlength="8" maxlength="64" placeholder="至少 8 个字符，留空则凭链接访问"></label>
+<label class="check"><input type="checkbox" id="sharePrompt">同时分享正向提示词</label>
+<p class="tiny">仅分享作品名称和全部预览图。不会分享原图、备注或历史版本。修改作品内容、移入回收站或重新生成链接会使旧链接失效。</p>
+<button class="primary" id="makeLink">生成分享链接</button></div></form></dialog>
 <dialog id="templateDialog" class="mini" aria-label="提示词模板">
  <form id="templateForm">
   <div class="between"><h2>提示词模板</h2><button type="button" class="ico" data-i="close" aria-label="关闭模板" data-close></button></div>
@@ -92,9 +115,21 @@ body.dark{--panel:#1b1b1e;--selected:#303034;--secondary:#c7c7ce}
 <dialog class="mini" id="userDialog" aria-label="管理后台">
  <div class="between adminHead"><h2>管理后台</h2><button type="button" class="ico" data-i="close" data-close aria-label="关闭"></button></div>
  <div id="usageSummary"></div>
- <div class="flow adminTabs"><button id="usersTab" aria-pressed="true">账号管理</button><button id="storageTab">媒体用量</button><button id="siteTab">站点设置</button></div>
+ <div class="flow adminTabs"><button id="usersTab" aria-pressed="true">账号管理</button><button id="storageTab">媒体用量</button><button id="siteTab">站点设置</button><button id="aiTab">AI 接口</button><button id="updateTab">版本</button></div>
  <div id="storagePane" hidden><div id="usageList"></div><p class="tiny">统计库内原图与缩略图，包括历史、回收站和暂存图片，不含整站备份。</p></div>
- <form id="siteForm" hidden>
+ <form id="aiConfig" hidden>
+<div class="between"><h3>AI 服务</h3><label class="check"><input id="aiEnabled" type="checkbox">启用 AI</label></div>
+<label>兼容 Chat Completions 的 HTTPS 地址<input id="aiEndpoint" type="url" required placeholder="https://your-provider.example/v1" maxlength="512"></label>
+<label>API 密钥<input id="aiSecret" type="password" autocomplete="new-password" maxlength="4096" placeholder="输入服务商密钥"></label>
+<div class="modelPair"><label>文本模型<input id="textModel" maxlength="200" required placeholder="服务商模型 ID"></label><label>视觉模型<input id="visionModel" maxlength="200" placeholder="留空使用文本模型"></label></div>
+<label class="check"><input id="aiMembers" type="checkbox">允许普通账号使用本站 AI 额度</label>
+<p class="tiny">仅支持公网 HTTPS。密钥保存在服务器本地，不回显；更换地址须重新输入。使用时会向所选服务商发送文字或预览图，可能产生费用。</p>
+<div class="between"><button type="button" class="danger" id="clearAI">清除配置</button><button class="primary" id="saveAI">保存 AI 设置</button></div>
+</form>
+<div id="updatePane" hidden><div class="between"><div><h3>版本更新</h3><p class="tiny">当前版本 v1.3.0-rc.1</p></div><button class="primary" id="checkUpdate">检查更新</button></div>
+<div id="releaseResult" role="status" class="tiny">点击后从 GitHub 查询稳定版与预览版，不会自动安装。</div>
+<p class="tiny">升级前请保留整站快照，并单独保管 AI 密钥。命令需在 VPS 的 root 终端手动执行，不要降级覆盖现有数据。</p><a href="https://github.com/moyuhai223/prompt-gallery/releases" target="_blank" rel="noopener noreferrer">查看 GitHub 发布记录 ↗</a></div>
+<form id="siteForm" hidden>
   <label>网站名称<input id="siteName" required maxlength="32" placeholder="Prompt."></label>
   <div class="flow"><img id="logoPreview" alt="站点图标" hidden width="48" height="48"><label class="ghost" id="chooseLogo">上传 Logo<input id="siteLogo" hidden type="file" accept="image/png,image/jpeg,image/webp"></label><button type="button" id="clearLogo">恢复默认图标</button></div>
   <p class="tiny">支持 PNG、JPEG、WebP（最高 2 MB）。名称和图标会显示在公开登录页与作品库。</p>
@@ -245,7 +280,7 @@ const samples=[
 ];
 const cats=['全部','自然','人像','建筑','静物','艺术','其他'],press=(n,b)=>n.setAttribute('aria-pressed',!!b),val=id=>$(id).value.trim(),uid=()=>crypto.randomUUID();
 let items=[],prefs={custom:[],hidden:false,dark:false,large:false,favs:[]},category='全部',saved=false,sort=0,current,index=0,draft=[],editing,busy=0,timer;
-function toast(t){clearTimeout(timer);const n=$('toast');(document.querySelector('#templateDialog[open],dialog.archive[open]')||document.querySelector('dialog[open]')||document.body).append(n);n.textContent=t;n.hidden=false;timer=setTimeout(()=>n.hidden=true,2700)}
+function toast(t){clearTimeout(timer);const n=$('toast');(document.querySelector('#templateDialog[open],#shareDialog[open],#aiDialog[open],dialog.archive[open]')||document.querySelector('dialog[open]')||document.body).append(n);n.textContent=t;n.hidden=false;timer=setTimeout(()=>n.hidden=true,2700)}
 let owner=0,rev=0,writing=false,bin=[];
 async function api(path,payload){
  const post=payload!==undefined,raw=payload instanceof Blob;
@@ -328,7 +363,7 @@ $('all').onclick=()=>{drawer(false);switchPage(false)};$('fav').onclick=()=>{dra
 function closeMenus(){for(let n of document.querySelectorAll('.menu'))n.hidden=true}
 for(let [key,menu] of [['settings','prefs'],['sortBy','sortMenu']])$(key).onclick=e=>{e.stopPropagation();let open=$(menu).hidden;closeMenus();$(menu).hidden=!open};document.addEventListener('click',closeMenus);[...$('sortMenu').children].forEach((b,i)=>b.onclick=()=>{sort=i;$('sortName').textContent=b.textContent;render()});$('search').onclick=()=>{drawer(false);$('searchbox').hidden=false;$('query').focus();window.scrollTo(0,0)};$('query').oninput=()=>{render();window.scrollTo(0,0)};$('stop').onclick=()=>{$('query').value='';render();$('query').focus()};
 function page(delta){let imgs=current.images;index=(index+delta+imgs.length)%imgs.length;$('photo').src=imgs[index];$('page').textContent=`${index+1} / ${imgs.length}`;$('pages').hidden=imgs.length<2;if($('zoom').open)$('big').src=imgs[index]}
-function openDetail(r){current=r;index=0;page(0);$('info').textContent=r.cat+'　·　'+date(r.time);$('title').textContent=r.name;$('model').textContent=r.demo?'示例照片 · Unsplash（提示词为描述示范）':r.engine;$('positive').textContent=r.prompt;$('extra').replaceChildren();for(let [title,v] of [['标签',r.tags],['反向提示词',r.negative],['生成参数',r.params],['创作备注',r.memo]])if(v){let p=el('p','tiny',v);p.style.marginBottom='14px';$('extra').append(el('h3','',title),p)}$('history').hidden=$('del').hidden=!!r.demo;$('edit').textContent=r.demo?'用作模板':'编辑';press($('love'),liked(r));$('detail').showModal();$('detail').scrollTop=document.querySelector('.side').scrollTop=0}
+function openDetail(r){current=r;index=0;page(0);$('info').textContent=r.cat+'　·　'+date(r.time);$('title').textContent=r.name;$('model').textContent=r.demo?'示例照片 · Unsplash（提示词为描述示范）':r.engine;$('positive').textContent=r.prompt;$('extra').replaceChildren();for(let [title,v] of [['标签',r.tags],['反向提示词',r.negative],['生成参数',r.params],['创作备注',r.memo]])if(v){let p=el('p','tiny',v);p.style.marginBottom='14px';$('extra').append(el('h3','',title),p)}$('shareWork').hidden=$('history').hidden=$('del').hidden=!!r.demo;$('edit').textContent=r.demo?'用作模板':'编辑';press($('love'),liked(r));$('detail').showModal();$('detail').scrollTop=document.querySelector('.side').scrollTop=0}
 $('love').onclick=()=>like(current);$('prev').onclick=()=>page(-1);$('next').onclick=()=>page(1);$('magnify').onclick=()=>{$('big').src=current.images[index];$('zoom').showModal()};$('big').onclick=()=>$('zoom').close();$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(current.prompt);toast('提示词已复制')}catch{let s=getSelection();s.selectAllChildren($('positive'));toast('已选中，请按 Ctrl+C 复制')}};
 $('del').onclick=async()=>{if(confirm('将这件作品移入回收站？30 天内可以恢复。')&&await commit([],[current.id])){$('detail').close();toast('已移入回收站，30 天内可恢复')}};
 for(let b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();for(let d of document.querySelectorAll('dialog'))d.onclick=e=>{if(e.target===d)d.close()};
@@ -375,7 +410,7 @@ $('security').onclick=()=>{ $('passForm').reset();showDialog('passDialog') };
 $('passForm').onsubmit=async e=>{e.preventDefault();try{await api('password',{old:$('oldPass').value,password:$('newPass').value});location.replace('/')}catch(e){toast(e.message)}};
 async function members(){const list=await api('users');$('members').replaceChildren();for(let u of list){let row=el('div','accountRow'),t=el('span','',u.name+(u.admin?' · 管理员':u.disabled?' · 已停用':''));row.append(t);if(!u.admin){let toggle=el('button','ghost',u.disabled?'启用':'停用'),reset=el('button','ghost','重置密码');toggle.type=reset.type='button';toggle.onclick=async()=>{try{await api('users',{action:u.disabled?'enable':'disable',id:u.id});await members()}catch(e){toast(e.message)}};reset.onclick=()=>{$('accountName').value=u.name;$('accountName').disabled=true;$('userForm').dataset.id=u.id;$('createUser').textContent='保存新密码';$('accountPass').focus()};row.append(reset,toggle)}$('members').append(row)}}
 function clearUser(){$('userForm').reset();$('accountName').disabled=false;delete $('userForm').dataset.id;$('createUser').textContent='创建账号'}
-$('cancelUser').onclick=clearUser;$('accounts').onclick=async()=>{clearUser();adminTab('usersTab');$('siteTab').disabled=true;showDialog('userDialog');try{await Promise.all([members(),usage(true)])}catch(e){toast(e.message)}};
+$('cancelUser').onclick=clearUser;$('accounts').onclick=async()=>{clearUser();adminTab('usersTab');$('siteTab').disabled=$('aiTab').disabled=true;showDialog('userDialog');try{await Promise.all([members(),usage(true),api('admin/ai').then(fillConfig)])}catch(e){toast(e.message)}};
 $('userForm').onsubmit=async e=>{e.preventDefault();const id=Number($('userForm').dataset.id)||0;try{await api('users',{action:id?'reset':'create',id,name:val('accountName'),password:$('accountPass').value});clearUser();await Promise.all([members(),usage()]);toast(id?'已重置密码，原登录已失效':'账号已创建')}catch(e){toast(e.message)}};
 function customList(){const root=$('customList');root.replaceChildren();for(let c of prefs.custom){let row=el('div','accountRow'),rename=el('button','ghost','重命名'),del=el('button','ghost','删除');rename.type=del.type='button';row.append(el('span','',c),rename,del);root.append(row);rename.onclick=()=>{ $('newCat').value=c;$('catForm').dataset.from=c;$('newCat').focus()};del.onclick=async()=>{if(!confirm('删除分类「'+c+'」？其中的作品将移到「其他」。'))return;await changeCat(c,'')}}}
 async function changeCat(from,to){if(to===from)return;if(to&&(cats.includes(to)||to.length>24))return toast('分类重复或名称过长');let custom=prefs.custom.filter(c=>c!==from);if(to)custom.push(to);if(custom.length>80)return toast('最多支持 80 个自定义分类');const rows=items.filter(r=>r.cat===from).map(r=>({...r,cat:to||'其他'}));if(await commit(rows,[],{...prefs,custom})){if(category===from)category=to||'其他';render();$('catForm').reset();delete $('catForm').dataset.from;customList()}}
@@ -548,8 +583,8 @@ for(const [id,action] of Object.entries({batchLike:'like',batchUnlike:'unlike',b
 // Site settings are server-authorized. Only the public name and logo reach the login page.
 let siteRevision=0,logoValue='',adminRequest=0;
 const bytesLabel=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':n>=1024?Math.round(n/1024)+' KB':n+' B';
-function adminTab(id){for(const [tab,pane] of [['usersTab','userForm'],['storageTab','storagePane'],['siteTab','siteForm']]){press($(tab),tab===id);$(pane).hidden=tab!==id}}
-for(const id of ['usersTab','storageTab','siteTab'])$(id).onclick=()=>adminTab(id);
+function adminTab(id){for(const [tab,pane] of [['usersTab','userForm'],['storageTab','storagePane'],['siteTab','siteForm'],['aiTab','aiConfig'],['updateTab','updatePane']]){press($(tab),tab===id);$(pane).hidden=tab!==id}}
+for(const id of ['usersTab','storageTab','siteTab','aiTab','updateTab'])$(id).onclick=()=>adminTab(id);
 function setLogo(src){logoValue=src;$('logoPreview').hidden=!src;if(src)$('logoPreview').src=src;else $('logoPreview').removeAttribute('src')}
 async function usage(load=false){
  const key=++adminRequest;const {site,usage:stats}=await api('admin');if(key!==adminRequest)return;
@@ -570,6 +605,101 @@ $('siteForm').onsubmit=async e=>{
  e.preventDefault();$('saveSite').disabled=true;
  try{await api('admin',{name:val('siteName'),logo:logoValue,rev:siteRevision});location.reload()}
  catch(err){toast(err.message);$('saveSite').disabled=false}
+};
+
+// AI requests require a separate, explicit send after showing the destination.
+let aiSettingsRev=0,aiState=null,aiMode='text',aiGeneration=0,aiBusy=false;
+function fillConfig(data){
+ const c=data.config;aiSettingsRev=c.rev;$('aiSecret').value='';$('aiSecret').placeholder=data.hasKey?'已保存 · 留空保留原密钥':'输入服务商密钥';
+ $('aiEndpoint').value=c.endpoint;$('textModel').value=c.model;$('visionModel').value=c.vision;
+ $('aiMembers').checked=c.members;$('aiEnabled').checked=c.enabled;$('clearAI').hidden=!data.hasKey;$('aiTab').disabled=false;
+}
+async function writeAI(clear){
+ const c=clear?{clear:true}:{endpoint:val('aiEndpoint'),model:val('textModel'),vision:val('visionModel'),members:$('aiMembers').checked,enabled:$('aiEnabled').checked,secret:val('aiSecret')};
+ $('saveAI').disabled=true;
+ try{fillConfig(await api('admin/ai',{...c,rev:aiSettingsRev}));toast(clear?'AI 配置已清除':'AI 设置已保存')}
+ catch(e){toast(e.message)}finally{$('saveAI').disabled=false}
+}
+$('aiConfig').onsubmit=e=>{e.preventDefault();writeAI(false)};
+$('userDialog').addEventListener('close',()=>{$('aiSecret').value='' });
+$('clearAI').onclick=()=>{if(confirm('关闭 AI 并从服务器删除已保存的密钥及配置？'))writeAI(true)};
+function aiView(){
+ const vision=aiMode==='vision';press($('aiVision'),vision);press($('aiWriting'),!vision);
+ $('aiPictures').hidden=!vision;$('aiWords').hidden=vision;
+ $('aiPreview').hidden=$('aiImage').hidden=!draft.length;$('needImage').hidden=!!draft.length;
+ if(vision&&draft.length)$('aiPreview').src=draft[Number(val('aiImage'))];
+ $('askAI').disabled=aiBusy||!aiState?.enabled||(vision&&!draft.length);
+ $('aiDestination').textContent=aiState?.enabled?`${aiState.host} · ${vision&&aiState.vision||aiState.model}`:aiState?'AI 尚未启用':'正在读取服务配置…';
+ $('aiNotice').textContent=aiState?.enabled?(vision?'仅发送所选图片的压缩预览，不发送原文件或提示词。':'仅发送上方文字，不发送图片。')+'服务商可能收取费用。':'请联系管理员在「管理后台 → AI 接口」中配置并授权。';
+}
+$('helpAI').onclick=async()=>{
+ const ticket=++aiGeneration;aiState=null;aiBusy=false;aiMode=draft.length&&!val('prompt')?'vision':'text';
+ $('aiForm').reset();$('aiSource').value=val('prompt');$('aiStatus').textContent='';$('aiAnswer').hidden=true;
+ $('aiImage').replaceChildren(...draft.map((_,i)=>new Option('图片 '+(i+1)+(i?'':' · 封面'),i)));
+ showDialog('aiDialog');aiRunning(false);
+ try{const data=await api('ai');if(ticket===aiGeneration){aiState=data;aiView()}}catch(e){if(ticket===aiGeneration)$('aiStatus').textContent=e.message}
+};
+$('aiDialog').addEventListener('close',()=>{++aiGeneration;aiBusy=false;$('aiPreview').removeAttribute('src');$('aiResult').value='';$('aiSource').value=''});
+function clearAnswer(){if(aiBusy)return;$('aiAnswer').hidden=true;$('aiStatus').textContent='';aiView()}
+$('aiVision').onclick=()=>{aiMode='vision';clearAnswer()};$('aiWriting').onclick=()=>{aiMode='text';clearAnswer()};
+$('aiAction').onchange=$('aiImage').onchange=$('aiSource').oninput=clearAnswer;
+async function compressedPreview(src){
+ const img=new Image();img.src=src;await img.decode();const scale=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight));
+ const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+ const context=canvas.getContext('2d');context.fillStyle='white';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(img,0,0,canvas.width,canvas.height);
+ return canvas.toDataURL('image/jpeg',.88).split(',')[1];
+}
+function aiRunning(on){aiBusy=on;for(const k of ['aiVision','aiWriting','aiSource','aiAction','aiImage'])$(k).disabled=on;aiView()}
+$('aiForm').onsubmit=async e=>{
+ e.preventDefault();if($('askAI').disabled)return;const ticket=aiGeneration,vision=aiMode==='vision';
+ if(!vision&&!val('aiSource'))return toast('请先输入提示词');
+ aiRunning(true);$('aiAnswer').hidden=true;$('aiStatus').textContent='正在生成…';
+ try{
+  const body={rev:aiState.rev,action:vision?'vision':val('aiAction')};
+  if(vision)body.image=await compressedPreview(draft[Number(val('aiImage'))]);else body.text=val('aiSource');
+  if(ticket!==aiGeneration)return;const result=await api('ai',body);if(ticket!==aiGeneration)return;
+  $('aiResult').value=result.text;$('aiStatus').textContent='请核对结果后再填入';$('aiAnswer').hidden=false;$('aiAnswer').scrollIntoView({block:'nearest'});
+ }catch(e){if(ticket===aiGeneration)$('aiStatus').textContent=e.message}
+ finally{if(ticket===aiGeneration)aiRunning(false)}
+};
+function useAI(append){const text=val('aiResult');if(!text)return toast('结果为空');if(!append&&val('prompt')&&!confirm('替换编辑器原有提示词？'))return;$('prompt').value=append&&val('prompt')?val('prompt')+'\n'+text:text;$('aiDialog').close();$('prompt').focus()}
+$('applyAI').onclick=()=>useAI(false);$('appendAI').onclick=()=>useAI(true);
+
+// Only a hash of each unguessable grant is stored on the server.
+let sharing=null,shareActive=false;
+function shareInfo(info){
+ shareActive=!!info;$('shareActive').hidden=!info;$('makeLink').textContent=info?'重新生成链接':'生成分享链接';
+ $('shareUntil').textContent=info?`${info.Locked?'密码访问':'凭链接访问'} · ${info.Prompt?'含提示词':'仅图片'} · ${new Date(info.Expires*1000).toLocaleString('zh-CN')} 到期`:'';
+}
+$('shareWork').onclick=async()=>{
+ const row=current;sharing=row;$('shareForm').reset();$('shareURL').value='';$('linkBox').hidden=true;$('shareOptions').hidden=false;shareInfo(null);
+ $('shareName').textContent=row.name;$('shareCount').textContent=`${row.images.length} 张预览图`;$('shareCover').src=row.images[0]+'?thumb=1';$('makeLink').disabled=true;showDialog('shareDialog');
+ try{const all=await api('shares');if(sharing===row){shareInfo(all.find(x=>x.ID===row.id));$('makeLink').disabled=false}}catch(e){toast(e.message)}
+};
+$('shareDialog').addEventListener('close',()=>{sharing=null;$('shareURL').value='';$('sharePassword').value=''});
+$('shareForm').onsubmit=async e=>{
+ e.preventDefault();if(!sharing||$('makeLink').disabled||$('shareOptions').hidden)return;
+ if(shareActive&&!confirm('继续后旧链接将立即失效。确定重新生成？'))return;
+ const row=sharing,password=$('sharePassword').value,prompt=$('sharePrompt').checked;$('makeLink').disabled=true;
+ try{const result=await api('shares',{id:row.id,hours:Number(val('shareHours')),password,prompt,rev});if(sharing!==row)return;
+  $('sharePassword').value='';$('shareURL').value=location.origin+'/share/#'+result.token;shareInfo({Locked:!!password,Prompt:prompt,Expires:result.expires});$('linkBox').hidden=false;$('shareOptions').hidden=true;
+ }catch(e){toast(e.message)}finally{$('makeLink').disabled=false}
+};
+$('copyURL').onclick=async()=>{try{await navigator.clipboard.writeText(val('shareURL'));toast('链接已复制，请单独传递密码')}catch{$('shareURL').select();toast('请手动复制')}};
+$('revokeLink').onclick=async()=>{if(!sharing||!confirm('撤销后现有链接立即失效，继续吗？'))return;const row=sharing;try{await api('shares',{id:row.id,revoke:true});if(sharing===row){$('shareDialog').close();toast('已撤销分享')}}catch(e){toast(e.message)}};
+
+$('checkUpdate').onclick=async()=>{
+ const box=$('releaseResult');$('checkUpdate').disabled=true;box.textContent='正在检查 GitHub…';
+ try{const data=await api('admin/updates',{});box.replaceChildren();
+  for(const [field,title] of [['stable','稳定版'],['preview','预览版']]){
+   const tag=data[field],url=data[field+'URL'],row=el('div','releaseRow');row.append(el('b','',title+' · '+(tag||'暂无记录')));
+   if(url){const link=el('a','','查看更新说明 ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';const code=el('code','',`curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/${tag}/install.sh -o /root/prompt-update.sh && bash /root/prompt-update.sh --update`);
+    const copy=el('button','ghost','复制升级命令');copy.onclick=async()=>{try{await navigator.clipboard.writeText(code.textContent);toast('已复制，请在 VPS 终端执行')}catch{getSelection().selectAllChildren(code)}};
+    row.append(el('p','tiny','发现新版本，升级前请先阅读说明。'),link,code,copy)
+   }else if(tag)row.append(el('p','tiny',tag===data.current?'当前已是此版本':'此版本低于当前安装版本，不建议降级'));
+   box.append(row)
+  }
+ }catch(e){box.textContent=e.message}finally{$('checkUpdate').disabled=false}
 };
 
 dbStart().catch(e=>{$('alert').hidden=false;$('alert').textContent='读取失败，请刷新页面：'+e.message;$('add').disabled=true});

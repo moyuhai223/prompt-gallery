@@ -43,6 +43,10 @@ func saveVersion(tx *sql.Tx, owner int64, next work) error {
 	if reflect.DeepEqual(old, next) {
 		return nil
 	}
+	// Revoke before persisting a new creative version, even if its ID stays the same.
+	if _, err = tx.Exec("DELETE FROM shares WHERE owner=? AND work=?", owner, next.ID); err != nil {
+		return err
+	}
 	var seq int64
 	err = tx.QueryRow(`INSERT INTO versions(owner,work,doc,archived) VALUES(?,?,?,?) RETURNING seq`, owner, next.ID, doc, time.Now().UnixMilli()).Scan(&seq)
 	if err != nil {
