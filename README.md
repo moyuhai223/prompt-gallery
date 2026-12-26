@@ -1,17 +1,40 @@
 # Prompt. · 私人提示词作品库
 
-用效果图找回提示词，把不同模型的生成结果和创作笔记留在自己的服务器上。**公开的是代码，不是你的作品。** 不开放注册，管理员在站内创建账号，原图和作品库都需要登录并验证归属，只有主动创建分享链接后，访客才能查看对应预览。
+用效果图找回提示词，把不同模型的生成结果和创作笔记留在自己的服务器上。**作品默认私密。** 不开放注册，管理员在站内创建账号，原图和作品库都需要登录并验证归属，只有主动创建分享链接或提交广场并通过审核后，访客才能查看相应预览。
 
 [一键安装](#一键安装) · [版本下载](https://github.com/moyuhai223/prompt-gallery/releases) · [登录页](docs/login.png) · [手机预览](docs/mobile.png) · [MIT](LICENSE)
 
-![作品库：瀑布流、分类和收藏](docs/preview.png)
+![作品库：瀑布流、分类和收藏](docs/private-gallery.png)
 
 - **记录**：多图、正向与反向提示词、模型、参数、备注。支持拖入图片和粘贴截图。
 - **整理**：分类、标签、搜索、收藏、排序和 JSON 导入导出。
 - **浏览**：瀑布流、网格、列表，支持深色模式与手机抽屉导航。
 - **部署**：Go 单文件嵌入网页，SQLite 管理账号、作品及媒体，原图可选私有对象存储。无需 Docker、Node.js、外部数据库或服务器端 Go 环境。
 
-## v1.5.0-rc.1 · 预览版
+## v1.6.0-rc.1 · 预览版
+
+### 作品广场与创作者主页
+
+升级后已有作品仍然私密。访客可以从登录页进入 **作品广场**（`/explore/`），按标题、创作者、模型或已公开的提示词搜索。广场使用瀑布流，支持手机双列浏览、查看多张效果图和访问作者主页。没有通过审核的作品时，广场会显示为空。
+
+1. 作者可先到 **… → 创作者资料** 设置头像、公开昵称和简介。默认显示「匿名创作者」，登录账号不会作为公开昵称。请避免把隐私信息放在公开资料、作品标题或图片里。
+2. 打开 **作品详情 → 发布到广场**，核对标题、模型、作品的全部图片和创作者资料，再提交审核。**正向提示词默认不公开**，只有勾选后其他人才能阅读和复用。原图、反向提示词、标签、备注和版本历史不随投稿公开。
+3. 管理员进入 **管理后台 → 广场审核 → 待审核**，查看预览及拟公开的内容，通过或退回投稿。通过后，访客可以查看 JPEG 预览；登录用户可以点赞、收藏和举报。广场收藏与个人作品库的收藏分开。选择「带入绘图工作室」只填入公开提示词，不会自动发送 AI 请求。
+4. 管理员可在 **举报处理** 中处理反馈，在 **已公开** 中下架作品，或在账号管理中停用账号。改稿、移入回收站、撤回、下架或账号停用后，原有广场预览地址不能再读取该作品。修改创作者资料会撤回该账号的投稿，需要重新提交。已被他人保存的副本无法收回。原有的限时分享链接独立管理，需单独撤销。
+
+[作品广场](docs/explore.png) · [手机预览](docs/explore-mobile.png) · [创作者主页](docs/creator.png) · [公开作品详情](docs/social-detail.png) · [广场审核](docs/moderation.png)
+
+### 组合筛选、作品专辑与原图下载
+
+- **高级筛选**：按模型、创建日期、封面画幅（横向、竖向、方形）和多个标签组合查找自己的作品。标签需要全部命中，可配合搜索、分类和收藏一起使用。
+- **作品专辑**：每个账号最多 60 个专辑，每个专辑可选 1–100 件自己的作品。可指定封面，删除专辑不会删除作品。专辑默认私密；分享时会显示专辑名称和当时已获批的作品，至少需要一件。之后获批或重新投稿的作品不会自动进入旧链接。编辑、重新分享或取消分享会使原链接失效。
+- **下载原图**：在作品详情下载单张原图，或用 **多选 → 下载原图 ZIP** 一次下载本人 1–50 件作品的全部原图，原图合计不超过 256 MiB。云端原图会由服务器取回，打包需要临时磁盘空间。ZIP 不含创作记录，不能代替整站备份。
+
+[作品库](docs/private-gallery.png) · [高级筛选](docs/advanced.png) · [专辑封面](docs/album-editor.png)
+
+**备份与反向代理**：快照保留创作者资料、作品和专辑，但会清除会话、分享授权、广场投稿、点赞、广场收藏及举报。恢复后需要重新投稿并生成分享链接。不要缓存登录页、作品库、API、预览和媒体响应；反向代理应把整个站点转发到应用。升级前请单独安全备份 `/opt/prompt/data/ai.json`、`/opt/prompt/data/storage.json`（若存在），两者可能包含明文密钥，不在快照中。
+
+## v1.5 功能
 
 ### 参考图生图和版本对比
 
@@ -105,26 +128,26 @@
 
 [图片排序与封面](docs/editor.png) · [手机端对比](docs/compare-mobile.png)
 
-**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1 或 v1.4.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
+**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1、v1.4.0-rc.1 或 v1.5.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
 
 ## 一键安装
 
 适用于使用 systemd 的 Debian / Ubuntu（Linux x86_64、ARM64）。在 **VPS 的 root 终端**（例如 1Panel 终端）执行：
 
 ```bash
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.5.0-rc.1/install.sh | bash
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.6.0-rc.1/install.sh | bash
 ```
 
 脚本会识别 CPU、下载固定版本的安装包、校验 SHA256、创建专用系统用户和开机自启服务。请按提示设置管理员账号和密码，**无默认密码**。已有安装不会被覆盖。管理端口只监听 `127.0.0.1:8899`，不要在防火墙放行 8899。若不想直接执行网络脚本，可以先下载到空目录，阅读后再运行：
 
 ```bash
-curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.5.0-rc.1/install.sh -o install.sh
+curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.6.0-rc.1/install.sh -o install.sh
 less install.sh
 bash install.sh --check  # 只下载、校验，不安装
 bash install.sh
 ```
 
-**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v1.5.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
+**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v1.6.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
 
 ```bash
 curl -fsS http://127.0.0.1:8899/healthz   # 正常返回 prompt-ready
@@ -141,8 +164,8 @@ journalctl -u prompt -n 50 --no-pager
 ## 更新和备份
 
 ```bash
-# 升级到 v1.5.0-rc.1 预览版，更新前会先备份
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.5.0-rc.1/install.sh | bash -s -- --update
+# 升级到 v1.6.0-rc.1 预览版，更新前会先备份
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.6.0-rc.1/install.sh | bash -s -- --update
 # 在线快照：也可在 1Panel 计划任务中以 root 每天运行
 bash /opt/prompt/backup.sh
 # 恢复会停服并替换整库，务必换成自己可信的快照名

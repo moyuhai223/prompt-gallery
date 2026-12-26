@@ -3,7 +3,7 @@
 set -euo pipefail
 umask 077
 repo=moyuhai223/prompt-gallery
-version=v1.5.0-rc.1
+version=v1.6.0-rc.1
 mode=${1:-install}
 die() { printf 'Prompt: %s\n' "$*" >&2; exit 1; }
 usage() { printf '%s\n' 'bash install.sh [install | --update | --check [amd64|arm64] | --help]'; }
@@ -21,8 +21,8 @@ case "$mode" in
   *) usage >&2; exit 2 ;;
 esac
 case "${2:-$(uname -m)}" in
-  x86_64|amd64) arch=amd64; digest=e86ebc9d5ab09d4b19e89206c209a19fa93f323c8be1004bc9d6feb96d70b58b ;;
-  aarch64|arm64) arch=arm64; digest=ccd4cea37c512559ae47b33a999d199d04adb98ae8cf4c9aa47981abe4889e4a ;;
+  x86_64|amd64) arch=amd64; digest=0ab81f2e7ae300327d43bd9dbcbc2e85a21508e6e22eab6fe5ed8084b11f0614 ;;
+  aarch64|arm64) arch=arm64; digest=cf84c1fb7d4c850ee38f3bf96281d769dd8ada3cb60aff6400c912b09c5ff3b0 ;;
   *) die '不支持此 CPU；仅支持 Linux x86_64 / aarch64' ;;
 esac
 for cmd in sha256sum tar gzip mktemp; do command -v "$cmd" >/dev/null || die "缺少 $cmd"; done

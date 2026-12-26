@@ -73,7 +73,7 @@ func setup(path string) error {
 		return err
 	}
 	db.SetMaxOpenConns(1)
-	_, err = db.Exec(`PRAGMA busy_timeout=8000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON;` + schema + archiveSchema + siteSchema + shareSchema + librarySchema + usageSchema + cloudSchema)
+	_, err = db.Exec(`PRAGMA busy_timeout=8000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON;` + schema + archiveSchema + siteSchema + shareSchema + librarySchema + usageSchema + cloudSchema + communitySchema)
 	return err
 }
 func main() {
@@ -208,6 +208,10 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		fail(w, 403, "请求被拒绝")
 		return
 	}
+	if !post && (path == "/explore/" || path == "/explore.js") {
+		exploreAssets(w, path)
+		return
+	}
 	if !post && (path == "/share/" || path == "/share.js") {
 		h.Set("X-Robots-Tag", "noindex, nofollow, noarchive")
 		if path == "/share.js" {
@@ -248,6 +252,14 @@ func serve(w http.ResponseWriter, r *http.Request) {
 			u = user{}
 		}
 	}
+	if !post && path == "/api/explore" {
+		explore(w, r, u, false)
+		return
+	}
+	if !post && path == "/api/preview" {
+		preview(w, r, u, false)
+		return
+	}
 	if !post && (path == "/" || path == "/app.js") {
 		body := home
 		if u.ID == 0 {
@@ -287,6 +299,16 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		storageAdmin(w, r)
 	case path == "/api/admin/backup" && post && u.Admin:
 		startBackup(w, r)
+	case path == "/api/community":
+		community(w, r, u)
+	case post && path == "/api/social":
+		social(w, r, u)
+	case post && path == "/api/export":
+		downloadZIP(w, r, u)
+	case path == "/api/admin/review" && u.Admin:
+		moderate(w, r, u)
+	case !post && path == "/api/admin/preview" && u.Admin:
+		preview(w, r, u, true)
 	case path == "/api/library":
 		library(w, r, u)
 	case path == "/api/ai":

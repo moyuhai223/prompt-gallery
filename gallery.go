@@ -73,12 +73,17 @@ func state(w http.ResponseWriter, u user) {
 		docs = append(docs, json.RawMessage(s))
 	}
 	rs.Close()
+	geometry, ge := shapes(tx, u.ID)
+	if ge != nil {
+		fail(w, 500, "读取画幅失败")
+		return
+	}
 	bin, err := trashList(tx, u.ID)
 	if err != nil || rs.Err() != nil || tx.Commit() != nil {
 		fail(w, 500, "读取失败")
 		return
 	}
-	reply(w, map[string]any{"owner": u.ID, "name": u.Name, "admin": u.Admin, "rev": rev, "prefs": json.RawMessage(prefs), "items": docs, "trash": bin})
+	reply(w, map[string]any{"owner": u.ID, "name": u.Name, "admin": u.Admin, "rev": rev, "prefs": json.RawMessage(prefs), "shapes": geometry, "items": docs, "trash": bin})
 }
 func save(w http.ResponseWriter, r *http.Request, u user) {
 	var c change
@@ -177,7 +182,7 @@ func save(w http.ResponseWriter, r *http.Request, u user) {
 		}
 		data, _ := json.Marshal(v)
 		if e == nil {
-			_, e = tx.Exec("INSERT OR REPLACE INTO works VALUES(?,?,?)", u.ID, v.ID, string(data))
+			_, e = tx.Exec("INSERT INTO works VALUES(?,?,?) ON CONFLICT(owner,id) DO UPDATE SET doc=excluded.doc", u.ID, v.ID, string(data))
 		}
 	}
 	bin, err := trashList(tx, u.ID)
