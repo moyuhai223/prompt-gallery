@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+cd /opt/prompt
+if [[ $EUID == 0 ]];then exec runuser -u promptgallery -- /opt/prompt/backup.sh;fi
+[[ $(id -un) == promptgallery && -s data/prompt.db ]] || exit 1
+exec 9>backups/.lock
+flock -n 9 || { echo '另一备份或恢复正在执行';exit 1; }
+file="backups/prompt-$(date -u +%Y%m%dT%H%M%SZ)-$$.db"
+./prompt -backup "$file.tmp"
+mv -- "$file.tmp" "$file"
+echo "快照：/opt/prompt/$file"
+find backups -maxdepth 1 -type f -name 'prompt-????????T??????Z-*.db' -mmin +10080 -delete

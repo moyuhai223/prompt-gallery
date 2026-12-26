@@ -1,0 +1,13 @@
+/data/
+/backups/
+/uploads/
+/logs/
+/dist/
+/prompt
+/prompt-install.sh
+*.db*
+*.exe
+*.tar.gz
+*.zip
+.env*
+.DS_Store

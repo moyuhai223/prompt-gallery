@@ -1,0 +1,425 @@
+package main
+
+import (
+	"bufio"
+	"bytes"
+	"crypto/rand"
+	"crypto/sha256"
+	"crypto/subtle"
+	"database/sql"
+	_ "embed"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"golang.org/x/crypto/argon2"
+	"io"
+	"log"
+	_ "modernc.org/sqlite"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"sync"
+	"time"
+)
+
+//go:embed index.html
+var home []byte
+
+//go:embed cover.webp
+var cover []byte
+
+//go:embed login.html
+var login []byte
+var db *sql.DB
+var username = regexp.MustCompile(`^[a-zA-Z0-9_.-]{3,40}$`)
+var passLock sync.Mutex
+var attempts = map[string][]time.Time{}
+
+type user struct {
+	ID    int64
+	Name  string
+	Admin bool
+}
+type credentials struct {
+	Name, Password, Old, Action string
+	ID                          int64
+}
+
+const schema = `
+CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,name TEXT UNIQUE COLLATE NOCASE NOT NULL,salt BLOB NOT NULL,hash BLOB NOT NULL,admin INTEGER NOT NULL DEFAULT 0,disabled INTEGER NOT NULL DEFAULT 0,rev INTEGER NOT NULL DEFAULT 0,prefs TEXT NOT NULL DEFAULT '{}');
+CREATE TABLE IF NOT EXISTS sessions(token BLOB PRIMARY KEY,owner INTEGER NOT NULL,expires INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS session_owner ON sessions(owner);
+CREATE TABLE IF NOT EXISTS works(owner INTEGER NOT NULL,id TEXT NOT NULL,doc TEXT NOT NULL,PRIMARY KEY(owner,id));
+CREATE TABLE IF NOT EXISTS media(owner INTEGER NOT NULL,id TEXT NOT NULL,mime TEXT NOT NULL,original BLOB NOT NULL,thumb BLOB NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(owner,id));
+CREATE TABLE IF NOT EXISTS links(owner INTEGER NOT NULL,work TEXT NOT NULL,image TEXT NOT NULL,PRIMARY KEY(owner,work,image));
+CREATE INDEX IF NOT EXISTS media_links ON links(owner,image);`
+
+func must(err error) {
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+func setup(path string) error {
+	var err error
+	db, err = sql.Open("sqlite", path)
+	if err != nil {
+		return err
+	}
+	db.SetMaxOpenConns(1)
+	_, err = db.Exec(`PRAGMA busy_timeout=8000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON;` + schema)
+	return err
+}
+func main() {
+	addr := flag.String("listen", "127.0.0.1:8899", "loopback address")
+	initName := flag.String("init", "", "create first administrator, password via stdin")
+	backup := flag.String("backup", "", "new snapshot filename")
+	check := flag.String("check", "", "validate snapshot")
+	version := flag.Bool("version", false, "show release")
+	flag.Parse()
+	if *version {
+		fmt.Println("Prompt 1.0.0")
+		return
+	}
+	if *check != "" {
+		must(checkDB(*check))
+		fmt.Println("snapshot OK")
+		return
+	}
+	must(os.MkdirAll("data", 0700))
+	must(setup("data/prompt.db"))
+	defer db.Close()
+	if *backup != "" {
+		if _, err := os.Stat(*backup); !os.IsNotExist(err) {
+			log.Fatal("destination exists or unavailable")
+		}
+		_, err := db.Exec(`VACUUM INTO ?`, *backup)
+		must(err)
+		snap, err := sql.Open("sqlite", filepath.ToSlash(*backup))
+		must(err)
+		_, err = snap.Exec(`DELETE FROM sessions`)
+		must(err)
+		must(snap.Close())
+		must(checkDB(*backup))
+		fmt.Println("snapshot OK")
+		return
+	}
+	var n int
+	must(db.QueryRow(`SELECT count(*) FROM users WHERE admin=1 AND disabled=0`).Scan(&n))
+	if *initName != "" {
+		if n > 0 {
+			log.Fatal("administrator already initialized")
+		}
+		pass, e := bufio.NewReader(os.Stdin).ReadString('\n')
+		if e != nil && e != io.EOF {
+			log.Fatal(e)
+		}
+		must(create(*initName, strings.TrimRight(pass, "\r\n"), true))
+		fmt.Println("administrator created")
+		return
+	}
+	if n == 0 {
+		log.Fatal("run -init USER first")
+	}
+	if !strings.HasPrefix(*addr, "127.0.0.1:") {
+		log.Fatal("listen on 127.0.0.1 only")
+	}
+	go cleanup()
+	srv := http.Server{Addr: *addr, Handler: http.HandlerFunc(serve), ReadHeaderTimeout: 8 * time.Second, ReadTimeout: 2 * time.Minute, WriteTimeout: 3 * time.Minute, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32768}
+	log.Println("Prompt listening on", *addr)
+	log.Fatal(srv.ListenAndServe())
+}
+func checkDB(path string) error {
+	if _, e := os.Stat(path); e != nil {
+		return e
+	}
+	d, e := sql.Open("sqlite", filepath.ToSlash(path))
+	if e != nil {
+		return e
+	}
+	defer d.Close()
+	var v string
+	if e = d.QueryRow("PRAGMA integrity_check").Scan(&v); e != nil || v != "ok" {
+		return errors.New("invalid database")
+	}
+	var n int
+	if e = d.QueryRow(`SELECT count(*) FROM users WHERE admin=1 AND disabled=0`).Scan(&n); e != nil || n == 0 {
+		return errors.New("missing administrator")
+	}
+	for _, t := range []string{"works", "sessions", "media", "links"} {
+		if _, e = d.Exec("SELECT 1 FROM " + t + " LIMIT 0"); e != nil {
+			return e
+		}
+	}
+	return nil
+}
+func cleanup() {
+	for {
+		now := time.Now().Unix()
+		_, _ = db.Exec("DELETE FROM sessions WHERE expires<=?", now)
+		_, _ = db.Exec(`DELETE FROM media WHERE created<? AND NOT EXISTS(SELECT 1 FROM links WHERE links.owner=media.owner AND image=media.id)`, now-86400)
+		time.Sleep(time.Hour)
+	}
+}
+func random(n int) []byte           { a := make([]byte, n); rand.Read(a); return a }
+func key(p string, s []byte) []byte { return argon2.IDKey([]byte(p), s, 3, 64*1024, 2, 32) }
+func validPass(p string) bool {
+	return len([]rune(p)) >= 12 && len(p) <= 256 && strings.TrimSpace(p) != ""
+}
+func create(name, p string, admin bool) error {
+	if !username.MatchString(name) || !validPass(p) {
+		return errors.New("invalid username or password (12+ characters, max 256 bytes)")
+	}
+	salt := random(16)
+	_, e := db.Exec("INSERT INTO users(name,salt,hash,admin) VALUES(?,?,?,?)", name, salt, key(p, salt), admin)
+	return e
+}
+func reply(w http.ResponseWriter, val any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	json.NewEncoder(w).Encode(val)
+}
+func fail(w http.ResponseWriter, status int, msg string) { http.Error(w, msg, status) }
+func parse(w http.ResponseWriter, r *http.Request, dst any, limit int64) bool {
+	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, limit))
+	decoder.DisallowUnknownFields()
+	if decoder.Decode(dst) != nil || decoder.Decode(new(any)) != io.EOF {
+		fail(w, 400, "请求格式或大小不符合要求")
+		return false
+	}
+	return true
+}
+func digest(token string) []byte { v := sha256.Sum256([]byte(token)); return v[:] }
+func serve(w http.ResponseWriter, r *http.Request) {
+	h := w.Header()
+	h.Set("Cache-Control", "private, no-store")
+	h.Set("X-Content-Type-Options", "nosniff")
+	h.Set("Referrer-Policy", "no-referrer")
+	h.Set("X-Frame-Options", "DENY")
+	h.Set("Content-Security-Policy", "default-src 'none'; img-src 'self' data: blob:; connect-src 'self' blob: data:; style-src 'unsafe-inline'; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+	post := r.Method == "POST"
+	path := r.URL.Path
+	if r.Method != "GET" && !post {
+		fail(w, 405, "方法不支持")
+		return
+	}
+	if post && (r.Header.Get("X-Prompt") != "1" || r.Header.Get("Sec-Fetch-Site") == "cross-site") {
+		fail(w, 403, "请求被拒绝")
+		return
+	}
+	if !post && path == "/healthz" {
+		if db.Ping() != nil {
+			fail(w, 503, "database unavailable")
+			return
+		}
+		io.WriteString(w, "prompt-ready")
+		return
+	}
+	if !post && path == "/cover.webp" {
+		h.Set("Content-Type", "image/webp")
+		w.Write(cover)
+		return
+	}
+	if post && path == "/api/login" {
+		loginUser(w, r)
+		return
+	}
+	var u user
+	var token []byte
+	if c, e := r.Cookie("__Host-prompt"); e == nil {
+		token = digest(c.Value)
+		if db.QueryRow(`SELECT id,name,admin FROM users JOIN sessions ON owner=id WHERE token=? AND expires>? AND disabled=0`, token, time.Now().Unix()).Scan(&u.ID, &u.Name, &u.Admin) != nil {
+			u = user{}
+		}
+	}
+	if !post && (path == "/" || path == "/app.js") {
+		body := home
+		if u.ID == 0 {
+			body = login
+		}
+		start := bytes.Index(body, []byte("<script>"))
+		end := bytes.LastIndex(body, []byte("</script>"))
+		if path == "/app.js" {
+			h.Set("Content-Type", "text/javascript; charset=utf-8")
+			w.Write(body[start+8 : end])
+		} else {
+			h.Set("Content-Type", "text/html; charset=utf-8")
+			w.Write(body[:start])
+			io.WriteString(w, `<script src="/app.js"></script>`)
+			w.Write(body[end+9:])
+		}
+		return
+	}
+	if u.ID == 0 {
+		fail(w, 401, "登录已过期")
+		return
+	}
+	if post && r.Header.Get("X-Owner") != fmt.Sprint(u.ID) {
+		fail(w, 409, "账号已切换，请刷新页面")
+		return
+	}
+	switch {
+	case !post && path == "/api/state":
+		state(w, u)
+	case post && path == "/api/save":
+		save(w, r, u)
+	case post && path == "/api/upload":
+		upload(w, r, u)
+	case !post && strings.HasPrefix(path, "/media/"):
+		media(w, r, u)
+	case post && path == "/api/logout":
+		if _, e := db.Exec("DELETE FROM sessions WHERE token=?", token); e != nil {
+			fail(w, 500, "退出失败")
+			return
+		}
+		cookie(w, "", -1)
+		reply(w, true)
+	case post && path == "/api/password":
+		manage(w, r, u, true)
+	case path == "/api/users" && u.Admin:
+		if post {
+			manage(w, r, u, false)
+		} else {
+			users(w)
+		}
+	default:
+		fail(w, 404, "未找到")
+	}
+}
+func cookie(w http.ResponseWriter, token string, age int) {
+	http.SetCookie(w, &http.Cookie{Name: "__Host-prompt", Value: token, Path: "/", MaxAge: age, Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode})
+}
+func loginUser(w http.ResponseWriter, r *http.Request) {
+	var c credentials
+	if !parse(w, r, &c, 2048) {
+		return
+	}
+	if !passLock.TryLock() {
+		fail(w, 429, "请稍后重试")
+		return
+	}
+	defer passLock.Unlock()
+	name := strings.ToLower(c.Name)
+	if !username.MatchString(name) {
+		fail(w, 401, "账号或密码错误")
+		return
+	}
+	var id int64
+	var s, hash []byte
+	var disabled bool
+	e := db.QueryRow("SELECT id,salt,hash,disabled FROM users WHERE name=?", name).Scan(&id, &s, &hash, &disabled)
+	now := time.Now()
+	if e != nil {
+		name = "<unknown>"
+		s = make([]byte, 16)
+	}
+	a := attempts[name]
+	for len(a) > 0 && now.Sub(a[0]) > 10*time.Minute {
+		a = a[1:]
+	}
+	if len(a) >= 8 && id != 0 {
+		fail(w, 429, "登录尝试过多，请稍后重试")
+		return
+	}
+	if subtle.ConstantTimeCompare(key(c.Password, s), hash) != 1 || disabled || e != nil {
+		if id != 0 {
+			attempts[name] = append(a, now)
+		}
+		fail(w, 401, "账号或密码错误")
+		return
+	}
+	delete(attempts, name)
+	token := hex.EncodeToString(random(32))
+	const age = 7 * 86400
+	_, e = db.Exec("INSERT INTO sessions VALUES(?,?,?)", digest(token), id, now.Unix()+age)
+	if e != nil {
+		fail(w, 500, "登录失败")
+		return
+	}
+	cookie(w, token, age)
+	reply(w, true)
+}
+func users(w http.ResponseWriter) {
+	rows, e := db.Query("SELECT id,name,admin,disabled FROM users ORDER BY id")
+	if e != nil {
+		fail(w, 500, "查询失败")
+		return
+	}
+	defer rows.Close()
+	out := []any{}
+	for rows.Next() {
+		var u user
+		var off bool
+		if rows.Scan(&u.ID, &u.Name, &u.Admin, &off) != nil {
+			fail(w, 500, "查询失败")
+			return
+		}
+		out = append(out, map[string]any{"id": u.ID, "name": u.Name, "admin": u.Admin, "disabled": off})
+	}
+	reply(w, out)
+}
+func manage(w http.ResponseWriter, r *http.Request, u user, self bool) {
+	var c credentials
+	if !parse(w, r, &c, 2048) {
+		return
+	}
+	if !passLock.TryLock() {
+		fail(w, 429, "请稍后重试")
+		return
+	}
+	defer passLock.Unlock()
+	if self {
+		var s, h []byte
+		if db.QueryRow("SELECT salt,hash FROM users WHERE id=?", u.ID).Scan(&s, &h) != nil || subtle.ConstantTimeCompare(key(c.Old, s), h) != 1 {
+			fail(w, 400, "原密码不正确")
+			return
+		}
+		c.ID = u.ID
+		c.Action = "reset"
+	} else if c.Action == "create" {
+		if create(c.Name, c.Password, false) != nil {
+			fail(w, 400, "账号已存在、格式错误或密码过短")
+			return
+		}
+		reply(w, true)
+		return
+	} else if c.ID == u.ID {
+		fail(w, 400, "请使用修改密码")
+		return
+	}
+	tx, e := db.Begin()
+	if e != nil {
+		fail(w, 500, "数据库忙")
+		return
+	}
+	defer tx.Rollback()
+	var res sql.Result
+	switch c.Action {
+	case "reset":
+		if !validPass(c.Password) {
+			fail(w, 400, "密码至少 12 个字符，最多 256 字节")
+			return
+		}
+		s := random(16)
+		res, e = tx.Exec("UPDATE users SET salt=?,hash=? WHERE id=?", s, key(c.Password, s), c.ID)
+	case "disable", "enable":
+		res, e = tx.Exec("UPDATE users SET disabled=? WHERE id=? AND admin=0", c.Action == "disable", c.ID)
+	default:
+		fail(w, 400, "操作无效")
+		return
+	}
+	if e == nil {
+		if n, _ := res.RowsAffected(); n != 1 {
+			fail(w, 400, "账号不可修改")
+			return
+		}
+		_, e = tx.Exec("DELETE FROM sessions WHERE owner=?", c.ID)
+	}
+	if e != nil || tx.Commit() != nil {
+		fail(w, 500, "未保存")
+		return
+	}
+	reply(w, true)
+}
