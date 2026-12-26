@@ -88,10 +88,19 @@ body.dark{--panel:#1b1b1e;--selected:#303034;--secondary:#c7c7ce}
 #organizer #organizeRun{background:#5b49cf;color:#fff}#orgMeter{height:3px;flex:none;background:var(--line)}#orgMeter i{display:block;height:100%;background:#6b57ef;transition:width .2s}#organizer.drag #orgDesk{box-shadow:inset 0 0 0 2px var(--violet)}
 @media(max-width:1000px){#orgDesk{grid-template-columns:220px minmax(0,1fr)}#organizeReview{gap:15px;padding:16px;grid-template-columns:minmax(0,.85fr) minmax(0,1.1fr)}.orgHeader,.orgFoot{padding:15px 18px}.orgService small{display:none}.orgItem img{width:40px;height:40px}.orgPair{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:800px){#organizer,#organizer:has(#orgDesk[hidden]){width:100vw;max-height:100dvh;border-radius:0;height:100dvh;margin:0}.orgHeader{flex-wrap:wrap;gap:8px;padding:12px 16px}.orgService{order:3;max-width:none;width:100%;margin:0}.orgService small{display:block}.orgHeading h2{font-size:18px}.orgHeading p{display:none}.orgMark{width:32px;height:32px;border-radius:10px}.orgMark svg{height:18px}.orgFoot{flex-wrap:wrap;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}.orgFoot p{line-height:1.4}.orgButtons{width:100%;gap:9px}.orgButtons button{flex:1;padding:0 8px;font-size:13px}.orgSteps{grid-template-columns:1fr;gap:12px;text-align:left;margin-top:16px}.orgSteps b{margin-bottom:0}#orgStart{padding:18px;flex:1}#orgDrop{min-height:245px;padding:18px 8px}#orgDrop strong{font-size:17px}#orgDesk{display:flex;flex-direction:column;flex:1;height:auto;overflow:auto}#orgQueue{display:grid;grid-template-columns:auto 1fr;gap:7px 10px;border:none;border-bottom:1px solid var(--line);overflow:visible;flex:none;padding:10px 13px}.orgQueueTop{gap:7px;padding:0;font-size:12px}.orgQueueTop:nth-child(2){justify-content:flex-end;gap:8px}#organizeList{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto}.orgItem{flex:0 0 172px;padding:7px;margin:0;gap:6px}.orgItem img{width:36px;height:36px}.orgItem b,.orgItem small{font-size:12px}#organizeReview{display:block;overflow:visible;padding:14px 17px 22px}#orgCanvas{height:clamp(140px,25dvh,240px)}.orgPosition{padding-bottom:8px}#orgFields{gap:13px;margin-top:10px}.orgPair{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.orgCaption{margin:9px 0 3px}#organizer .orgTranslate select{font-size:14px}#organizer #orgProvider{padding:8px}}
+#jobDialog{width:min(1130px,96vw);font-size:14px}#jobDialog .studioHd{padding:16px 22px;gap:8px}#jobDialog h2{font-size:20px;white-space:nowrap}#jobDialog .tiny{line-height:1.65;font-size:12px}#jobDialog button:disabled{cursor:default;opacity:.49}#jobDialog .between{justify-content:space-between;gap:10px}.jobLayout{display:grid;grid-template-columns:350px minmax(0,1fr)}#jobForm,#jobOutput{min-width:0;max-height:calc(91dvh - 71px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}#jobForm{padding:22px;gap:16px;grid-template-columns:minmax(0,1fr);align-content:start}#jobForm select,#jobForm textarea{font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:10px 11px;min-width:0;width:100%}#jobForm label,#jobForm b{font-size:13px;font-weight:600}#jobForm textarea{font-weight:400;min-height:88px}#jobForm select{font-weight:450}.jobOptions{display:grid;grid-template-columns:1.15fr 1fr;gap:10px}.presetBar{display:flex;gap:11px;align-items:center}.jobLink{font-size:13px;color:var(--tone);white-space:nowrap;font-weight:550}.jobLink:hover{text-decoration:underline}#drawCompare{display:grid;gap:7px;margin-top:8px;max-height:195px;overflow:auto;scrollbar-width:thin}#drawCompare label{display:flex;align-items:center;border:1px solid var(--line);padding:9px 11px;border-radius:12px;cursor:pointer;gap:10px}#drawCompare label:has(:checked){background:var(--wash);border-color:color-mix(in srgb,var(--tone) 44%,transparent)}#drawCompare input{width:16px;height:16px;padding:0;flex:none;margin:0;accent-color:#6458d7}#drawCompare span{min-width:0;overflow-wrap:anywhere}#drawCompare small{display:block;margin-top:3px;font-size:11px;font-weight:450;color:var(--secondary)}#drawCompare em{margin-left:auto;flex:none;color:var(--tone);font-size:12px;font-weight:550;font-style:normal}
+#jobRefs:not(:empty){margin-bottom:8px}#jobRefs button{position:relative;border-radius:9px;overflow:hidden}#jobRefs img{width:55px;height:55px;object-fit:cover}#jobRefs span{position:absolute;background:#171717a8;color:white;top:2px;right:2px;border-radius:50%;width:18px;line-height:18px}#chooseRefs{width:100%;border:1px dashed var(--line);font-size:13px;min-height:40px;border-radius:11px;color:var(--secondary)}#chooseRefs svg,#jobSubmit svg{width:16px;height:16px}#chooseRefs:hover{color:var(--tone);background:var(--wash)}#jobSubmit{width:100%;background:#5b50cf;color:white;margin-top:11px;min-height:43px}#jobConsent{overflow-wrap:anywhere}
+#jobOutput{background:var(--panel);border-left:1px solid var(--line);padding:0 24px 18px;min-height:400px}.jobTabs{padding:17px 0 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}.jobTabs .flow{background:var(--soft);padding:4px;border-radius:13px}.jobTabs .flow button{padding:8px 14px;color:var(--muted);font-size:13px;border-radius:10px;font-weight:600}.jobTabs [aria-pressed=true]{background:var(--bg);box-shadow:0 2px 5px #17171712;color:var(--ink)!important}#jobError:not(:empty){margin-top:10px;color:var(--accent)}#jobBlank{display:grid;place-content:center;justify-items:center;text-align:center;min-height:420px;gap:10px;padding:12px}#jobBlank .spark{width:60px;height:60px;border-radius:18px;margin-bottom:6px}#jobBlank svg{width:27px;height:27px}#jobBlank h3{font-size:17px}#jobBlank p{font-size:13px!important}.jobHeading{margin:17px 0 7px}#batchPrompt{font-size:15px;line-height:1.6;max-height:4.8em;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap}.jobSummary{font-size:13px;margin:14px 0 7px;color:var(--secondary)}#jobSave,.jobCard button.ghost{font-size:12px;min-height:31px;padding:0 12px;background:var(--bg)}#jobProgress{display:block;appearance:none;width:100%;height:5px;accent-color:var(--tone);border:none;border-radius:4px;overflow:hidden;background:var(--line);margin-bottom:18px}#jobProgress::-webkit-progress-bar{background:var(--line)}#jobProgress::-webkit-progress-value{background:var(--tone);border-radius:4px;transition:width .3s}
+#jobCards{display:grid;grid-template-columns:repeat(var(--pairs,2),minmax(0,1fr));gap:14px}.jobCard{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;min-width:0}.jobPic{display:grid;place-items:center;align-content:center;gap:8px;width:100%;aspect-ratio:1.38;background:var(--soft);border-radius:0;font-size:13px;color:var(--secondary);overflow:hidden}.jobPic img{display:block;height:100%;width:100%;object-fit:contain}button.jobPic{display:block;cursor:zoom-in}.jobPic p{font-size:12px;line-height:1.55;text-align:center;padding:0 9px;overflow-wrap:anywhere}.jobCard[data-state=running] .jobPic{background:var(--wash);color:var(--tone)}.jobCard[data-state=failed] .jobPic b{color:var(--accent)}.jobBar{padding:11px 12px;flex:1;flex-wrap:wrap}.jobBar span{display:grid;font-size:13px;overflow-wrap:anywhere;gap:3px}.jobBar small{font-size:11px;color:var(--muted)}.jobBar .jobLink{padding:5px}.jobFoot{margin:15px 0 0}#jobHistory>p{margin:17px 0 12px}.jobRow{display:flex;align-items:center;padding:14px;gap:12px;background:var(--bg);border-radius:14px;border:1px solid var(--line);margin:10px 0}.jobRow>button:first-child{min-width:0;flex:1;display:grid;text-align:left;grid-template-columns:minmax(0,1fr);justify-items:start;gap:5px;border-radius:0}.jobRow b{font-size:14px;overflow:hidden;max-width:100%;white-space:nowrap;text-overflow:ellipsis}.jobRow>button:hover b{color:var(--tone)}.jobRow .clearJob{font-size:12px;color:var(--muted)}#jobLight{width:fit-content;max-width:96vw}#jobLight>div{padding:16px}#jobLight b{overflow-wrap:anywhere}#jobFull{display:block;margin:12px auto 0;max-height:74dvh;max-width:89vw;object-fit:contain}#openBatch{font-size:13px;min-height:35px;padding:0 13px;background:var(--wash);color:var(--tone);border:0}#costSettings{font-size:13px}.meterItem .flow label{margin-right:0;flex:1;white-space:nowrap}.meterItem .flow input{min-width:65px;flex:1}
+@media(max-width:930px){.jobLayout{grid-template-columns:310px minmax(0,1fr)}#jobForm{padding:16px}#jobOutput{padding:0 16px 15px}#jobCards{gap:9px}.jobBar{padding:9px}.jobPic{aspect-ratio:1.05}}
+@media(max-width:760px){#jobDialog{width:96vw}#jobDialog .studioHd{padding:13px 15px}#jobDialog h2{font-size:17px}.jobLayout{display:block}#jobForm,#jobOutput{max-height:none;overflow:visible}#jobOutput{border-left:none;border-top:1px solid var(--line);min-height:210px}#jobBlank{min-height:220px}.jobTabs{z-index:2}#jobCards{grid-template-columns:repeat(2,minmax(0,1fr))}.jobBar{gap:7px!important}.jobBar span{font-size:12px}.jobPic{aspect-ratio:1}.jobPic p{font-size:11px}.jobCard[data-state=failed] .jobPic{aspect-ratio:auto;min-height:150px;padding:9px 0}.jobRow{padding:12px}#jobWallet{max-width:140px;text-align:right;font-size:11px!important}.jobTabs .flow button{padding:7px 9px}.jobTabs .flow{gap:2px}#generateDialog .studioHd{padding:13px;gap:6px}#generateDialog h2{font-size:17px}#generateDialog .studioHd .spark{display:none}#openBatch{font-size:12px;padding:0 9px}.meterItem .flow label{flex-basis:100%}}
+#jobMobile{display:none}
+@media(max-width:760px){#jobDialog .studioHd{position:sticky;top:0;z-index:3;background:var(--bg)}#jobDialog .studioHd .spark{display:none}#jobDialog .studioHd .row{gap:7px}#jobMobile{display:inline-flex;min-height:32px;font-size:12px;color:var(--tone);background:var(--wash);padding:0 9px}#jobWallet{max-width:116px;overflow-wrap:anywhere}#jobDialog[data-results=true] #jobForm,#jobDialog[data-results=false] #jobOutput{display:none}#jobOutput{border:0}.jobTabs{top:62px}#jobDialog{scroll-padding-top:65px}}
+@media(max-width:365px){#jobWallet{display:none}#jobDialog .studioHd{padding:12px}#jobDialog h2{font-size:16px}.jobTabs .flow button{font-size:12px;padding:7px}.jobTabs .jobLink{font-size:12px}}
 </style></head><body>
 <aside id="rail" aria-label="作品导航">
 <div class="between railtop"><div class="brand"><!--site-logo--><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 1h4l13 7-15 8L1 8zM1 12l15 8 15-8v5l-15 8-15-8zM1 21l15 8 15-8v4l-15 7-15-7z"/></svg><span>Prompt.</span></div><button id="fold" class="ico" aria-label="收起侧栏" title="收起侧栏" data-i="panel"></button></div>
-<nav aria-label="作品库"><button id="drawOpen" data-i="spark">绘图工作室</button><button id="organizeOpen" data-i="organize">智能整理</button><button id="exploreOpen" data-i="compass">作品广场 <small>↗</small></button><button id="all" data-i="library">全部作品<small id="total"></small></button><button id="fav" data-i="heart">我的收藏<small id="nFav"></small></button><button id="albumOpen" data-i="albums">作品专辑</button><button id="libraryOpen" data-i="folder">提示词库</button><button id="tagOpen" data-i="label">标签管理</button><button id="statsOpen" data-i="chart">创作统计</button><button id="trash" data-i="trash">回收站<small id="nTrash"></small></button></nav>
+<nav aria-label="作品库"><button id="drawOpen" data-i="spark">绘图工作室</button><button id="jobsOpen" data-i="grid">生成任务</button><button id="organizeOpen" data-i="organize">智能整理</button><button id="exploreOpen" data-i="compass">作品广场 <small>↗</small></button><button id="all" data-i="library">全部作品<small id="total"></small></button><button id="fav" data-i="heart">我的收藏<small id="nFav"></small></button><button id="albumOpen" data-i="albums">作品专辑</button><button id="libraryOpen" data-i="folder">提示词库</button><button id="tagOpen" data-i="label">标签管理</button><button id="statsOpen" data-i="chart">创作统计</button><button id="trash" data-i="trash">回收站<small id="nTrash"></small></button></nav>
 <div class="catlabel between">作品分类<button class="ico" title="管理分类" aria-label="管理分类" id="manageCat" data-i="plus"></button></div><div id="filters"></div>
 <div class="railend"><span data-i="drive"><b id="who">个人账号</b></span><div class="pos"><button class="ico" aria-label="更多设置" data-i="more" id="settings"></button><div class="menu" id="prefs" hidden><button id="accounts" hidden>管理后台</button><button id="profileOpen">创作者资料</button><button id="socialSaves">广场收藏 ↗</button><button id="security">修改密码</button><button id="theme">深色模式</button><button id="examples">隐藏示例作品</button><hr><button id="backup">导出作品备份</button><button id="restore">导入作品备份</button><hr><button id="logout">退出登录</button><div class="tiny" style="padding:6px 14px">Prompt · 1.6.0-rc.1</div></div></div></div></aside>
 <div id="veil" hidden></div>
@@ -136,7 +145,7 @@ body.dark{--panel:#1b1b1e;--selected:#303034;--secondary:#c7c7ce}
  </div>
 </dialog>
 <dialog id="generateDialog" class="mini studio" aria-label="AI 绘图工作室">
- <div class="studioHd between"><div class="row"><span class="spark" data-i="spark"></span><h2>绘图工作室</h2></div><button data-close class="ico" data-i="close" aria-label="关闭绘图"></button></div>
+ <div class="studioHd between"><div class="row"><span class="spark" data-i="spark"></span><h2>绘图工作室</h2></div><div class="row"><button id="openBatch" class="ghost">批量绘图与历史</button><button data-close class="ico" data-i="close" aria-label="关闭绘图"></button></div></div>
  <div class="studioGrid"><form id="drawForm">
   <label>绘图服务与模型<select id="drawProfile"></select></label>
   <div class="referenceBox"><input id="imageReference" type="file" accept="image/png,image/jpeg,image/webp" hidden>
@@ -222,6 +231,35 @@ body.dark{--panel:#1b1b1e;--selected:#303034;--secondary:#c7c7ce}
   <div class="orgButtons" hidden><button class="ghost" id="orgStop" hidden>停止后续任务</button><button id="organizeRun" class="primary">开始整理</button><button id="organizeSave" class="primary">确认保存</button></div>
  </div>
 </dialog>
+<dialog id="jobDialog" class="mini" aria-label="批量绘图">
+ <div class="studioHd between"><div class="row"><span class="spark" data-i="spark"></span><h2>批量绘图</h2></div><div class="row"><button id="jobMobile" type="button" class="jobLink">看结果</button><span id="jobWallet" class="tiny"></span><button class="ico" type="button" data-close data-i="close" aria-label="关闭批量绘图"></button></div></div>
+ <div class="jobLayout">
+  <form id="jobForm">
+   <div class="presetBar"><select id="drawPresets" aria-label="绘图参数预设"><option value="">选择参数预设</option></select><button id="addPreset" class="jobLink" type="button">存为预设</button><button id="deletePreset" class="jobLink" type="button" hidden>删除</button></div>
+   <label>画面描述<textarea id="jobPrompt" rows="3" placeholder="描述主体、构图、光线与风格…" maxlength="16000" required></textarea></label>
+   <div><div class="between"><b>绘图模型</b><span class="tiny">最多选 3 个对比</span></div><div id="drawCompare" role="group" aria-label="选择绘图模型"></div></div>
+   <div class="jobOptions"><label>画幅<select id="jobSize"><option value="1024x1024">方形 · 1:1</option><option value="1536x1024">横向 · 3:2</option><option value="1024x1536">竖向 · 2:3</option></select></label><label>每个模型<select id="drawCount"><option value="1">1 张</option><option value="2" selected>2 张</option><option value="4">4 张</option><option value="8">8 张</option></select></label></div>
+   <div><input type="file" id="multiRefs" hidden multiple accept="image/jpeg,image/png,image/webp"><div id="jobRefs" class="flow"></div><button type="button" id="chooseRefs" data-i="plus">添加参考图 · 可选，最多 4 张</button></div>
+   <div><p class="tiny" id="jobConsent"></p><button class="primary" id="jobSubmit" data-i="spark" disabled>加入队列</button></div>
+  </form>
+  <section id="jobOutput">
+   <div class="between jobTabs"><div class="flow"><button id="jobsNow" aria-pressed="true">任务与结果</button><button id="jobsPast" aria-pressed="false">生成历史</button></div><button type="button" id="jobRefresh" class="jobLink">刷新</button></div>
+   <p id="jobError" class="tiny" role="status"></p>
+   <div id="jobQueue">
+    <div id="jobBlank"><span class="spark" data-i="picture"></span><h3>在这里对比生成结果</h3><p class="tiny">任务提交后可关闭网页，稍后回来查看。<br>结果保留 7 天，喜欢的图片请及时存入作品库。</p></div>
+    <div id="jobBatch" hidden>
+     <div class="between jobHeading"><span class="tiny" id="jobCaption"></span><button type="button" id="useJob" class="jobLink">复用描述</button></div>
+     <p id="batchPrompt" tabindex="0"></p>
+     <div class="between jobSummary"><span id="jobStatus" aria-live="polite"></span><button id="jobSave" class="ghost" disabled>保存全部</button></div>
+     <progress id="jobProgress" max="1" value="0" aria-label="任务完成进度"></progress><div id="jobCards"></div>
+     <p class="tiny jobFoot">仅自己可见 · 保存后可在作品库编辑，清理记录不会删除作品。</p>
+    </div>
+   </div>
+   <div id="jobHistory" hidden><p class="tiny">最近 7 天 · 最多保留 80 张，清理记录不可撤销。</p><div id="jobRows"></div></div>
+  </section>
+ </div>
+</dialog>
+<dialog id="jobLight" class="mini" aria-label="查看绘图原图"><div><div class="between"><b id="jobFullName"></b><div class="row"><a id="jobDownload" class="jobLink" download>下载原图</a><button class="ico" data-close data-i="close" aria-label="关闭原图"></button></div></div><img id="jobFull" alt="绘图原图"></div></dialog>
 <dialog id="advancedDialog" class="mini" aria-label="高级筛选"><div class="studioHd between"><h2>高级筛选</h2><button class="ico" data-close data-i="close" aria-label="关闭筛选"></button></div><form id="advancedForm">
 <div class="modelPair"><label>使用模型<select id="filterModel"></select></label><label>封面画幅<select id="filterShape"><option value="">全部画幅</option><option value="wide">横向</option><option value="tall">竖向</option><option value="square">方形</option></select></label></div>
 <div class="modelPair"><label>创建日期 · 从<input type="date" id="filterFrom"></label><label>至<input type="date" id="filterTo"></label></div>
@@ -248,7 +286,7 @@ body.dark{--panel:#1b1b1e;--selected:#303034;--secondary:#c7c7ce}
  <section id="opsPane" hidden>
  <div class="opsTabs"><button id="meterTab" aria-pressed="true">AI 用量与额度</button><button id="cloudTab">存储与备份</button></div>
  <p class="tiny" id="opsWait"></p><div id="usagePanel"><div class="between"><h3>账号用量</h3><span class="tiny" id="monthLabel"></span></div><div id="meterList"></div>
- <p class="tiny">按 UTC 自然月重置。额度按请求次数计算，发往服务商的失败请求也会占用次数。−1 不限，0 暂停。Token 仅汇总成功响应中提供的 total_tokens，不等同于账单。</p></div>
+ <p class="tiny">按 UTC 自然月重置。额度按请求次数计算，发往服务商的失败请求也会占用次数。−1 不限，0 暂停。绘图预算按模型单价逐张扣减，含失败请求；设置预算后，未定价模型不可出图。−1 元不限，0 元暂停。Token 仅汇总成功响应，预估费用不是实际账单。</p></div>
  <form id="storageSettings" hidden autocomplete="off">
   <div class="between"><h3>对象存储</h3><span class="tiny" id="objectLabel">本地存储</span></div>
   <label class="check"><input type="checkbox" id="storeOriginals">将新上传的原图保存到 S3 / R2 私有桶</label>
@@ -277,13 +315,14 @@ body.dark{--panel:#1b1b1e;--selected:#303034;--secondary:#c7c7ce}
 <label>API 密钥<input id="aiSecret" type="password" autocomplete="new-password" maxlength="4096" placeholder="输入服务商密钥"></label>
 <div class="modelPair"><label>文本模型<input id="textModel" maxlength="200" placeholder="服务商模型 ID"></label><label>视觉模型<input id="visionModel" maxlength="200" placeholder="留空使用文本模型"></label></div>
 <label>绘图模型（选填）<input id="drawingModel" maxlength="200" placeholder="Images API 模型 ID"></label>
+<label id="costSettings">绘图单价（元 / 张，0 表示未定价）<input id="drawPrice" type="number" min="0" max="100000" step="0.01" value="0" required></label>
 <label class="check"><input type="checkbox" id="wantBase64">显式请求 b64_json 格式（按服务商要求开启）</label>
 <p class="tiny">文本和绘图模型至少填写一种。文生图使用 /images/generations，图生图使用 /images/edits，仅接收 b64_json 图片。同一服务的多个模型可分别保存。</p>
 <label class="check"><input id="aiMembers" type="checkbox">允许普通账号使用本站 AI 额度</label>
 <p class="tiny">仅支持公网 HTTPS。密钥保存在服务器本地，不回显；更换地址须重新输入。使用时会向所选服务商发送文字或预览图，可能产生费用。</p>
 <div class="between"><button type="button" class="danger" id="clearAI">删除此配置</button><button class="primary" id="saveAI">保存 AI 设置</button></div>
 </form>
-<div id="updatePane" hidden><div class="between"><div><h3>版本更新</h3><p class="tiny">当前版本 v1.7.0-rc.1</p></div><button class="primary" id="checkUpdate">检查更新</button></div>
+<div id="updatePane" hidden><div class="between"><div><h3>版本更新</h3><p class="tiny">当前版本 v1.8.0-rc.1</p></div><button class="primary" id="checkUpdate">检查更新</button></div>
 <div id="releaseResult" role="status" class="tiny">点击后从 GitHub 查询稳定版与预览版，不会自动安装。</div>
 <p class="tiny">升级前请保留整站快照，并单独保管 AI 密钥。命令需在 VPS 的 root 终端手动执行，不要降级覆盖现有数据。</p><a href="https://github.com/moyuhai223/prompt-gallery/releases" target="_blank" rel="noopener noreferrer">查看 GitHub 发布记录 ↗</a></div>
 <form id="siteForm" hidden>
@@ -441,7 +480,7 @@ const samples=[
 ];
 const cats=['全部','自然','人像','建筑','静物','艺术','其他'],press=(n,b)=>n.setAttribute('aria-pressed',!!b),val=id=>$(id).value.trim(),uid=()=>crypto.randomUUID();
 let items=[],prefs={custom:[],hidden:false,dark:false,large:false,favs:[]},category='全部',saved=false,sort=0,current,index=0,draft=[],editing,busy=0,timer;
-function toast(t){clearTimeout(timer);const n=$('toast');(document.querySelector('#advancedDialog[open],#publishDialog[open],#profileDialog[open],#albumDialog[open],#entryDialog[open],#generateDialog[open],#folderDialog[open],#tagDialog[open],#templateDialog[open],#shareDialog[open],#aiDialog[open],dialog.archive[open]')||document.querySelector('dialog[open]')||document.body).append(n);n.textContent=t;n.hidden=false;timer=setTimeout(()=>n.hidden=true,2700)}
+function toast(t){clearTimeout(timer);const n=$('toast');(document.querySelector('#jobDialog[open],#advancedDialog[open],#publishDialog[open],#profileDialog[open],#albumDialog[open],#entryDialog[open],#generateDialog[open],#folderDialog[open],#tagDialog[open],#templateDialog[open],#shareDialog[open],#aiDialog[open],dialog.archive[open]')||document.querySelector('dialog[open]')||document.body).append(n);n.textContent=t;n.hidden=false;timer=setTimeout(()=>n.hidden=true,2700)}
 let owner=0,rev=0,writing=false,bin=[];
 async function api(path,payload){
  const post=payload!==undefined,raw=payload instanceof Blob;
@@ -455,6 +494,7 @@ async function dbStart(){
  if(views.includes(s.prefs.view))prefs.view=s.prefs.view;
  if(Array.isArray(s.prefs.favs))prefs.favs=s.prefs.favs.filter(x=>typeof x==='string');
  prefs.custom=Array.isArray(s.prefs.custom)?s.prefs.custom.filter(x=>typeof x==='string'):[];
+ prefs.drawPresets=Array.isArray(s.prefs.drawPresets)?s.prefs.drawPresets.filter(p=>typeof p?.name==='string'&&Array.isArray(p.slots)).slice(0,20):[];
  prefs.templates=Array.isArray(s.prefs.templates)?s.prefs.templates.filter(t=>typeof t?.name==='string'&&typeof t?.body==='string'):[];
  $('who').textContent=s.name;$('accounts').hidden=!s.admin;categories();render();
 }
@@ -771,7 +811,7 @@ $('siteForm').onsubmit=async e=>{
 // AI requests require a separate, explicit send after showing the destination.
 let aiSettingsRev=0,aiState=null,aiMode='text',aiGeneration=0,aiBusy=false;
 async function writeAI(clear){
- const c=clear?{clear:true}:{label:val('providerLabel'),drawing:val('drawingModel'),base64:$('wantBase64').checked,endpoint:val('aiEndpoint'),model:val('textModel'),vision:val('visionModel'),members:$('aiMembers').checked,enabled:$('aiEnabled').checked,secret:val('aiSecret')};
+ const c=clear?{clear:true}:{label:val('providerLabel'),drawing:val('drawingModel'),price:Math.round(Number(val('drawPrice'))*100),base64:$('wantBase64').checked,endpoint:val('aiEndpoint'),model:val('textModel'),vision:val('visionModel'),members:$('aiMembers').checked,enabled:$('aiEnabled').checked,secret:val('aiSecret')};
  $('saveAI').disabled=true;
  try{fillConfig(await api('admin/ai',{...c,slot:Number(val('providerPick')),rev:aiSettingsRev}));toast(clear?'AI 配置已清除':'AI 设置已保存')}
  catch(e){toast(e.message)}finally{$('saveAI').disabled=false}
@@ -868,7 +908,7 @@ function fillConfig(data){
  pick.value=String(data.slot);loadProvider();$('aiTab').disabled=false;
 }
 function loadProvider(){
- const c=providers[Number(val('providerPick'))];$('aiSecret').value='';$('aiSecret').placeholder=c?'已保存 · 留空保留原密钥':'输入服务商密钥';
+ const c=providers[Number(val('providerPick'))];$('drawPrice').value=((c?.price||0)/100).toFixed(2);$('aiSecret').value='';$('aiSecret').placeholder=c?'已保存 · 留空保留原密钥':'输入服务商密钥';
  for(const [id,k] of Object.entries({aiEndpoint:'endpoint',textModel:'model',visionModel:'vision',providerLabel:'label',drawingModel:'drawing'}))$(id).value=c?.[k]||'';
  for(const [id,k] of Object.entries({aiEnabled:'enabled',aiMembers:'members',wantBase64:'base64'}))$(id).checked=!!c?.[k];$('clearAI').hidden=!c;
 }
@@ -882,7 +922,7 @@ $('assistantPick').onchange=()=>{aiState=assistantOptions[Number(val('assistantP
 let drawChoices=[],drawSize='1024x1024',generated=null,drawEpoch=0,drawing=false,fromEditor=false;
 function drawControls(){
  const choice=drawChoices[Number(val('drawProfile'))];
- $('drawNotice').textContent=choice?`发送至 ${choice.host} · ${choice.drawing}。每次请求 1 张，可能产生费用。`:'请先在「管理后台 → AI 接口」启用绘图模型并为当前账号授权。';
+ $('drawNotice').textContent=choice?`发送至 ${choice.host} · ${choice.drawing}。每次请求 1 张，${choice.price?'预估 ¥'+(choice.price/100).toFixed(2):'未定价，可能产生费用'}。`:'请先在「管理后台 → AI 接口」启用绘图模型并为当前账号授权。';
  $('drawSend').disabled=!choice||drawing||referenceBusy;$('chooseRef').disabled=$('dropRef').disabled=referenceBusy||drawing;if(referenceJPEG&&choice)$('drawNotice').textContent+=' 将发送提示词和参考图预览，需支持 /images/edits。';$('drawSend').lastChild.textContent=drawing?'生成中…':'生成图片';
  for(const el of $('drawForm').querySelectorAll('select,textarea,[data-size]'))el.disabled=drawing;
  for(const b of document.querySelectorAll('[data-size]'))press(b,b.dataset.size===drawSize);
@@ -1080,16 +1120,17 @@ $('statsOpen').onclick=async()=>{
  for(const [k,n] of [...models].sort((a,b)=>b[1]-a[1]).slice(0,5)){linePair(chart,k,`${n} 件`);const bar=el('progress','');bar.max=items.length;bar.value=n;bar.setAttribute('aria-label',k);chart.append(bar)}
  if(!items.length)chart.append(el('p','statEmpty','保存第一件作品后，这里将显示模型分布。'));
  showTrend();showDialog('statsDialog');$('statsDialog').scrollTop=0;mine.textContent='加载中…';
- try{const {users:[u]}=await api('usage');mine.replaceChildren(el('div','bigUsage',usageLabel(u)),el('p','tiny','已请求 / 月额度 · UTC'));linePair(mine,'文生图 / 图生图',`${u.draw} / ${u.edit}`);linePair(mine,'助手调用',u.calls-u.draw-u.edit);linePair(mine,'已报告 Token',u.tokens.toLocaleString())}catch(e){mine.textContent=e.message}
+ try{const {users:[u]}=await api('usage');mine.replaceChildren(el('div','bigUsage',usageLabel(u)),el('p','tiny','已请求 / 月额度 · UTC'));linePair(mine,'文生图 / 图生图',`${u.draw} / ${u.edit}`);linePair(mine,'绘图预估 / 月预算',`¥${(u.spent/100).toFixed(2)} / ${u.budget<0?'不限':'¥'+(u.budget/100).toFixed(2)}`);if(u.unpriced)linePair(mine,'另有未定价绘图',u.unpriced+' 次');linePair(mine,'助手调用',u.calls-u.draw-u.edit);linePair(mine,'已报告 Token',u.tokens.toLocaleString())}catch(e){mine.textContent=e.message}
 };
 
 let opsEpoch=0,opsRev=0,opsPoll,storageDirty=false,cloudSaving=false,remoteWasOn=false;
 function paintMeter(data){
  $('monthLabel').textContent=data.month+' · UTC';const list=$('meterList');list.replaceChildren();
  for(const u of data.users){const block=el('div','meterItem'),head=el('div','between'),edit=el('div','flow'),field=el('label','','月额度'),cap=el('input',''),button=el('button','primary','保存');
-  head.append(el('h4','',u.name),el('b','',usageLabel(u)));cap.type='number';cap.min=-1;cap.max=1000000;cap.required=true;cap.value=u.cap;cap.setAttribute('aria-label',u.name+' 月额度');field.append(cap);edit.append(field,button);
-  block.append(head,el('p','tiny',`成功 ${u.ok} 次 · 文生图 ${u.draw} · 图生图 ${u.edit} · ${u.tokens.toLocaleString()} Token`),edit);list.append(block);
-  button.onclick=async()=>{if(!cap.reportValidity())return;button.disabled=true;const ticket=opsEpoch;try{const result=await api('admin/usage',{id:u.id,cap:Number(cap.value),rev:u.rev});if(ticket!==opsEpoch)return;const updated=result.users.find(x=>x.id===u.id);Object.assign(u,updated);head.lastChild.textContent=usageLabel(u);cap.value=u.cap;toast('已更新 '+u.name+' 的月额度')}catch(e){toast(e.message)}finally{button.disabled=false}};
+  head.append(el('h4','',u.name),el('b','',usageLabel(u)));cap.type='number';cap.min=-1;cap.max=1000000;cap.required=true;cap.value=u.cap;cap.setAttribute('aria-label',u.name+' 月额度');field.append(cap);
+  const costLabel=el('label','','绘图预算（元）'),budget=el('input','');budget.type='number';budget.min=-1;budget.max=10000000;budget.step='0.01';budget.required=true;budget.value=u.budget<0?-1:(u.budget/100).toFixed(2);budget.setAttribute('aria-label',u.name+' 绘图预算');costLabel.append(budget);edit.append(field,costLabel,button);
+  block.append(head,el('p','tiny',`成功 ${u.ok} 次 · 文生图 ${u.draw} · 图生图 ${u.edit} · ${u.tokens.toLocaleString()} Token`),el('p','tiny',`本月绘图预估 ¥${(u.spent/100).toFixed(2)} · 另有 ${u.unpriced} 次未定价`),edit);list.append(block);
+  button.onclick=async()=>{if(!cap.reportValidity()||!budget.reportValidity())return;const amount=Number(budget.value);if(amount<0&&amount!==-1)return toast('请输入 −1 或非负预算');button.disabled=true;const ticket=opsEpoch;try{const result=await api('admin/usage',{id:u.id,cap:Number(cap.value),budget:amount<0?-1:Math.round(amount*100),rev:u.rev});if(ticket!==opsEpoch)return;const updated=result.users.find(x=>x.id===u.id);Object.assign(u,updated);head.lastChild.textContent=usageLabel(u);cap.value=u.cap;toast('已更新 '+u.name+' 的月额度')}catch(e){toast(e.message)}finally{button.disabled=false}};
  }
 }
 function backupReport(v,ticket){

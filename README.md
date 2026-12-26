@@ -11,7 +11,29 @@
 - **浏览**：瀑布流、网格、列表，支持深色模式与手机抽屉导航。
 - **部署**：Go 单文件嵌入网页，SQLite 管理账号、作品及媒体，原图可选私有对象存储。无需 Docker、Node.js、外部数据库或服务器端 Go 环境。
 
-## v1.7.0-rc.1 · 预览版
+## v1.8.0-rc.1 · 预览版
+
+### 批量绘图、模型对比与生成历史
+
+从侧栏进入 **生成任务**，或在 **绘图工作室 → 批量绘图与历史** 中沿用当前描述、画幅和参考图。原单张绘图入口保留，仍是即时预览，不会写入批量生成历史。
+
+1. 选择 **1–3 个绘图模型**，每个模型生成 **1、2、4 或 8 张**，每批合计最多 16 张。可把模型、画幅和张数存为账号预设（最多 20 个），不保存提示词或参考图；服务配置变更后须重新确认模型。
+2. 可选 **1–4 张参考图**。点击生成后才会发送提示词和压缩预览，所有已选服务都会收到。预览是重新编码的 JPEG，最长边 1280 像素。文生图走 `/images/generations`；图生图要求 `/images/edits` 支持单图字段 `image` 或重复的多图字段 `image[]`。每次请求一张 `b64_json` 图片，不抓取远程图片链接。
+3. 提交成功后可关页。服务端同时执行最多 2 个绘图任务，按模型交错调度；每账号同时最多 16 张待处理，与其他 AI 功能共用每分钟 10 次限制。触发限速时队列等待。进度按已结束张数统计，不表示服务商的推理百分比。
+4. 点开图片查看原图，可以单张保存、保存全部已完成的结果，或从 **生成历史** 复用提示词。每张存为一件私人作品，附提示词、模型和参数。已保存的结果不重复入库，清理记录不删作品。
+
+[参数和参考图](docs/jobs-start.png) · [后台进度](docs/jobs-running.png) · [对比结果](docs/jobs-compare.png) · [生成历史](docs/jobs-history.png) · [手机预览](docs/jobs-mobile.png)
+
+### 绘图预算与数据保留
+
+- **管理后台 → AI 接口**：为每个绘图模型填写人民币单价，精确到分。旧配置默认未定价。**用量与备份 → AI 用量与额度** 可设置每账号的 UTC 自然月绘图预算，`-1` 元不限，`0` 元暂停。设置有限预算后，不允许使用未定价的模型。[查看设置](docs/jobs-budget.png)
+- 单张和队列绘图共用预算。服务端在每次请求前同时检查月请求次数及绘图预算；费用是按配置单价计算的估算值，不含文本及视觉分析，不是服务商账单。已发出的失败、超时或取消请求仍可能计费；排队时取消不会扣费。建议在服务商侧也设置真实消费上限。恢复历史快照会回退用量，请先核对限额。
+- 任务按账号隔离，写入本地 SQLite。每账号最多保留 80 张任务记录，已结束的批次自创建满 7 天后按小时清理，可提前手动清理。临时图片可能占用较多磁盘，**队列、参考图及未入库结果不进备份快照**，重要结果请先存入作品库。已入库作品按原规则备份。
+- 服务重启后继续处理有效期内的排队任务，进行中的请求标为结果未知，不自动重复发送。模型设置或权限变化时会重新校验。取消运行中任务只能中止本站等待，不能保证上游停止；手动重试前请先检查服务商记录，避免重复计费。
+
+验证与截图使用本地模拟绘图响应和项目示例照片，未调用付费模型。首次使用请先用非敏感图片、小批量验证服务兼容性。
+
+## v1.7 功能
 
 ### 一次整理多张效果图
 
@@ -149,26 +171,26 @@
 
 [图片排序与封面](docs/editor.png) · [手机端对比](docs/compare-mobile.png)
 
-**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1、v1.4.0-rc.1、v1.5.0-rc.1 或 v1.6.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
+**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1、v1.4.0-rc.1、v1.5.0-rc.1、v1.6.0-rc.1 或 v1.7.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
 
 ## 一键安装
 
 适用于使用 systemd 的 Debian / Ubuntu（Linux x86_64、ARM64）。在 **VPS 的 root 终端**（例如 1Panel 终端）执行：
 
 ```bash
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.7.0-rc.1/install.sh | bash
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.8.0-rc.1/install.sh | bash
 ```
 
 脚本会识别 CPU、下载固定版本的安装包、校验 SHA256、创建专用系统用户和开机自启服务。请按提示设置管理员账号和密码，**无默认密码**。已有安装不会被覆盖。管理端口只监听 `127.0.0.1:8899`，不要在防火墙放行 8899。若不想直接执行网络脚本，可以先下载到空目录，阅读后再运行：
 
 ```bash
-curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.7.0-rc.1/install.sh -o install.sh
+curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.8.0-rc.1/install.sh -o install.sh
 less install.sh
 bash install.sh --check  # 只下载、校验，不安装
 bash install.sh
 ```
 
-**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v1.7.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
+**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v1.8.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
 
 ```bash
 curl -fsS http://127.0.0.1:8899/healthz   # 正常返回 prompt-ready
@@ -185,8 +207,8 @@ journalctl -u prompt -n 50 --no-pager
 ## 更新和备份
 
 ```bash
-# 升级到 v1.7.0-rc.1 预览版，更新前会先备份
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.7.0-rc.1/install.sh | bash -s -- --update
+# 升级到 v1.8.0-rc.1 预览版，更新前会先备份
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.8.0-rc.1/install.sh | bash -s -- --update
 # 在线快照：也可在 1Panel 计划任务中以 root 每天运行
 bash /opt/prompt/backup.sh
 # 恢复会停服并替换整库，务必换成自己可信的快照名

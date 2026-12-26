@@ -26,6 +26,9 @@ import (
 	"time"
 )
 
+//go:embed jobs.js
+var jobsJS []byte
+
 //go:embed organize.js
 var organizerJS []byte
 
@@ -76,7 +79,7 @@ func setup(path string) error {
 		return err
 	}
 	db.SetMaxOpenConns(1)
-	_, err = db.Exec(`PRAGMA busy_timeout=8000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON;` + schema + archiveSchema + siteSchema + shareSchema + librarySchema + usageSchema + cloudSchema + communitySchema)
+	_, err = db.Exec(`PRAGMA busy_timeout=8000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON;` + schema + archiveSchema + siteSchema + shareSchema + librarySchema + usageSchema + cloudSchema + communitySchema + jobsSchema)
 	return err
 }
 func main() {
@@ -125,6 +128,7 @@ func main() {
 	}
 	go cleanup()
 	go backupLoop()
+	must(startJobs())
 	srv := http.Server{Addr: *addr, Handler: http.HandlerFunc(serve), ReadHeaderTimeout: 8 * time.Second, ReadTimeout: 2 * time.Minute, WriteTimeout: 3 * time.Minute, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32768}
 	log.Println("Prompt listening on", *addr)
 	log.Fatal(srv.ListenAndServe())
@@ -280,6 +284,8 @@ func serve(w http.ResponseWriter, r *http.Request) {
 			if u.ID != 0 {
 				io.WriteString(w, "\n;")
 				w.Write(organizerJS)
+				io.WriteString(w, "\n;")
+				w.Write(jobsJS)
 			}
 		} else {
 			h.Set("Content-Type", "text/html; charset=utf-8")
@@ -318,6 +324,10 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		preview(w, r, u, true)
 	case path == "/api/library":
 		library(w, r, u)
+	case path == "/api/jobs":
+		drawingJobs(w, r, u)
+	case path == "/api/jobs/image" && !post:
+		drawingResult(w, r, u)
 	case path == "/api/ai":
 		aiTool(w, r, u)
 	case path == "/api/admin/ai" && u.Admin:

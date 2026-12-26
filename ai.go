@@ -22,6 +22,7 @@ import (
 
 // Credentials are intentionally outside the SQLite snapshot and web root.
 type aiSettings struct {
+	Price    int64        `json:"price"`
 	Label    string       `json:"label"`
 	Drawing  string       `json:"drawing"`
 	Base64   bool         `json:"base64"`
@@ -143,6 +144,10 @@ func configureAI(w http.ResponseWriter, r *http.Request) {
 			c.Drawing = strings.TrimSpace(c.Drawing)
 			c.Endpoint = aiEndpoint(strings.TrimSuffix(strings.TrimSuffix(strings.TrimRight(strings.TrimSpace(c.Endpoint), "/"), "/images/generations"), "/images/edits"))
 			c.Secret = strings.TrimSpace(c.Secret)
+			if c.Price < 0 || c.Price > 10000000 {
+				fail(w, 400, "绘图单价须为 0 至 10000000 分")
+				return
+			}
 			if c.Endpoint == "" || (c.Model == "" && c.Drawing == "") || len(c.Label) > 160 || len(c.Model) > 200 || len(c.Vision) > 200 || len(c.Drawing) > 200 || len(c.Secret) > 4096 || strings.IndexFunc(c.Secret, unicode.IsControl) >= 0 {
 				fail(w, 400, "请检查 HTTPS 地址、密钥，并至少填写文本或绘图模型")
 				return
@@ -266,7 +271,7 @@ func aiTool(w http.ResponseWriter, r *http.Request, u user) {
 			if err != nil {
 				continue
 			}
-			item := map[string]any{"slot": i, "label": c.Label, "model": c.Model, "vision": c.Vision, "drawing": c.Drawing, "host": endpoint.Host, "rev": root.Rev, "enabled": true}
+			item := map[string]any{"slot": i, "label": c.Label, "model": c.Model, "vision": c.Vision, "drawing": c.Drawing, "price": c.Price, "host": endpoint.Host, "rev": root.Rev, "enabled": true}
 			if len(options) == 0 {
 				for k, v := range item {
 					status[k] = v

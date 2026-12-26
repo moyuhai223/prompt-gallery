@@ -42,7 +42,7 @@ func writeSnapshot(path string) (err error) {
 		return e
 	}
 	defer snap.Close()
-	if _, e = snap.Exec(`PRAGMA secure_delete=ON; DELETE FROM sessions; DELETE FROM shares; DELETE FROM showcase; DELETE FROM reactions; DELETE FROM reports; UPDATE albums SET token=NULL; UPDATE album_works SET pin=NULL; DELETE FROM cloud_expired;`); e != nil {
+	if _, e = snap.Exec(`PRAGMA secure_delete=ON; DELETE FROM draw_jobs; DELETE FROM draw_batches; DELETE FROM sessions; DELETE FROM shares; DELETE FROM showcase; DELETE FROM reactions; DELETE FROM reports; UPDATE albums SET token=NULL; UPDATE album_works SET pin=NULL; DELETE FROM cloud_expired;`); e != nil {
 		return e
 	}
 	for {

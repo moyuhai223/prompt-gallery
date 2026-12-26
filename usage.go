@@ -6,7 +6,9 @@ import (
 	"time"
 )
 
-const usageSchema = `CREATE TABLE IF NOT EXISTS ai_limits(owner INTEGER PRIMARY KEY, cap INTEGER NOT NULL,rev INTEGER NOT NULL);
+const usageSchema = `CREATE TABLE IF NOT EXISTS draw_budgets(owner INTEGER PRIMARY KEY, budget INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS draw_spend(owner INTEGER NOT NULL,month TEXT NOT NULL,spent INTEGER NOT NULL,unpriced INTEGER NOT NULL,PRIMARY KEY(owner,month));
+CREATE TABLE IF NOT EXISTS ai_limits(owner INTEGER PRIMARY KEY, cap INTEGER NOT NULL,rev INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS ai_calls(owner INTEGER NOT NULL,month TEXT NOT NULL,kind TEXT NOT NULL,calls INTEGER NOT NULL DEFAULT 0,ok INTEGER NOT NULL DEFAULT 0,tokens INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(owner,month,kind));`
 
 // Only aggregate requests. Neither prompts, provider keys nor images are logged.
@@ -20,23 +22,49 @@ type tokenUsage struct {
 
 func monthUTC() string { return time.Now().UTC().Format("2006-01") }
 
-// A reservation consumes one request even if the provider times out. The limit
-// check and increment are one statement, including for concurrent requests.
+// Reserve the request and the drawing estimate in the same transaction. A failed
+// provider call can still be billed. Price -1 denotes a non-drawing request.
 func reserve(w http.ResponseWriter, owner int64, kind string) *meter {
+	m, problem := reserveCall(owner, kind, -1)
+	if problem != nil {
+		fail(w, problem.code, problem.msg)
+	}
+	return m
+}
+func reserveCall(owner int64, kind string, price int64) (*meter, *drawProblem) {
+	unavailable := &drawProblem{503, "用量统计不可用，请稍后再试"}
 	m := &meter{owner, monthUTC(), kind}
-	res, err := db.Exec(`INSERT INTO ai_calls(owner,month,kind,calls)
+	tx, e := db.Begin()
+	if e != nil {
+		return nil, unavailable
+	}
+	defer tx.Rollback()
+	res, e := tx.Exec(`INSERT INTO ai_calls(owner,month,kind,calls)
  SELECT ?1,?2,?3,1 WHERE COALESCE((SELECT cap FROM ai_limits WHERE owner=?1),-1)<0
  OR (SELECT COALESCE(sum(calls),0) FROM ai_calls WHERE owner=?1 AND month=?2)<(SELECT cap FROM ai_limits WHERE owner=?1)
  ON CONFLICT(owner,month,kind) DO UPDATE SET calls=calls+1`, owner, m.month, kind)
-	if err != nil {
-		fail(w, 503, "用量统计不可用，请稍后再试")
-		return nil
+	if e != nil {
+		return nil, unavailable
 	}
 	if n, _ := res.RowsAffected(); n != 1 {
-		fail(w, 429, "本月 AI 请求额度已用完或已暂停，请联系管理员")
-		return nil
+		return nil, &drawProblem{429, "本月 AI 请求额度已用完或已暂停，请联系管理员"}
 	}
-	return m
+	if price >= 0 {
+		var limit, spent int64
+		if tx.QueryRow(`SELECT COALESCE((SELECT budget FROM draw_budgets WHERE owner=?1),-1), COALESCE((SELECT spent FROM draw_spend WHERE owner=?1 AND month=?2),0)`, owner, m.month).Scan(&limit, &spent) != nil {
+			return nil, unavailable
+		}
+		if price > 10000000 || limit >= 0 && (price == 0 || spent+price > limit) {
+			return nil, &drawProblem{429, "绘图预算不足或模型尚未定价，请联系管理员"}
+		}
+		if _, e = tx.Exec(`INSERT INTO draw_spend(owner,month,spent,unpriced) VALUES(?,?,?,?) ON CONFLICT(owner,month) DO UPDATE SET spent=spent+excluded.spent,unpriced=unpriced+excluded.unpriced`, owner, m.month, price, price == 0); e != nil {
+			return nil, unavailable
+		}
+	}
+	if tx.Commit() != nil {
+		return nil, unavailable
+	}
+	return m, nil
 }
 func (m *meter) success(usage tokenUsage) {
 	if usage.Total < 0 || usage.Total > 1e9 {
@@ -46,15 +74,18 @@ func (m *meter) success(usage tokenUsage) {
 }
 
 type accountUsage struct {
-	ID     int64  `json:"id"`
-	Name   string `json:"name"`
-	Cap    int64  `json:"cap"`
-	Rev    int64  `json:"rev"`
-	Calls  int64  `json:"calls"`
-	Ok     int64  `json:"ok"`
-	Tokens int64  `json:"tokens"`
-	Draw   int64  `json:"draw"`
-	Edit   int64  `json:"edit"`
+	Budget   int64  `json:"budget"`
+	Spent    int64  `json:"spent"`
+	Unpriced int64  `json:"unpriced"`
+	ID       int64  `json:"id"`
+	Name     string `json:"name"`
+	Cap      int64  `json:"cap"`
+	Rev      int64  `json:"rev"`
+	Calls    int64  `json:"calls"`
+	Ok       int64  `json:"ok"`
+	Tokens   int64  `json:"tokens"`
+	Draw     int64  `json:"draw"`
+	Edit     int64  `json:"edit"`
 }
 
 func usageReport(w http.ResponseWriter, r *http.Request, u user, admin bool) {
@@ -67,7 +98,10 @@ func usageReport(w http.ResponseWriter, r *http.Request, u user, admin bool) {
 			fail(w, 403, "无权修改")
 			return
 		}
-		var c struct{ ID, Cap, Rev int64 }
+		var c struct {
+			ID, Cap, Rev int64
+			Budget       *int64
+		}
 		if !parse(w, r, &c, 1024) {
 			return
 		}
@@ -75,12 +109,21 @@ func usageReport(w http.ResponseWriter, r *http.Request, u user, admin bool) {
 			fail(w, 400, "额度须为 -1 至 1000000 的整数")
 			return
 		}
+		if c.Budget != nil && (*c.Budget < -1 || *c.Budget > 1000000000) {
+			fail(w, 400, "预算须为 -1 至 1000000000 分")
+			return
+		}
+		tx, e := db.Begin()
+		if e != nil {
+			fail(w, 503, "额度更新失败")
+			return
+		}
+		defer tx.Rollback()
 		var res sql.Result
-		var e error
 		if c.Rev == 0 {
-			res, e = db.Exec(`INSERT OR IGNORE INTO ai_limits SELECT id,?,1 FROM users WHERE id=?`, c.Cap, c.ID)
+			res, e = tx.Exec(`INSERT OR IGNORE INTO ai_limits SELECT id,?,1 FROM users WHERE id=?`, c.Cap, c.ID)
 		} else {
-			res, e = db.Exec(`UPDATE ai_limits SET cap=?,rev=rev+1 WHERE owner=? AND rev=?`, c.Cap, c.ID, c.Rev)
+			res, e = tx.Exec(`UPDATE ai_limits SET cap=?,rev=rev+1 WHERE owner=? AND rev=?`, c.Cap, c.ID, c.Rev)
 		}
 		if e != nil {
 			fail(w, 500, "额度更新失败")
@@ -90,6 +133,13 @@ func usageReport(w http.ResponseWriter, r *http.Request, u user, admin bool) {
 			fail(w, 409, "账号或额度已改变，请刷新")
 			return
 		}
+		if c.Budget != nil {
+			_, e = tx.Exec(`INSERT INTO draw_budgets(owner,budget) VALUES(?,?) ON CONFLICT(owner) DO UPDATE SET budget=excluded.budget`, c.ID, *c.Budget)
+		}
+		if e != nil || tx.Commit() != nil {
+			fail(w, 500, "预算保存失败")
+			return
+		}
 	}
 	month := monthUTC()
 	only := u.ID
@@ -97,7 +147,8 @@ func usageReport(w http.ResponseWriter, r *http.Request, u user, admin bool) {
 		only = 0
 	}
 	rows, e := db.Query(`SELECT u.id,u.name,COALESCE(l.cap,-1),COALESCE(l.rev,0),COALESCE(sum(c.calls),0),COALESCE(sum(c.ok),0),COALESCE(sum(c.tokens),0),COALESCE(sum(CASE WHEN kind='generate' THEN calls END),0),COALESCE(sum(CASE WHEN kind='edit' THEN calls END),0)
- FROM users u LEFT JOIN ai_limits l ON u.id=l.owner LEFT JOIN ai_calls c ON u.id=c.owner AND c.month=? WHERE ?=0 OR u.id=? GROUP BY u.id ORDER BY u.id`, month, only, only)
+,COALESCE(b.budget,-1),COALESCE(d.spent,0),COALESCE(d.unpriced,0)
+ FROM users u LEFT JOIN draw_budgets b ON b.owner=u.id LEFT JOIN draw_spend d ON d.owner=u.id AND d.month=? LEFT JOIN ai_limits l ON u.id=l.owner LEFT JOIN ai_calls c ON u.id=c.owner AND c.month=? WHERE ?=0 OR u.id=? GROUP BY u.id ORDER BY u.id`, month, month, only, only)
 	if e != nil {
 		fail(w, 500, "无法读取用量")
 		return
@@ -106,7 +157,7 @@ func usageReport(w http.ResponseWriter, r *http.Request, u user, admin bool) {
 	data := []accountUsage{}
 	for rows.Next() {
 		var a accountUsage
-		if rows.Scan(&a.ID, &a.Name, &a.Cap, &a.Rev, &a.Calls, &a.Ok, &a.Tokens, &a.Draw, &a.Edit) != nil {
+		if rows.Scan(&a.ID, &a.Name, &a.Cap, &a.Rev, &a.Calls, &a.Ok, &a.Tokens, &a.Draw, &a.Edit, &a.Budget, &a.Spent, &a.Unpriced) != nil {
 			fail(w, 500, "无法统计")
 			return
 		}
