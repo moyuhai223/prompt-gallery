@@ -143,3 +143,14 @@ func TestReleaseChannels(t *testing.T) {
 		t.Fatal(r)
 	}
 }
+
+func TestReleaseNotesMatchDisplayedChannel(t *testing.T) {
+	// The result must not depend on the order of releases returned by GitHub.
+	releases := []releaseInfo{{Tag: "v99.0.0-rc.8", Prerelease: true}, {Tag: "v98.0.1"}, {Tag: "v99.0.0-rc.1", Prerelease: true}, {Tag: "v98.0.0"}}
+	got := publishedVersions(releases)
+	for channel, tag := range map[string]string{"stable": "v98.0.1", "preview": "v99.0.0-rc.8"} {
+		if got[channel] != tag || got[channel+"URL"] != projectURL+"/releases/tag/"+tag {
+			t.Errorf("%s: version %s links to %s", channel, got[channel], got[channel+"URL"])
+		}
+	}
+}

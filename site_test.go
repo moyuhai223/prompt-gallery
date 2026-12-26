@@ -48,3 +48,23 @@ func TestSiteRevisionAndBranding(t *testing.T) {
 		t.Fatal(w.Code)
 	}
 }
+
+func TestSharedInterfaceAndSiteName(t *testing.T) {
+	archiveSetup(t)
+	if _, err := db.Exec(`UPDATE branding SET name=? WHERE id=1`, `Gallery <Inbox> & Photos`); err != nil {
+		t.Fatal(err)
+	}
+	for scope, doc := range map[string][]byte{"library": home, "login": login, "explore": explorePage, "share": publicPage} {
+		header, _, _ := bytes.Cut(doc, []byte("<script"))
+		html := branded(header)
+		if !strings.Contains(html, `data-page="`+scope+`"`) || strings.Count(html, "<style>"+sharedUI+"</style>") != 1 || strings.Contains(html, "<!--shared-ui-->") {
+			t.Errorf("missing or repeated theme in %s", scope)
+		}
+		if !strings.Contains(html, `Gallery &lt;Inbox&gt; &amp; Photos`) || strings.Contains(html, "<Inbox>") {
+			t.Errorf("wrong branding in %s", scope)
+		}
+		if scope != "library" && strings.Contains(html, `id="rail"`) {
+			t.Errorf("private navigation in %s", scope)
+		}
+	}
+}

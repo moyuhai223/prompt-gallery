@@ -28,15 +28,19 @@ func brand() (identity, error) {
 
 // Only substitute in the server-rendered HTML shell, never in JavaScript.
 func branded(body []byte) string {
+	// Insert trusted, embedded CSS without relaxing the inline-only style CSP.
+	// Branding data is escaped separately and is never parsed as a template.
+	const marker = `<!--shared-ui-->`
+	style := `<style>` + sharedUI + `</style>`
 	x, err := brand()
 	if err != nil {
-		return string(body)
+		return strings.Replace(string(body), marker, style, 1)
 	}
 	logo := ""
 	if x.Logo != "" {
 		logo = `<img src="` + html.EscapeString(x.Logo) + `" alt="" width="30" height="30">`
 	}
-	return strings.NewReplacer(`Prompt.`, html.EscapeString(x.Name), `<!--site-logo-->`, logo).Replace(string(body))
+	return strings.NewReplacer(`Prompt.`, html.EscapeString(x.Name), `<!--site-logo-->`, logo, marker, style).Replace(string(body))
 }
 func safeLogo(value string) (string, bool) {
 	if value == "" {

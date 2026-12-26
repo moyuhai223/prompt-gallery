@@ -38,6 +38,9 @@ var organizerJS []byte
 //go:embed metadata.cjs
 var metadataJS []byte
 
+//go:embed ui.css
+var sharedUI string
+
 //go:embed index.html
 var home []byte
 

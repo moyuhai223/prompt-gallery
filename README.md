@@ -2,16 +2,32 @@
 
 用效果图找回提示词，把不同模型的生成结果和创作笔记留在自己的服务器上。**作品默认私密。** 不开放注册，管理员在站内创建账号，原图和作品库都需要登录并验证归属，只有主动创建分享链接或提交广场并通过审核后，访客才能查看相应预览。
 
-[一键安装](#一键安装) · [版本下载](https://github.com/moyuhai223/prompt-gallery/releases) · [登录页](docs/login.png) · [手机预览](docs/mobile.png) · [MIT](LICENSE)
+[一键安装](#一键安装) · [版本下载](https://github.com/moyuhai223/prompt-gallery/releases) · [登录页](docs/ui-login.png) · [手机预览](docs/ui-mobile.png) · [MIT](LICENSE)
 
-![作品库：瀑布流、分类和收藏](docs/private-gallery.png)
+![作品库：瀑布流、分类和收藏](docs/ui-gallery.png)
 
 - **记录**：多图、正向与反向提示词、模型、参数、备注。支持拖入图片和粘贴截图。
 - **整理**：分类、标签、收藏、评分、以图搜图、相似查重、文件夹导入和 JSON 备份。
-- **浏览**：瀑布流、网格、列表，支持深色模式与手机抽屉导航。
+- **浏览**：瀑布流、网格、列表，支持深色模式、卡片复制和手机底部导航。
 - **部署**：Go 单文件嵌入网页，SQLite 管理账号、作品及媒体，原图可选私有对象存储。无需 Docker、Node.js、外部数据库或服务器端 Go 环境。
 
-## v1.9.0-rc.1 · 预览版
+## v2.0.0-rc.1 · 预览版
+
+在作品库里找到一张喜欢的图，点卡片上的复制按钮，就能带走它的正向提示词。手机上也可以直接操作，不必先打开详情。
+
+- **快速复制**：复制成功后按钮会短暂显示对勾。浏览器禁止写剪贴板时，自动打开详情并选中文本，方便手动复制。多选时隐藏快捷按钮，避免误触。
+- **手机底栏**：常用操作放在屏幕底部，可直接切换作品库、收藏，或新建记录、打开绘图和广场。其他工具和分类仍在侧边菜单里。
+- **桌面导航与详情**：侧栏按个人空间、创作工具、管理分组；顶部可以切换深浅色并记住偏好。详情页将提示词和操作放在一起，便于对照效果图。
+- **登录与公开页面**：登录页可显示或隐藏密码。登录页、作品广场和分享页沿用站点品牌，支持系统暗色模式。作品仍默认私密，升级不需要重新导入数据。
+- **检查更新**：修正同一频道有多个新版本时，显示的版本号与发布说明链接可能不一致的问题。
+
+[作品库](docs/ui-gallery.png) · [深色模式](docs/ui-dark.png) · [作品详情](docs/ui-detail.png) · [登录](docs/ui-login.png) · [广场](docs/ui-explore.png) · [分享](docs/ui-share.png)
+
+手机预览：[作品库](docs/ui-mobile.png) · [详情](docs/ui-mobile-detail.png) · [登录](docs/ui-login-mobile.png) · [广场](docs/ui-mobile-explore.png) · [分享](docs/ui-share-mobile.png)
+
+截图使用项目示例照片和测试数据。已在 Chrome 中从 v1.9 的测试库升级，检查登录、原图、收藏、评分、颜色标记和复制功能，并在 320–1280 像素的 12 种宽度下检查作品库布局。此版本仅供主动选择升级，不替换默认稳定版。
+
+## v1.9 功能
 
 ### 找回原作，核对相似图片
 
@@ -194,26 +210,26 @@
 
 [图片排序与封面](docs/editor.png) · [手机端对比](docs/compare-mobile.png)
 
-**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1、v1.4.0-rc.1、v1.5.0-rc.1、v1.6.0-rc.1、v1.7.0-rc.1 或 v1.8.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
+**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1、v1.4.0-rc.1、v1.5.0-rc.1、v1.6.0-rc.1、v1.7.0-rc.1、v1.8.0-rc.1 或 v1.9.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
 
 ## 一键安装
 
 适用于使用 systemd 的 Debian / Ubuntu（Linux x86_64、ARM64）。在 **VPS 的 root 终端**（例如 1Panel 终端）执行：
 
 ```bash
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.9.0-rc.1/install.sh | bash
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.0.0-rc.1/install.sh | bash
 ```
 
 脚本会识别 CPU、下载固定版本的安装包、校验 SHA256、创建专用系统用户和开机自启服务。请按提示设置管理员账号和密码，**无默认密码**。已有安装不会被覆盖。管理端口只监听 `127.0.0.1:8899`，不要在防火墙放行 8899。若不想直接执行网络脚本，可以先下载到空目录，阅读后再运行：
 
 ```bash
-curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.9.0-rc.1/install.sh -o install.sh
+curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.0.0-rc.1/install.sh -o install.sh
 less install.sh
 bash install.sh --check  # 只下载、校验，不安装
 bash install.sh
 ```
 
-**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v1.9.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
+**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v2.0.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
 
 ```bash
 curl -fsS http://127.0.0.1:8899/healthz   # 正常返回 prompt-ready
@@ -230,8 +246,8 @@ journalctl -u prompt -n 50 --no-pager
 ## 更新和备份
 
 ```bash
-# 升级到 v1.9.0-rc.1 预览版，更新前会先备份
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.9.0-rc.1/install.sh | bash -s -- --update
+# 升级到 v2.0.0-rc.1 预览版，更新前会先备份
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.0.0-rc.1/install.sh | bash -s -- --update
 # 在线快照：也可在 1Panel 计划任务中以 root 每天运行
 bash /opt/prompt/backup.sh
 # 恢复会停服并替换整库，务必换成自己可信的快照名

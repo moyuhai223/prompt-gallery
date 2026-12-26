@@ -1,0 +1,41 @@
+/* Shared by all four server-rendered views. No web fonts or external assets. */
+body[data-page]{
+  --bg:#fff;--paper:var(--bg);--ink:#142b2c;--secondary:#405858;--muted:#697a7b;--dim:var(--muted);
+  --line:#e0e8e6;--soft:#f2f6f5;--panel:#f7f9f8;--wash:#ddf3ed;--selected:var(--wash);
+  --tone:#086d5c;--solid:#087660;--solid-hover:#055b4c;--on-solid:#fff;--glass:#fffffff2;
+  --feedback:#d5465e;--accent:var(--feedback);--focus:#18977f;--radius:15px;--shadow:0 14px 45px #15383312,0 3px 8px #19373708;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;background:var(--bg);color:var(--ink);accent-color:var(--solid);
+}
+body[data-page].dark{
+  color-scheme:dark;--bg:#121a1b;--ink:#eef7f4;--secondary:#c4d3cf;--muted:#a2b4b0;--line:#2e3d3c;
+  --soft:#222f2e;--panel:#182322;--wash:#1d4039;--tone:#81ddc3;--solid:#63d5b5;--solid-hover:#8de7cd;
+  --on-solid:#082e25;--glass:#121a1bf2;--feedback:#ff8296;--focus:#6ed7bd;--shadow:0 12px 42px #0003;
+}
+@media(prefers-color-scheme:dark){
+  body[data-page]:not([data-page=library]){
+    color-scheme:dark;--bg:#121a1b;--ink:#eef7f4;--secondary:#c4d3cf;--muted:#a2b4b0;--line:#2e3d3c;
+    --soft:#222f2e;--panel:#182322;--wash:#1d4039;--tone:#81ddc3;--solid:#63d5b5;--solid-hover:#8de7cd;
+    --on-solid:#082e25;--glass:#121a1bf2;--feedback:#ff8296;--focus:#6ed7bd;--shadow:0 12px 42px #0003;
+  }
+}
+body[data-page=explore]{--accent:var(--tone)}
+body[data-page] .brand{display:inline-flex;align-items:center;min-width:0;gap:10px;font:750 24px/1.2 Arial,"Microsoft YaHei",sans-serif;color:var(--ink);letter-spacing:-1px}
+body[data-page] .brand :is(svg,img){flex:none;width:32px;height:32px;border-radius:9px;object-fit:contain;color:var(--tone);stroke:none}
+.brand img+svg{display:none}.brand span{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+body[data-page] :where(button,a,summary):focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+body[data-page] :where(input:not([type=checkbox],[type=radio],[type=range]),select,textarea):focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+body[data-page] :is(button.primary,a.pill.primary){color:var(--on-solid);background:var(--solid);font-weight:600;border:0;border-radius:11px}
+body[data-page] :is(button.primary,a.pill.primary):not(:disabled):hover{color:var(--on-solid);background:var(--solid-hover);opacity:1;filter:none}
+body[data-page] button.ghost{border-radius:11px;background:var(--bg);border-color:var(--line)}
+body[data-page] button.ghost:hover{background:var(--soft)}
+body[data-page] dialog{color:var(--ink);background:var(--bg);box-shadow:0 25px 95px #061b1c33}
+body[data-page] dialog::backdrop{background:rgba(10,27,31,.48);backdrop-filter:blur(5px)}
+body[data-page] dialog dialog::backdrop{background:rgba(10,27,31,.32)}
+body[data-page] :is(#searchbox,#searchForm):focus-within{outline:0;border-color:var(--focus);box-shadow:0 0 0 3px var(--wash)}
+body[data-page] :is(#searchbox,#searchForm) input:focus{outline:none}
+body[data-page] input::placeholder,body[data-page] textarea::placeholder{color:var(--muted);opacity:1}
+@media(prefers-reduced-motion:reduce){
+  *,*::after,*::before{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important;animation-iteration-count:1!important}
+  button:active,.art:hover img{transform:none!important}
+}
