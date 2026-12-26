@@ -68,3 +68,17 @@ func TestSharedInterfaceAndSiteName(t *testing.T) {
 		}
 	}
 }
+
+func TestDashboardRequiresLogin(t *testing.T) {
+	archiveSetup(t)
+	if bytes.Count(home, []byte(`id="dashboardHome"`)) != 1 || !bytes.Contains(dashboardJS, []byte(`const dashboard =`)) {
+		t.Fatal("missing dashboard shell or private module")
+	}
+	for _, path := range []string{"/", "/app.js", "/explore/", "/explore.js", "/share/", "/share.js"} {
+		w := httptest.NewRecorder()
+		serve(w, httptest.NewRequest("GET", path, nil))
+		if w.Code != 200 || strings.Contains(w.Body.String(), "dashboardHome") || bytes.Contains(w.Body.Bytes(), dashboardJS) {
+			t.Errorf("unexpected response or private dashboard at %s: %d", path, w.Code)
+		}
+	}
+}

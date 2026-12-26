@@ -26,6 +26,9 @@ import (
 	"time"
 )
 
+//go:embed dashboard.cjs
+var dashboardJS []byte
+
 //go:embed images.js
 var imagesJS []byte
 
@@ -284,6 +287,8 @@ func serve(w http.ResponseWriter, r *http.Request) {
 			h.Set("Content-Type", "text/javascript; charset=utf-8")
 			if u.ID != 0 {
 				w.Write(metadataJS)
+				io.WriteString(w, "\n;")
+				w.Write(dashboardJS)
 				io.WriteString(w, "\n;")
 			}
 			w.Write(body[start+8 : end])

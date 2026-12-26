@@ -2,16 +2,30 @@
 
 用效果图找回提示词，把不同模型的生成结果和创作笔记留在自己的服务器上。**作品默认私密。** 不开放注册，管理员在站内创建账号，原图和作品库都需要登录并验证归属，只有主动创建分享链接或提交广场并通过审核后，访客才能查看相应预览。
 
-[一键安装](#一键安装) · [版本下载](https://github.com/moyuhai223/prompt-gallery/releases) · [登录页](docs/ui-login.png) · [手机预览](docs/ui-mobile.png) · [MIT](LICENSE)
+[一键安装](#一键安装) · [版本下载](https://github.com/moyuhai223/prompt-gallery/releases) · [登录页](docs/ui-login.png) · [手机首页](docs/home-phone.png) · [作品库](docs/ui-gallery.png) · [MIT](LICENSE)
 
-![作品库：瀑布流、分类和收藏](docs/ui-gallery.png)
+![创作首页：最近创作、趋势、模型和收藏](docs/home-desktop.png)
 
 - **记录**：多图、正向与反向提示词、模型、参数、备注。支持拖入图片和粘贴截图。
 - **整理**：分类、标签、收藏、评分、以图搜图、相似查重、文件夹导入和 JSON 备份。
 - **浏览**：瀑布流、网格、列表，支持深色模式、卡片复制和手机底部导航。
 - **部署**：Go 单文件嵌入网页，SQLite 管理账号、作品及媒体，原图可选私有对象存储。无需 Docker、Node.js、外部数据库或服务器端 Go 环境。
 
-## v2.0.0-rc.1 · 预览版
+## v2.1.0-rc.1 · 预览版
+
+登录后先看到「创作首页」。想一进站就看瀑布流？点侧栏底部的 **… → 默认打开作品库**。此选择会保存到当前账号，随时可切回。
+
+- **个人概览**：分别统计作品、效果图片、收藏和已填写的模型。一件作品可以有多张图片。示例、回收站和历史版本不计入首页数据。
+- **最近创作和收藏精选**：各显示按创建时间倒序排列的前 4 件作品。点封面看详情，点爱心收藏或取消，点收藏旁的复制按钮直接复用提示词。
+- **创作趋势**：查看近 7 天或 30 天的作品数和创作天数，包括今天。点有作品的柱子，查看本地日历中当天创建的作品。
+- **常用模型**：按作品数列出使用最多的 4 个模型。点模型名称进入筛选结果，点「详细统计」查看完整统计和 AI 用量。
+- **快捷入口**：直接导入文件夹、打开提示词库或进入绘图工作室。输入关键词自动转到作品库搜索。在手机作品库可点顶部的房子图标返回首页。
+
+首页只使用已登录账号的作品和缩略图，不会自动发起 AI 请求，也不需要迁移数据库。截图来自测试账号，照片来源见仓库 PHOTOS.md。
+
+[桌面首页](docs/home-desktop.png) · [手机首页](docs/home-phone.png) · [深色模式](docs/home-dark.png) · [近 30 天](docs/home-30-days.png) · [新账号](docs/home-empty.png)
+
+## v2.0 功能
 
 在作品库里找到一张喜欢的图，点卡片上的复制按钮，就能带走它的正向提示词。手机上也可以直接操作，不必先打开详情。
 
@@ -210,26 +224,26 @@
 
 [图片排序与封面](docs/editor.png) · [手机端对比](docs/compare-mobile.png)
 
-**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1、v1.4.0-rc.1、v1.5.0-rc.1、v1.6.0-rc.1、v1.7.0-rc.1、v1.8.0-rc.1 或 v1.9.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
+**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1、v1.4.0-rc.1、v1.5.0-rc.1、v1.6.0-rc.1、v1.7.0-rc.1、v1.8.0-rc.1、v1.9.0-rc.1 或 v2.0.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
 
 ## 一键安装
 
 适用于使用 systemd 的 Debian / Ubuntu（Linux x86_64、ARM64）。在 **VPS 的 root 终端**（例如 1Panel 终端）执行：
 
 ```bash
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.0.0-rc.1/install.sh | bash
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.1.0-rc.1/install.sh | bash
 ```
 
 脚本会识别 CPU、下载固定版本的安装包、校验 SHA256、创建专用系统用户和开机自启服务。请按提示设置管理员账号和密码，**无默认密码**。已有安装不会被覆盖。管理端口只监听 `127.0.0.1:8899`，不要在防火墙放行 8899。若不想直接执行网络脚本，可以先下载到空目录，阅读后再运行：
 
 ```bash
-curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.0.0-rc.1/install.sh -o install.sh
+curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.1.0-rc.1/install.sh -o install.sh
 less install.sh
 bash install.sh --check  # 只下载、校验，不安装
 bash install.sh
 ```
 
-**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v2.0.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
+**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v2.1.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
 
 ```bash
 curl -fsS http://127.0.0.1:8899/healthz   # 正常返回 prompt-ready
@@ -246,8 +260,8 @@ journalctl -u prompt -n 50 --no-pager
 ## 更新和备份
 
 ```bash
-# 升级到 v2.0.0-rc.1 预览版，更新前会先备份
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.0.0-rc.1/install.sh | bash -s -- --update
+# 升级到 v2.1.0-rc.1 预览版，更新前会先备份
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.1.0-rc.1/install.sh | bash -s -- --update
 # 在线快照：也可在 1Panel 计划任务中以 root 每天运行
 bash /opt/prompt/backup.sh
 # 恢复会停服并替换整库，务必换成自己可信的快照名
@@ -267,7 +281,7 @@ go mod verify
 go test ./...
 go vet ./...
 # 可选：仅开发测试 PNG 解析器需要 Node 22+
-node --test metadata.test.cjs
+node --test metadata.test.cjs dashboard.test.cjs
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags='-s -w' -o prompt .
 # 首次运行交互读取密码，不要把真实密码写进命令行
 read -rsp '管理员密码（至少 12 个字符）：' pw; echo
