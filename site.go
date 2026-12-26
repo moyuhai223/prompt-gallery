@@ -100,8 +100,8 @@ func siteAdmin(w http.ResponseWriter, r *http.Request) {
 	}
 	// Aggregate only. Do not expose other accounts' prompts, titles or image IDs.
 	rows, err := db.Query(`SELECT u.name,(SELECT count(*) FROM works WHERE owner=u.id),
- (SELECT count(*) FROM trash WHERE owner=u.id),count(m.id),coalesce(sum(length(m.original)+length(m.thumb)),0)
- FROM users u LEFT JOIN media m ON u.id=m.owner GROUP BY u.id ORDER BY u.id`)
+ (SELECT count(*) FROM trash WHERE owner=u.id),count(m.id),coalesce(sum(length(m.original)+length(m.thumb)+coalesce(c.bytes,0)),0)
+ FROM users u LEFT JOIN media m ON u.id=m.owner LEFT JOIN cloud_media c ON c.owner=m.owner AND c.id=m.id GROUP BY u.id ORDER BY u.id`)
 	if err != nil {
 		fail(w, 500, "无法统计媒体用量")
 		return

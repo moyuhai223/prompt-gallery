@@ -73,7 +73,7 @@ func setup(path string) error {
 		return err
 	}
 	db.SetMaxOpenConns(1)
-	_, err = db.Exec(`PRAGMA busy_timeout=8000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON;` + schema + archiveSchema + siteSchema + shareSchema + librarySchema)
+	_, err = db.Exec(`PRAGMA busy_timeout=8000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON;` + schema + archiveSchema + siteSchema + shareSchema + librarySchema + usageSchema + cloudSchema)
 	return err
 }
 func main() {
@@ -96,17 +96,7 @@ func main() {
 	must(setup("data/prompt.db"))
 	defer db.Close()
 	if *backup != "" {
-		if _, err := os.Stat(*backup); !os.IsNotExist(err) {
-			log.Fatal("destination exists or unavailable")
-		}
-		_, err := db.Exec(`VACUUM INTO ?`, *backup)
-		must(err)
-		snap, err := sql.Open("sqlite", filepath.ToSlash(*backup))
-		must(err)
-		_, err = snap.Exec(`DELETE FROM sessions; DELETE FROM shares;`)
-		must(err)
-		must(snap.Close())
-		must(checkDB(*backup))
+		must(writeSnapshot(*backup))
 		fmt.Println("snapshot OK")
 		return
 	}
@@ -131,6 +121,7 @@ func main() {
 		log.Fatal("listen on 127.0.0.1 only")
 	}
 	go cleanup()
+	go backupLoop()
 	srv := http.Server{Addr: *addr, Handler: http.HandlerFunc(serve), ReadHeaderTimeout: 8 * time.Second, ReadTimeout: 2 * time.Minute, WriteTimeout: 3 * time.Minute, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32768}
 	log.Println("Prompt listening on", *addr)
 	log.Fatal(srv.ListenAndServe())
@@ -168,6 +159,7 @@ func cleanup() {
 		}
 		_, _ = db.Exec("DELETE FROM sessions WHERE expires<=?", now)
 		_, _ = db.Exec(`DELETE FROM media WHERE created<? AND NOT EXISTS(SELECT 1 FROM links WHERE links.owner=media.owner AND image=media.id)`, now-86400)
+		cleanObjects()
 		time.Sleep(time.Hour)
 	}
 }
@@ -287,6 +279,14 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch {
+	case path == "/api/usage" && !post:
+		usageReport(w, r, u, false)
+	case path == "/api/admin/usage" && u.Admin:
+		usageReport(w, r, u, true)
+	case path == "/api/admin/storage" && u.Admin:
+		storageAdmin(w, r)
+	case path == "/api/admin/backup" && post && u.Admin:
+		startBackup(w, r)
 	case path == "/api/library":
 		library(w, r, u)
 	case path == "/api/ai":

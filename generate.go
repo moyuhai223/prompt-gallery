@@ -12,7 +12,7 @@ import (
 
 // The authenticated client selects only a configured slot. A provider cannot
 // direct us to download arbitrary URLs; only inline image responses are read.
-func generateImage(w http.ResponseWriter, r *http.Request, c aiSettings, u user, prompt, size string) {
+func generateImage(w http.ResponseWriter, r *http.Request, c aiSettings, u user, prompt, size, reference string) {
 	prompt = strings.TrimSpace(prompt)
 	if c.Drawing == "" || prompt == "" || len(prompt) > 16000 {
 		fail(w, 400, "请配置绘图模型，提示词需在 16 KB 内")
@@ -32,15 +32,27 @@ func generateImage(w http.ResponseWriter, r *http.Request, c aiSettings, u user,
 	if c.Base64 {
 		payload["response_format"] = "b64_json"
 	}
-	body, _ := json.Marshal(payload)
-	endpoint := strings.TrimSuffix(c.Endpoint, "/chat/completions") + "/images/generations"
+	body, typ, path, e := drawingBody(payload, reference)
+	if e != nil {
+		fail(w, 400, "参考图无效，请重新选择图片")
+		return
+	}
+	endpoint := strings.TrimSuffix(c.Endpoint, "/chat/completions") + path
 	req, err := http.NewRequestWithContext(r.Context(), "POST", endpoint, bytes.NewReader(body))
 	if err != nil {
 		fail(w, 400, "绘图地址无效")
 		return
 	}
 	req.Header.Set("Authorization", "Bearer "+c.Secret)
-	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Content-Type", typ)
+	kind := "generate"
+	if reference != "" {
+		kind = "edit"
+	}
+	m := reserve(w, u.ID, kind)
+	if m == nil {
+		return
+	}
 	res, err := aiClient.Do(req)
 	if err != nil {
 		fail(w, 502, "绘图服务连接失败或超时，请先检查服务商任务记录再重试")
@@ -52,7 +64,8 @@ func generateImage(w http.ResponseWriter, r *http.Request, c aiSettings, u user,
 		return
 	}
 	var result struct {
-		Data []struct {
+		Usage tokenUsage `json:"usage"`
+		Data  []struct {
 			Content string `json:"b64_json"`
 		}
 	}
@@ -70,5 +83,6 @@ func generateImage(w http.ResponseWriter, r *http.Request, c aiSettings, u user,
 		fail(w, 502, "生成结果不是受支持的图片")
 		return
 	}
+	m.success(result.Usage)
 	reply(w, map[string]any{"src": "data:image/" + kind + ";base64," + base64.StdEncoding.EncodeToString(data), "model": c.Drawing, "width": cfg.Width, "height": cfg.Height})
 }

@@ -55,12 +55,16 @@ body.dark{--panel:#1b1b1e;--selected:#303034;--secondary:#c7c7ce}
 #zoom{overflow:hidden;touch-action:none}#zoom #big{will-change:transform;user-select:none;cursor:zoom-in;touch-action:none}#zoom .ico{z-index:2}#lightboxTools{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;color:white;padding:6px;border:1px solid #ffffff24;background:#19191acc;backdrop-filter:blur(18px);border-radius:28px;font-size:14px;white-space:nowrap}#zoom #lightboxTools button{position:static;min-width:36px;height:36px;background:transparent;color:white;font-size:18px}#zoom #lightboxTools #lightReset{font-size:13px;width:54px}#zoom #lightboxTools button:hover{background:#fff2}#lightPage{min-width:42px;text-align:center;font-variant-numeric:tabular-nums}#lightTitle{position:absolute;left:24px;top:20px;color:white;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px #000;font-size:14px}
 @media(max-width:720px){.studioGrid,.shelf{grid-template-columns:minmax(0,1fr)}.shelf{min-height:0}.treePane{border:0;border-bottom:1px solid var(--line);padding:12px 16px}.treePane p{display:none}#tree{max-height:160px;overflow-y:auto;margin-top:6px}.notePane,#drawForm,.drawPane{padding:16px}.studioHd{padding:14px 16px}.studioHd h2{font-size:18px}#notes{grid-template-columns:minmax(0,1fr)}#notes>.tiny{padding:18px 0}.drawPane{border:0;border-top:1px solid var(--line)}.drawSurface{min-height:150px}#drawForm{gap:13px}.ratios button{height:60px}.notePane>.between{gap:10px}#drawActions .flow button{flex:1;padding:0 8px}.grid .art .modelPill{display:none}#rail nav button{height:39px}#lightboxTools{gap:3px}.notePane input{min-width:0}.studioHd .row{gap:8px}.studioHd .ico{flex:none}}
 @media(prefers-reduced-motion:reduce){.grid .card,dialog[open]{animation:none}.grid .art img,.grid .art .modelPill{transition:none}}
+.referenceBox{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px dashed var(--line);border-radius:13px;min-width:0}.referenceBox:focus-within,.referenceBox:hover{border-color:var(--tone)}#chooseRef{flex:1;display:flex;justify-content:flex-start;text-align:left;gap:11px;min-width:0;color:var(--ink)}#chooseRef b,#chooseRef small{display:block;line-height:1.55}#chooseRef b{font-size:13px;font-weight:600}#chooseRef small{font-size:12px;color:var(--muted)}#refThumb,#refIcon{flex:none;width:52px;height:46px;border-radius:8px;object-fit:cover}#refIcon{display:grid;place-items:center;background:var(--wash);color:var(--tone)}#refIcon svg{width:21px;height:21px}#drawForm{gap:14px}#drawPrompt{min-height:95px}.abRow del,.abRow ins,#promptDiff span{padding:.08em .15em;border-radius:4px}.abRow del,#promptDiff .lost{background:#ea536227;color:#aa2541}.abRow ins,#promptDiff .gain{background:#14b87a25;color:#08734c;text-decoration:none}body.dark .abRow del,body.dark #promptDiff .lost{color:#ffa2ae}body.dark .abRow ins,body.dark #promptDiff .gain{color:#69eab7}#promptDiff{display:flex;align-items:center;gap:12px;margin:15px 0 0;font-size:12px}#promptDiff input{accent-color:var(--tone);vertical-align:middle}#promptDiff label{margin-right:auto}.abRow p{overflow-wrap:anywhere;white-space:pre-wrap}
+#statsDialog{width:min(94vw,725px)}.statsBody,#opsPane{padding:22px 24px;display:grid;gap:17px;grid-template-columns:minmax(0,1fr)}#statCards,.statSplit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.statSplit{grid-template-columns:repeat(2,minmax(0,1fr))}.statCard,.metricBox,.backupNote,.meterItem{padding:17px;border-radius:15px;background:var(--panel);min-width:0}.statCard:first-child{color:var(--tone);background:var(--wash)}.statCard b{display:block;font-size:26px;font-weight:620;margin-top:4px;letter-spacing:-.03em}.statCard span{font-size:13px}.metricBox{border:1px solid var(--line);background:var(--bg)}.metricBox h3,#opsPane h3{font-size:15px;font-weight:610}#statPeriod{font-size:13px;border-radius:8px;width:auto;padding:6px 9px;margin:0}#statBars{display:flex;align-items:flex-end;gap:6px;height:150px;padding:4px 0 9px;background:repeating-linear-gradient(0deg,transparent,transparent 35px,var(--line) 36px);margin-top:10px}.dayColumn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px;font-size:12px;color:var(--tone)}.dayColumn i{width:72%;border-radius:6px 6px 2px 2px;min-height:3px;background:var(--selected)}.dayColumn.live i{background:var(--tone);opacity:.78}.dayColumn:hover i{opacity:1}.meterLine{display:flex;gap:14px;align-items:center;font-size:13px;justify-content:space-between;margin:12px 0 0}.meterLine span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}.meterLine b{font-weight:600;white-space:nowrap}.metricBox progress{display:block;width:100%;height:6px;accent-color:var(--tone);margin-top:6px}.statEmpty{color:var(--muted);font-size:13px;line-height:1.7;margin-top:16px}.bigUsage{font-size:24px;letter-spacing:-.03em;margin-top:14px;font-weight:620;color:var(--tone)}.opsTabs{display:flex;background:var(--soft);padding:4px;border-radius:12px;gap:4px}.opsTabs button{flex:1;padding:9px 4px;font-size:14px;border-radius:10px;color:var(--muted)}.opsTabs button[aria-pressed=true]{color:var(--ink);font-weight:600;background:var(--bg);box-shadow:0 1px 5px #0001}#opsPane .tiny{font-size:12px;line-height:1.65;overflow-wrap:anywhere}#opsPane form{padding:0;gap:16px;grid-template-columns:minmax(0,1fr)}#cloudFields,#backupSettings{display:grid;gap:13px;min-width:0}#cloudFields{display:block;border:1px solid var(--line);padding:14px;border-radius:13px}#cloudFields summary{cursor:pointer;color:var(--tone);font-size:14px;font-weight:550}#cloudFields>*:not(summary){margin-top:12px}.backupNote{line-height:1.7;font-size:13px;overflow-wrap:anywhere;white-space:pre-line;padding:12px 14px}.meterItem{margin:12px 0}.meterItem h4{overflow-wrap:anywhere;font-size:15px}.meterItem .flow{margin-top:12px;align-items:center}.meterItem label{display:flex;align-items:center;gap:10px;font-size:13px;margin-right:auto}.meterItem input{width:108px;padding:9px;margin:0;background:var(--bg)}.meterItem button{padding:0 14px;height:36px;font-size:13px}#cloudNotice:empty{display:none}#cloudNotice{color:var(--tone)}#opsPane .check input{flex:none}
+@media(max-width:580px){.statsBody,#opsPane{padding:15px;gap:13px}#statCards,.statSplit{gap:8px}.statSplit{grid-template-columns:1fr}.statCard{padding:12px 8px}.statCard b{font-size:21px}.statCard span{font-size:12px}.metricBox{padding:13px}#statBars{gap:3px;height:121px}.dayColumn{font-size:10px}.dayColumn i{width:86%}#promptDiff{gap:6px}.meterItem{padding:12px}.meterItem label{gap:6px}.meterItem input{width:85px}#storageSettings .modelPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#storageSettings select{width:100%}#userDialog .adminTabs{flex-wrap:wrap;justify-content:flex-start;column-gap:15px}#userDialog .adminTabs button+button{margin-left:0}}
+#promptDiff label{display:inline-flex;align-items:center;gap:7px;cursor:pointer}#promptDiff input{margin:0;width:15px;height:15px;flex:none}#opsWait:empty{display:none}#s3Secret{font-family:inherit}#cloudFields summary+label{display:grid}.dayColumn{font-variant-numeric:tabular-nums}
 </style></head><body>
 <aside id="rail" aria-label="作品导航">
 <div class="between railtop"><div class="brand"><!--site-logo--><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 1h4l13 7-15 8L1 8zM1 12l15 8 15-8v5l-15 8-15-8zM1 21l15 8 15-8v4l-15 7-15-7z"/></svg><span>Prompt.</span></div><button id="fold" class="ico" aria-label="收起侧栏" title="收起侧栏" data-i="panel"></button></div>
-<nav aria-label="作品库"><button id="drawOpen" data-i="spark">绘图工作室</button><button id="all" data-i="library">全部作品<small id="total"></small></button><button id="fav" data-i="heart">我的收藏<small id="nFav"></small></button><button id="libraryOpen" data-i="folder">提示词库</button><button id="tagOpen" data-i="label">标签管理</button><button id="trash" data-i="trash">回收站<small id="nTrash"></small></button></nav>
+<nav aria-label="作品库"><button id="drawOpen" data-i="spark">绘图工作室</button><button id="all" data-i="library">全部作品<small id="total"></small></button><button id="fav" data-i="heart">我的收藏<small id="nFav"></small></button><button id="libraryOpen" data-i="folder">提示词库</button><button id="tagOpen" data-i="label">标签管理</button><button id="statsOpen" data-i="chart">创作统计</button><button id="trash" data-i="trash">回收站<small id="nTrash"></small></button></nav>
 <div class="catlabel between">作品分类<button class="ico" title="管理分类" aria-label="管理分类" id="manageCat" data-i="plus"></button></div><div id="filters"></div>
-<div class="railend"><span data-i="drive"><b id="who">个人账号</b></span><div class="pos"><button class="ico" aria-label="更多设置" data-i="more" id="settings"></button><div class="menu" id="prefs" hidden><button id="accounts" hidden>管理后台</button><button id="security">修改密码</button><button id="theme">深色模式</button><button id="examples">隐藏示例作品</button><hr><button id="backup">导出作品备份</button><button id="restore">导入作品备份</button><hr><button id="logout">退出登录</button><div class="tiny" style="padding:6px 14px">Prompt · 1.4.0-rc.1</div></div></div></div></aside>
+<div class="railend"><span data-i="drive"><b id="who">个人账号</b></span><div class="pos"><button class="ico" aria-label="更多设置" data-i="more" id="settings"></button><div class="menu" id="prefs" hidden><button id="accounts" hidden>管理后台</button><button id="security">修改密码</button><button id="theme">深色模式</button><button id="examples">隐藏示例作品</button><hr><button id="backup">导出作品备份</button><button id="restore">导入作品备份</button><hr><button id="logout">退出登录</button><div class="tiny" style="padding:6px 14px">Prompt · 1.5.0-rc.1</div></div></div></div></aside>
 <div id="veil" hidden></div>
 <main id="workspace">
 <div class="toolbar"><button id="unfold" class="ico" aria-controls="rail" aria-label="展开侧栏" title="展开侧栏" data-i="panel"></button>
@@ -81,7 +85,7 @@ body.dark{--panel:#1b1b1e;--selected:#303034;--secondary:#c7c7ce}
   <header class="between"><h2 id="compareTitle">版本与对比</h2><button class="ico" data-i="close" data-close aria-label="关闭对比"></button></header>
   <div class="compareTools"><select id="versionPick" aria-label="选择历史版本或其他作品"></select><label><input type="checkbox" id="diffOnly"> 只看不同</label></div>
   <p id="compareEmpty" class="tiny" hidden>还没有可对比的版本。修改并保存作品后，这里会保留最近 20 个旧版本。也可以选择作品库中的其他作品进行对比。</p>
-  <section id="pair"><div class="twoUp" id="imagesAB"></div><div id="fieldsAB"></div></section>
+  <section id="pair"><div class="twoUp" id="imagesAB"></div><div id="promptDiff"><label><input type="checkbox" id="diffHighlight" checked> 高亮提示词差异</label><span class="lost">− 删除</span><span class="gain">＋ 新增</span></div><div id="fieldsAB"></div></section>
   <div class="archiveFoot between"><span id="compareHint" class="tiny"></span><button class="primary" id="restoreVersion">恢复此版本</button></div>
 </dialog>
 <dialog id="trashDialog" class="archive" aria-labelledby="trashTitle">
@@ -92,11 +96,23 @@ body.dark{--panel:#1b1b1e;--selected:#303034;--secondary:#c7c7ce}
 <dialog id="zoom" aria-label="全屏预览"><img id="big" alt="全屏图片"><span id="lightTitle"></span><div id="lightboxTools"><button id="lightPrev" aria-label="上一张" data-i="left"></button><span id="lightPage"></span><button id="lightNext" aria-label="下一张" data-i="right"></button><button id="lightMinus" aria-label="缩小">−</button><button id="lightReset" aria-label="重置缩放">100%</button><button id="lightPlus" aria-label="放大">＋</button></div><button class="ico" data-i="close" aria-label="退出全屏" data-close></button></dialog>
 <dialog id="editor" aria-label="作品编辑器"><form id="form"><div class="between"><h2 id="formTitle">新建作品</h2><button class="ico" type="button" aria-label="关闭编辑器" data-i="close" data-close></button></div><div class="fields"><div class="full"><button type="button" class="drop" id="drop" data-i="upload">选择或拖入效果图片<span class="tiny">第一张为封面，可拖动排序 · 最多 20 张，单张不超过 30 MB</span></button><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden id="files"><div id="strip" class="strip"></div>
 <section class="inset" id="metaInfo" hidden><div class="flow"><select id="metaSelect" aria-label="识别来源"></select><button type="button" id="metaApply">填入识别结果</button></div><div id="metaText" class="tiny"></div></section></div><label>作品名称<input id="name" placeholder="给作品起个名字" required maxlength="90"></label><label>分类<select id="cat"></select></label><div class="full"><div class="between"><div class="flow"><label for="prompt">提示词</label><button type="button" id="pickNote">提示词库</button></div><div class="flow"><button type="button" id="openTemplates">提示词模板</button><button type="button" id="helpAI">✦ AI 助手</button></div></div><label><textarea required id="prompt" rows="4" placeholder="输入生成图片时使用的提示词…" aria-label="提示词"></textarea></label></div><div class="full between"><span class="tiny">用当前提示词生成新图</span><button type="button" id="useStudio">✦ 在线生图</button></div><label class="full">使用模型（选填）<input id="engine" placeholder="输入模型名称或版本"></label><label class="full">标签（选填）<input id="tags" maxlength="180" placeholder="多个标签用逗号分隔，例如：清晨，海边"></label><details class="full" id="opts"><summary>反向提示词、参数与备注</summary><label>反向提示词<textarea id="negative" rows="2"></textarea></label><label>生成参数<input id="params" placeholder="尺寸、Seed、采样步数等"></label><label>创作备注<textarea id="memo" rows="2"></textarea></label></details></div><div class="between"><span class="tiny">仅当前账号可见</span><div class="row"><button type="button" class="ghost" data-close>取消</button><button class="primary" type="submit" id="save">保存作品</button></div></div></form></dialog>
+<dialog class="mini studio" id="statsDialog" aria-label="创作统计">
+ <div class="studioHd between"><div class="row"><span data-i="chart" class="spark"></span><h2>创作统计</h2></div><button class="ico" data-close data-i="close" aria-label="关闭统计"></button></div>
+ <div class="statsBody">
+  <div id="statCards"></div>
+  <section class="metricBox"><div class="between"><h3>创作趋势</h3><select id="statPeriod" aria-label="统计周期"><option value="14">近 14 天</option><option value="30">近 30 天</option></select></div><div id="statBars"></div><div class="between tiny" id="trendCaption"></div></section>
+  <div class="statSplit"><section class="metricBox"><h3>常用模型</h3><div id="statModels"></div></section><section class="metricBox"><h3>本月 AI 用量</h3><div id="myUsage" aria-live="polite"></div></section></div>
+  <p class="tiny">仅统计个人作品，按本地创建日期分组。不含示例、回收站和历史版本。</p>
+ </div>
+</dialog>
 <dialog id="generateDialog" class="mini studio" aria-label="AI 绘图工作室">
  <div class="studioHd between"><div class="row"><span class="spark" data-i="spark"></span><h2>绘图工作室</h2></div><button data-close class="ico" data-i="close" aria-label="关闭绘图"></button></div>
  <div class="studioGrid"><form id="drawForm">
   <label>绘图服务与模型<select id="drawProfile"></select></label>
-  <label>画面描述<textarea id="drawPrompt" rows="6" required placeholder="描述主体、场景、镜头和光线…"></textarea></label>
+  <div class="referenceBox"><input id="imageReference" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+ <button type="button" id="chooseRef"><span id="refIcon" data-i="picture"></span><img alt="参考图预览" id="refThumb" hidden><span><b id="refLabel">添加参考图</b><small id="refHint">可选 · 选择图片后使用图生图</small></span></button>
+ <button type="button" id="dropRef" data-i="close" aria-label="移除参考图" hidden class="ico"></button></div>
+<label>画面描述<textarea id="drawPrompt" rows="4" required placeholder="描述主体、场景、镜头和光线…"></textarea></label>
   <div><h3>画幅</h3><div class="ratios"><button type="button" data-size="1024x1024"><i></i>方形 1:1</button><button type="button" data-size="1536x1024"><i></i>横向 3:2</button><button type="button" data-size="1024x1536"><i></i>竖向 2:3</button></div></div>
   <p class="tiny" id="drawNotice"></p><button class="primary" id="drawSend" data-i="spark">生成图片</button>
  </form><div class="drawPane"><div class="drawSurface"><div id="drawEmpty"><span data-i="picture"></span><b>在这里预览生成结果</b><p>确认保存前不会加入作品库</p></div><img id="drawImage" alt="生成预览" hidden></div><p role="status" id="drawMessage" class="tiny"></p><div id="drawActions" hidden><input id="drawName" aria-label="作品名称" maxlength="90" placeholder="作品名称"><div class="flow"><button id="drawEdit" class="ghost">带入编辑器</button><button id="drawSave" class="primary">保存到作品库</button></div></div></div></div>
@@ -142,8 +158,31 @@ body.dark{--panel:#1b1b1e;--selected:#303034;--secondary:#c7c7ce}
 <dialog class="mini" id="userDialog" aria-label="管理后台">
  <div class="between adminHead"><h2>管理后台</h2><button type="button" class="ico" data-i="close" data-close aria-label="关闭"></button></div>
  <div id="usageSummary"></div>
- <div class="flow adminTabs"><button id="usersTab" aria-pressed="true">账号管理</button><button id="storageTab">媒体用量</button><button id="siteTab">站点设置</button><button id="aiTab">AI 接口</button><button id="updateTab">版本</button></div>
- <div id="storagePane" hidden><div id="usageList"></div><p class="tiny">统计库内原图与缩略图，包括历史、回收站和暂存图片，不含整站备份。</p></div>
+ <div class="flow adminTabs"><button id="usersTab" aria-pressed="true">账号管理</button><button id="storageTab">媒体用量</button><button id="siteTab">站点设置</button><button id="aiTab">AI 接口</button><button id="opsTab">用量与备份</button><button id="updateTab">版本</button></div>
+ <section id="opsPane" hidden>
+ <div class="opsTabs"><button id="meterTab" aria-pressed="true">AI 用量与额度</button><button id="cloudTab">存储与备份</button></div>
+ <p class="tiny" id="opsWait"></p><div id="usagePanel"><div class="between"><h3>账号用量</h3><span class="tiny" id="monthLabel"></span></div><div id="meterList"></div>
+ <p class="tiny">按 UTC 自然月重置。额度按请求次数计算，发往服务商的失败请求也会占用次数。−1 不限，0 暂停。Token 仅汇总成功响应中提供的 total_tokens，不等同于账单。</p></div>
+ <form id="storageSettings" hidden autocomplete="off">
+  <div class="between"><h3>对象存储</h3><span class="tiny" id="objectLabel">本地存储</span></div>
+  <label class="check"><input type="checkbox" id="storeOriginals">将新上传的原图保存到 S3 / R2 私有桶</label>
+  <details id="cloudFields"><summary>配置私有桶</summary>
+   <label>HTTPS 端点（不含桶名）<input type="url" id="s3Endpoint" placeholder="https://账号标识.r2.cloudflarestorage.com" maxlength="512"></label>
+   <div class="modelPair"><label>桶名<input id="s3Bucket" maxlength="63" placeholder="prompt-gallery"></label><label>区域<input id="s3Region" maxlength="48" placeholder="R2 填 auto"></label></div>
+   <label>Access Key ID<input id="s3Access" maxlength="256" autocomplete="off"></label><label>Secret Access Key<input id="s3Secret" type="password" autocomplete="new-password" maxlength="512"></label>
+   <p class="tiny">使用路径式访问。首次保存或更换凭据会测试小文件的写入、读取与删除。缩略图和旧图片保留在本地，关闭上传后仍需凭据读取已有的云端原图。</p>
+  </details>
+  <section id="backupSettings"><h3>整站备份</h3>
+   <div class="modelPair"><label>自动备份<select id="autoHours"><option value="0">关闭</option><option value="6">每 6 小时</option><option value="12">每 12 小时</option><option value="24">每天</option><option value="168">每周</option></select></label><label>本地保留份数<input type="number" min="1" max="30" value="3" id="keepCopies" required></label></div>
+   <label class="check"><input type="checkbox" id="copyRemote">将备份副本上传至上述私有桶</label>
+   <p class="tiny">包含账号、作品、历史与全部原图；不含密钥、会话或分享授权。本地位于 data/snapshots/。远程副本需在桶内管理保留期。</p>
+   <div class="backupNote" id="backupReport" role="status"></div>
+  </section>
+  <div class="between"><button type="button" id="runNow" class="ghost">立即备份</button><button class="primary" id="saveCloud">保存设置</button></div>
+  <p class="tiny" id="cloudNotice" role="status"></p>
+ </form>
+</section>
+<div id="storagePane" hidden><div id="usageList"></div><p class="tiny">统计库内原图与缩略图，包括历史、回收站和暂存图片，不含整站备份。</p></div>
  <form id="aiConfig" hidden>
 <div class="between"><h3>AI 服务</h3><label class="check"><input id="aiEnabled" type="checkbox">启用 AI</label></div>
 <div class="modelPair"><label>服务配置<select id="providerPick"></select></label><label>显示名称<input id="providerLabel" placeholder="例如：插画工作室" maxlength="40"></label></div>
@@ -152,12 +191,12 @@ body.dark{--panel:#1b1b1e;--selected:#303034;--secondary:#c7c7ce}
 <div class="modelPair"><label>文本模型<input id="textModel" maxlength="200" placeholder="服务商模型 ID"></label><label>视觉模型<input id="visionModel" maxlength="200" placeholder="留空使用文本模型"></label></div>
 <label>绘图模型（选填）<input id="drawingModel" maxlength="200" placeholder="Images API 模型 ID"></label>
 <label class="check"><input type="checkbox" id="wantBase64">显式请求 b64_json 格式（按服务商要求开启）</label>
-<p class="tiny">文本和绘图模型至少填写一种。绘图使用 /images/generations，仅接收 b64_json 图片。同一服务的多个模型可分别保存。</p>
+<p class="tiny">文本和绘图模型至少填写一种。文生图使用 /images/generations，图生图使用 /images/edits，仅接收 b64_json 图片。同一服务的多个模型可分别保存。</p>
 <label class="check"><input id="aiMembers" type="checkbox">允许普通账号使用本站 AI 额度</label>
 <p class="tiny">仅支持公网 HTTPS。密钥保存在服务器本地，不回显；更换地址须重新输入。使用时会向所选服务商发送文字或预览图，可能产生费用。</p>
 <div class="between"><button type="button" class="danger" id="clearAI">删除此配置</button><button class="primary" id="saveAI">保存 AI 设置</button></div>
 </form>
-<div id="updatePane" hidden><div class="between"><div><h3>版本更新</h3><p class="tiny">当前版本 v1.4.0-rc.1</p></div><button class="primary" id="checkUpdate">检查更新</button></div>
+<div id="updatePane" hidden><div class="between"><div><h3>版本更新</h3><p class="tiny">当前版本 v1.5.0-rc.1</p></div><button class="primary" id="checkUpdate">检查更新</button></div>
 <div id="releaseResult" role="status" class="tiny">点击后从 GitHub 查询稳定版与预览版，不会自动安装。</div>
 <p class="tiny">升级前请保留整站快照，并单独保管 AI 密钥。命令需在 VPS 的 root 终端手动执行，不要降级覆盖现有数据。</p><a href="https://github.com/moyuhai223/prompt-gallery/releases" target="_blank" rel="noopener noreferrer">查看 GitHub 发布记录 ↗</a></div>
 <form id="siteForm" hidden>
@@ -190,6 +229,7 @@ Object.assign(icons,{
 icons.trash='<path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7"/>';
 icons.history='<path d="M4 10a8.5 8.5 0 1 1 1.5 8M3 4v6h6M12 7v5l3 2"/>';
 Object.assign(icons,{spark:'<path d="m10 3 2.4 7.6L20 13l-7.6 2.4L10 23l-2.4-7.6L1 13l6.6-2.4zM19 1v6m-3-3h6"/>',picture:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m3 16 5-5 4 4 4-6 5 6"/><circle cx="8" cy="8" r="1"/>',label:'<path d="M3 3h9l10 10-9 9L3 12z"/><circle cx="8" cy="8" r="1.3"/>'});
+icons.chart='<path d="M3 3v17h18M8 15V9m5 6V5m5 10v-4"/>';
 const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${icons[k]}</svg>`;document.querySelectorAll('[data-i]').forEach(n=>n.insertAdjacentHTML('afterbegin',icon(n.dataset.i)));
 const samples=[
  {
@@ -467,7 +507,7 @@ function compareFields(){
   const a=left[key]||'',b=current[key]||'';
   if(!(a||b)||($('diffOnly').checked&&a===b))continue;
   const row=el('section','abRow'+(a===b?'':' changed')),cols=el('div','twoUp');
-  cols.append(el('p','',a||'—'),el('p','',b||'—'));row.append(el('h3','',title),cols);root.append(row);
+  if(a!==b&&$('diffHighlight').checked&&['prompt','negative'].includes(key))cols.append(...highlightedPair(a,b));else cols.append(el('p','',a||'—'),el('p','',b||'—'));row.append(el('h3','',title),cols);root.append(row);
  }
  if(!root.children.length)root.append(el('p','abRow tiny','两边的提示词和参数相同。'));
 }
@@ -615,8 +655,8 @@ for(const [id,action] of Object.entries({batchLike:'like',batchUnlike:'unlike',b
 // Site settings are server-authorized. Only the public name and logo reach the login page.
 let siteRevision=0,logoValue='',adminRequest=0;
 const bytesLabel=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':n>=1024?Math.round(n/1024)+' KB':n+' B';
-function adminTab(id){for(const [tab,pane] of [['usersTab','userForm'],['storageTab','storagePane'],['siteTab','siteForm'],['aiTab','aiConfig'],['updateTab','updatePane']]){press($(tab),tab===id);$(pane).hidden=tab!==id}}
-for(const id of ['usersTab','storageTab','siteTab','aiTab','updateTab'])$(id).onclick=()=>adminTab(id);
+function adminTab(id){for(const [tab,pane] of [['usersTab','userForm'],['storageTab','storagePane'],['siteTab','siteForm'],['aiTab','aiConfig'],['updateTab','updatePane'],['opsTab','opsPane']]){press($(tab),tab===id);$(pane).hidden=tab!==id}if(id==='opsTab')opsPage();else{++opsEpoch;clearTimeout(opsPoll);$('s3Secret').value=''}}
+for(const id of ['usersTab','storageTab','siteTab','aiTab','updateTab','opsTab'])$(id).onclick=()=>adminTab(id);
 function setLogo(src){logoValue=src;$('logoPreview').hidden=!src;if(src)$('logoPreview').src=src;else $('logoPreview').removeAttribute('src')}
 async function usage(load=false){
  const key=++adminRequest;const {site,usage:stats}=await api('admin');if(key!==adminRequest)return;
@@ -754,7 +794,7 @@ let drawChoices=[],drawSize='1024x1024',generated=null,drawEpoch=0,drawing=false
 function drawControls(){
  const choice=drawChoices[Number(val('drawProfile'))];
  $('drawNotice').textContent=choice?`发送至 ${choice.host} · ${choice.drawing}。每次请求 1 张，可能产生费用。`:'请先在「管理后台 → AI 接口」启用绘图模型并为当前账号授权。';
- $('drawSend').disabled=!choice||drawing;$('drawSend').lastChild.textContent=drawing?'生成中…':'生成图片';
+ $('drawSend').disabled=!choice||drawing||referenceBusy;$('chooseRef').disabled=$('dropRef').disabled=referenceBusy||drawing;if(referenceJPEG&&choice)$('drawNotice').textContent+=' 将发送提示词和参考图预览，需支持 /images/edits。';$('drawSend').lastChild.textContent=drawing?'生成中…':'生成图片';
  for(const el of $('drawForm').querySelectorAll('select,textarea,[data-size]'))el.disabled=drawing;
  for(const b of document.querySelectorAll('[data-size]'))press(b,b.dataset.size===drawSize);
 }
@@ -762,22 +802,22 @@ $('drawProfile').onchange=drawControls;
 for(const b of document.querySelectorAll('[data-size]'))b.onclick=()=>{drawSize=b.dataset.size;drawControls()};
 async function studio(inEditor=false){
  const epoch=++drawEpoch;fromEditor=inEditor;drawing=false;drawChoices=[];generated=null;drawSize='1024x1024';
- $('drawForm').reset();$('drawProfile').replaceChildren();$('drawPrompt').value=inEditor?val('prompt'):'';$('drawName').value=inEditor?val('name'):'';
+ resetReference();$('drawForm').reset();$('drawProfile').replaceChildren();$('drawPrompt').value=inEditor?val('prompt'):'';$('drawName').value=inEditor?val('name'):'';
  $('drawMessage').textContent='';$('drawImage').hidden=$('drawActions').hidden=true;$('drawEmpty').hidden=false;$('drawSave').hidden=$('drawName').hidden=inEditor;$('drawEdit').textContent=inEditor?'添加到当前作品':'带入编辑器';
  showDialog('generateDialog');$('generateDialog').scrollTop=0;drawControls();
  try{const data=await api('ai');if(epoch!==drawEpoch)return;drawChoices=data.profiles.filter(c=>c.drawing);$('drawProfile').replaceChildren(...drawChoices.map((c,i)=>new Option(`${providerName(c,i)} · ${c.drawing}`,i)));if(!drawChoices.length)$('drawProfile').add(new Option('暂无可用的绘图模型',''));drawControls()}catch(e){$('drawMessage').textContent=e.message}
 }
 $('drawOpen').onclick=()=>studio();$('useStudio').onclick=()=>studio(true);
-$('generateDialog').addEventListener('close',()=>{++drawEpoch;generated=null;$('drawImage').removeAttribute('src')});
+$('generateDialog').addEventListener('close',()=>{++drawEpoch;resetReference();generated=null;$('drawImage').removeAttribute('src')});
 $('drawForm').onsubmit=async e=>{
  e.preventDefault();const choice=drawChoices[Number(val('drawProfile'))],text=val('drawPrompt'),epoch=drawEpoch;
- if(!choice||drawing)return;if(!text)return toast('请填写画面描述');
+ if(!choice||drawing||referenceBusy)return;if(!text)return toast('请填写画面描述');
  if(generated&&!confirm('新结果会替换当前预览，继续生成吗？'))return;
  drawing=true;drawControls();$('drawActions').hidden=true;$('drawMessage').textContent='正在生成，请勿重复提交。关闭窗口不会取消已产生的费用。';
  try{
-  const data=await api('ai',{action:'generate',text,size:drawSize,slot:choice.slot,rev:choice.rev});if(epoch!==drawEpoch)return;
+  const data=await api('ai',{action:referenceJPEG?'edit':'generate',image:referenceJPEG||undefined,text,size:drawSize,slot:choice.slot,rev:choice.rev});if(epoch!==drawEpoch)return;
   const image=new Image();image.src=data.src;await image.decode();if(epoch!==drawEpoch)return;
-  generated={src:data.src,prompt:text,engine:data.model,params:`${data.width} × ${data.height}`};
+  generated={src:data.src,prompt:text,engine:data.model,params:`${data.width} × ${data.height}${referenceJPEG?' · 图生图':''}`};
   $('drawImage').src=data.src;$('drawImage').hidden=false;$('drawEmpty').hidden=true;
   if(!val('drawName'))$('drawName').value=Array.from(text).slice(0,25).join('');$('drawMessage').textContent=`${data.model} · ${generated.params} · 尚未保存`;
  }catch(err){if(epoch===drawEpoch)$('drawMessage').textContent=err.message+(generated?'（保留上次结果）':'')}
@@ -887,6 +927,114 @@ $('big').onpointermove=e=>{if(lightDrag&&e.isPrimary&&lightScale>1){panX=lightDr
 $('big').onpointerup=e=>{if(!lightDrag||!e.isPrimary)return;const x=e.clientX-lightDrag.x,y=e.clientY-lightDrag.y;lightDrag=null;if(Math.abs(x)+Math.abs(y)<6)lightSet(lightScale>1?1:2);else if(lightScale===1&&Math.abs(x)>50&&Math.abs(x)>Math.abs(y))page(x>0?-1:1)};
 $('big').onpointercancel=()=>lightDrag=null;$('zoom').addEventListener('close',()=>{lightDrag=null;$('big').removeAttribute('src')});
 $('zoom').onkeydown=e=>{if(['+','=','-','0'].includes(e.key)){e.preventDefault();lightSet(e.key==='0'?1:lightScale+(e.key==='-'?-.5:.5))}};
+
+// Local, opt-in reference. A change never sends a network request.
+let referenceJPEG='',referenceSerial=0,referenceBusy=false;
+function resetReference(){
+ ++referenceSerial;referenceJPEG='';referenceBusy=false;$('imageReference').value='';$('refThumb').removeAttribute('src');$('refIcon').hidden=false;$('refThumb').hidden=$('dropRef').hidden=true;
+ $('refLabel').textContent='添加参考图';$('refHint').textContent='可选 · 选择图片后使用图生图';
+}
+$('chooseRef').onclick=()=>$('imageReference').click();
+$('dropRef').onclick=()=>{resetReference();drawControls()};
+$('imageReference').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;resetReference();const serial=referenceSerial;
+ if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>30*1024*1024){drawControls();return toast('请选择 30 MB 以内的 PNG、JPEG 或 WebP')}
+ referenceBusy=true;drawControls();const src=URL.createObjectURL(file);
+ try{
+  const data=await compressedPreview(src);if(serial!==referenceSerial)return;
+  if(data.length>2700000)throw Error();referenceJPEG=data;$('refThumb').src='data:image/jpeg;base64,'+data;
+  $('refThumb').hidden=$('dropRef').hidden=false;$('refIcon').hidden=true;
+  $('refLabel').textContent='图生图 · 更换参考图';$('refHint').textContent='点击生成时才发送压缩预览';
+ }catch{if(serial===referenceSerial)toast('参考图处理失败，请尝试较小的图片')}
+ finally{URL.revokeObjectURL(src);if(serial===referenceSerial){referenceBusy=false;drawControls()}}
+};
+
+// Bound comparison work for large prompts. Render exclusively as text nodes.
+function highlightedPair(a,b){
+ const left=el('p',''),right=el('p','');
+ if(a.length+b.length>50000){left.append(el('del','',a||'—'));right.append(el('ins','',b||'—'));return [left,right]}
+ const tokens=s=>s.match(/[\p{Script=Han}]|[a-zA-Z0-9_]+|\s+|./gu)||[];
+ const x=tokens(a),y=tokens(b);let head=0,m=x.length,n=y.length;
+ while(head<m&&head<n&&x[head]===y[head])head++;
+ while(m>head&&n>head&&x[m-1]===y[n-1]){m--;n--}
+ const add=(node,value,tag)=>{if(!value)return;const previous=node.lastChild;if(tag&&previous?.localName===tag)previous.firstChild.appendData(value);else node.append(tag?el(tag,'',value):document.createTextNode(value))};
+ const same=text=>{add(left,text);add(right,text)};same(x.slice(0,head).join(''));
+ const rows=m-head,cols=n-head;
+ if(!rows||!cols||rows*cols>650000||rows+cols>6000){add(left,x.slice(head,m).join(''),'del');add(right,y.slice(head,n).join(''),'ins')}
+ else{
+  const stride=cols+1,d=new Uint16Array((rows+1)*stride);
+  for(let i=rows-1;i>=0;i--)for(let j=cols-1;j>=0;j--){const k=i*stride+j;d[k]=x[i+head]===y[j+head]?d[k+stride+1]+1:Math.max(d[k+stride],d[k+1])}
+  let i=0,j=0;while(i<rows||j<cols){const k=i*stride+j;
+   if(i<rows&&j<cols&&x[i+head]===y[j+head]){same(x[head+i]);i++;j++}
+   else if(i<rows&&(j===cols||d[k+stride]>=d[k+1]))add(left,x[head+i++],'del');else add(right,y[head+j++],'ins');
+  }
+ }
+ same(x.slice(m).join(''));if(!a)left.append('—');if(!b)right.append('—');return [left,right]
+}
+$('diffHighlight').onchange=compareFields;
+
+function linePair(root,label,value){const line=el('div','meterLine'),text=el('span','',label);text.title=label;line.append(text,el('b','',value));root.append(line)}
+function usageLabel(u){return u.calls.toLocaleString()+' / '+(u.cap<0?'不限':u.cap.toLocaleString())}
+function showTrend(){
+ const days=Number(val('statPeriod')),today=new Date();today.setHours(12,0,0,0);
+ const keys=new Map();for(let i=days-1;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);keys.set(d.toDateString(),0)}
+ for(const item of items){const k=new Date(item.time).toDateString();if(keys.has(k))keys.set(k,keys.get(k)+1)}
+ const peak=Math.max(1,...keys.values()),bars=$('statBars');bars.replaceChildren();let total=0;
+ for(const [k,num] of keys){total+=num;const col=el('div','dayColumn'+(num?' live':'')),bar=el('i',''),day=new Date(k);col.title=`${day.getMonth()+1} 月 ${day.getDate()} 日 · ${num} 件作品`;col.setAttribute('aria-label',col.title);bar.style.height=(num/peak*77)+'%';if(num&&(days===14||num===peak))col.append(el('span','',num));col.append(bar);bars.append(col)}
+ const label=k=>new Date(k).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'});$('trendCaption').replaceChildren(el('span','',label(keys.keys().next().value)),el('span','',`共创作 ${total} 件作品`),el('span','','今天'));
+}
+$('statPeriod').onchange=showTrend;
+$('statsOpen').onclick=async()=>{
+ const models=new Map(),cards=$('statCards'),chart=$('statModels'),mine=$('myUsage');cards.replaceChildren();chart.replaceChildren();mine.replaceChildren();
+ let images=0,favorites=0;for(const v of items){images+=v.images.length;if(v.star)favorites++;const model=(v.engine||'').trim()||'未标注';models.set(model,(models.get(model)||0)+1)}
+ for(const [k,n] of [['作品',items.length],['图片',images],['已收藏',favorites],['模型',models.size-Number(models.has('未标注'))]]){const card=el('div','statCard');card.append(el('span','',k),el('b','',n.toLocaleString()));cards.append(card)}
+ for(const [k,n] of [...models].sort((a,b)=>b[1]-a[1]).slice(0,5)){linePair(chart,k,`${n} 件`);const bar=el('progress','');bar.max=items.length;bar.value=n;bar.setAttribute('aria-label',k);chart.append(bar)}
+ if(!items.length)chart.append(el('p','statEmpty','保存第一件作品后，这里将显示模型分布。'));
+ showTrend();showDialog('statsDialog');$('statsDialog').scrollTop=0;mine.textContent='加载中…';
+ try{const {users:[u]}=await api('usage');mine.replaceChildren(el('div','bigUsage',usageLabel(u)),el('p','tiny','已请求 / 月额度 · UTC'));linePair(mine,'文生图 / 图生图',`${u.draw} / ${u.edit}`);linePair(mine,'助手调用',u.calls-u.draw-u.edit);linePair(mine,'已报告 Token',u.tokens.toLocaleString())}catch(e){mine.textContent=e.message}
+};
+
+let opsEpoch=0,opsRev=0,opsPoll,storageDirty=false,cloudSaving=false,remoteWasOn=false;
+function paintMeter(data){
+ $('monthLabel').textContent=data.month+' · UTC';const list=$('meterList');list.replaceChildren();
+ for(const u of data.users){const block=el('div','meterItem'),head=el('div','between'),edit=el('div','flow'),field=el('label','','月额度'),cap=el('input',''),button=el('button','primary','保存');
+  head.append(el('h4','',u.name),el('b','',usageLabel(u)));cap.type='number';cap.min=-1;cap.max=1000000;cap.required=true;cap.value=u.cap;cap.setAttribute('aria-label',u.name+' 月额度');field.append(cap);edit.append(field,button);
+  block.append(head,el('p','tiny',`成功 ${u.ok} 次 · 文生图 ${u.draw} · 图生图 ${u.edit} · ${u.tokens.toLocaleString()} Token`),edit);list.append(block);
+  button.onclick=async()=>{if(!cap.reportValidity())return;button.disabled=true;const ticket=opsEpoch;try{const result=await api('admin/usage',{id:u.id,cap:Number(cap.value),rev:u.rev});if(ticket!==opsEpoch)return;const updated=result.users.find(x=>x.id===u.id);Object.assign(u,updated);head.lastChild.textContent=usageLabel(u);cap.value=u.cap;toast('已更新 '+u.name+' 的月额度')}catch(e){toast(e.message)}finally{button.disabled=false}};
+ }
+}
+function backupReport(v,ticket){
+ clearTimeout(opsPoll);const when=t=>new Date(t*1000).toLocaleString('zh-CN',{hour12:false});
+ $('backupReport').textContent=v.running?'正在校验并写入快照，关闭窗口不影响任务。':[(v.at?when(v.at)+' · '+v.message:'尚未执行自动或手动备份'),v.file?`${v.file} · ${bytesLabel(v.bytes)}`:'',v.next?'下次自动备份：'+when(v.next):'自动备份已关闭'].filter(Boolean).join('\n');
+ $('runNow').disabled=v.running||storageDirty||cloudSaving;$('saveCloud').disabled=v.running||cloudSaving;
+ if(v.running)opsPoll=setTimeout(async()=>{try{const state=await api('admin/storage');if(ticket===opsEpoch)backupReport(state.backup,ticket)}catch(e){if(ticket===opsEpoch)$('cloudNotice').textContent=e.message}},1100);
+}
+function fillStorage(result,ticket){
+ const c=result.config;opsRev=c.rev;storageDirty=false;remoteWasOn=c.remote;
+ $('storeOriginals').checked=c.originals;$('copyRemote').checked=c.remote;$('autoHours').value=c.hours;$('keepCopies').value=c.keep;
+ for(const [id,k] of Object.entries({s3Endpoint:'endpoint',s3Access:'access',s3Region:'region',s3Bucket:'bucket'}))$(id).value=c[k]||'';
+ $('s3Secret').value='';$('s3Secret').placeholder=result.hasKey?'已保存 · 留空保留原密钥':'填写私有桶密钥';$('cloudFields').open=false;
+ $('objectLabel').textContent=c.originals?'新原图已上云':result.objects?'本地优先 · 已关联云端对象':'本地存储';$('storageSettings').hidden=false;backupReport(result.backup,ticket);
+}
+async function opsPage(cloud=false){
+ const ticket=++opsEpoch;clearTimeout(opsPoll);press($('meterTab'),!cloud);press($('cloudTab'),cloud);$('storageSettings').hidden=true;$('usagePanel').hidden=cloud;$('opsWait').textContent='正在读取…';$('cloudNotice').textContent='';$('meterList').replaceChildren();
+ try{const data=await api(cloud?'admin/storage':'admin/usage');if(ticket!==opsEpoch)return;$('opsWait').textContent='';if(cloud)fillStorage(data,ticket);else paintMeter(data)}catch(e){if(ticket===opsEpoch)$('opsWait').textContent=e.message}
+}
+$('meterTab').onclick=()=>opsPage();$('cloudTab').onclick=()=>opsPage(true);
+$('userDialog').addEventListener('close',()=>{++opsEpoch;clearTimeout(opsPoll);$('s3Secret').value=''});
+$('storageSettings').oninput=()=>{storageDirty=true;$('runNow').disabled=true;$('cloudNotice').textContent='设置尚未保存。请先保存，再手动备份。'};
+for(const k of ['storeOriginals','copyRemote'])$(k).onchange=()=>{if($(k).checked&&!val('s3Endpoint'))$('cloudFields').open=true};
+$('storageSettings').onsubmit=async e=>{
+ e.preventDefault();if(cloudSaving)return;const ticket=opsEpoch;
+ const body={rev:opsRev,originals:$('storeOriginals').checked,remote:$('copyRemote').checked,hours:Number(val('autoHours')),keep:Number(val('keepCopies')),endpoint:val('s3Endpoint'),region:val('s3Region'),bucket:val('s3Bucket'),access:val('s3Access'),secret:val('s3Secret')};
+ if(body.remote&&!remoteWasOn&&!confirm('备份包含所有账号、提示词与原图。确认使用非公开的私有桶保存整站备份？'))return;
+ cloudSaving=true;$('saveCloud').disabled=$('runNow').disabled=true;$('cloudNotice').textContent='正在验证设置…';
+ try{const result=await api('admin/storage',body);if(ticket===opsEpoch){cloudSaving=false;fillStorage(result,ticket);$('cloudNotice').textContent='已保存存储与备份设置。'}}catch(e){if(ticket===opsEpoch)$('cloudNotice').textContent=e.message}finally{cloudSaving=false;$('saveCloud').disabled=false}
+};
+$('runNow').onclick=async()=>{
+ if(storageDirty||cloudSaving)return;const ticket=opsEpoch;$('runNow').disabled=true;$('cloudNotice').textContent='';
+ try{await api('admin/backup',{rev:opsRev});if(ticket===opsEpoch)backupReport({running:true},ticket)}catch(e){$('runNow').disabled=false;$('cloudNotice').textContent=e.message}
+};
 
 dbStart().catch(e=>{$('alert').hidden=false;$('alert').textContent='读取失败，请刷新页面：'+e.message;$('add').disabled=true});
 </script></body></html>

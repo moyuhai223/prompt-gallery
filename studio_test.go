@@ -14,6 +14,7 @@ import (
 )
 
 func TestProviderProfilesAndDrawing(t *testing.T) {
+	archiveSetup(t)
 	oldFile, oldClient := configFile, aiClient
 	defer func() { configFile = oldFile; aiClient = oldClient }()
 	configFile = filepath.Join(t.TempDir(), "ai.json")

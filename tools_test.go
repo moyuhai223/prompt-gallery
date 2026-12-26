@@ -29,6 +29,7 @@ func postTest(t *testing.T, fn http.HandlerFunc, body any, want int) string {
 	return w.Body.String()
 }
 func TestAIServiceBoundary(t *testing.T) {
+	archiveSetup(t)
 	aiRate.Lock()
 	delete(aiRate.uses, 72)
 	aiRate.Unlock()
@@ -137,8 +138,8 @@ func TestReleaseChannels(t *testing.T) {
 	if !newer("v1.3.0", "v1.3.0-rc.11") || !newer("v1.10.0", "v1.9.0") || newer("v1.2.0", versionTag) {
 		t.Fatal("version ordering")
 	}
-	r := publishedVersions([]releaseInfo{{Tag: "v1.0.0"}, {Tag: "v1.4.0-rc.2", Prerelease: true}, {Tag: "v1.4.0-rc.12", Prerelease: true}, {Tag: "v2.0.0", Draft: true}, {Tag: "v2.0.0 invalid"}})
-	if r["stableURL"] != "" || r["previewURL"] != projectURL+"/releases/tag/v1.4.0-rc.12" {
+	r := publishedVersions([]releaseInfo{{Tag: "v1.0.0"}, {Tag: "v99.0.0-rc.2", Prerelease: true}, {Tag: "v99.0.0-rc.12", Prerelease: true}, {Tag: "v2.0.0", Draft: true}, {Tag: "v2.0.0 invalid"}})
+	if r["stableURL"] != "" || r["previewURL"] != projectURL+"/releases/tag/v99.0.0-rc.12" {
 		t.Fatal(r)
 	}
 }

@@ -223,7 +223,7 @@ func upload(w http.ResponseWriter, r *http.Request, u user) {
 		return
 	}
 	id := hex.EncodeToString(random(16))
-	_, e = db.Exec("INSERT INTO media VALUES(?,?,?,?,?,?)", u.ID, id, "image/"+kind, b, thumb.Bytes(), time.Now().Unix())
+	e = storeOriginal(r.Context(), u.ID, id, "image/"+kind, b, thumb.Bytes(), time.Now().Unix())
 	if e != nil {
 		fail(w, 500, "图片保存失败")
 		return
@@ -240,6 +240,14 @@ func media(w http.ResponseWriter, r *http.Request, u user) {
 	if !imageURL.MatchString(r.URL.Path) || db.QueryRow(q, u.ID, r.URL.Path[7:]).Scan(&mime, &data) != nil {
 		fail(w, 404, "图片不存在")
 		return
+	}
+	if len(data) == 0 && r.URL.Query().Get("thumb") != "1" {
+		var e error
+		data, e = fetchOriginal(r.Context(), db, u.ID, r.URL.Path[7:])
+		if e != nil {
+			fail(w, 502, "无法读取云端原图，请联系管理员")
+			return
+		}
 	}
 	w.Header().Set("Content-Type", mime)
 	w.Header().Set("Cross-Origin-Resource-Policy", "same-origin")

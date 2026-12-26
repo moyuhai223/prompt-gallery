@@ -9,9 +9,39 @@
 - **记录**：多图、正向与反向提示词、模型、参数、备注。支持拖入图片和粘贴截图。
 - **整理**：分类、标签、搜索、收藏、排序和 JSON 导入导出。
 - **浏览**：瀑布流、网格、列表，支持深色模式与手机抽屉导航。
-- **部署**：Go 单文件嵌入网页，SQLite 管理账号、作品、原图和缩略图。无需 Docker、Node.js、外部数据库或服务器端 Go 环境。
+- **部署**：Go 单文件嵌入网页，SQLite 管理账号、作品及媒体，原图可选私有对象存储。无需 Docker、Node.js、外部数据库或服务器端 Go 环境。
 
-## v1.4.0-rc.1 · 预览版
+## v1.5.0-rc.1 · 预览版
+
+### 参考图生图和版本对比
+
+- **绘图工作室 → 添加参考图**：选择 PNG、JPEG 或 WebP，先在本地预览，可以更换或移除。点击「生成图片」才会把提示词与最长边不超过 1280 像素的 JPEG 预览发送给选定服务，结果仍需自己保存。参考图不会自动入库。服务可能收费，请留意图片内容和目标服务。
+- 服务需支持 Bearer 认证、`multipart/form-data` 的 `/images/edits`，接收单个 `image`、`prompt`、`model`、`size`、`n`，返回 `data[0].b64_json`。未选择参考图时仍走 `/images/generations`。请填写服务商提供的 HTTPS 基础地址。仅支持文生图的模型不能用于参考图编辑。
+- **作品详情 → 版本与对比**：左侧标出删除、右侧标出新增，同时显示两版效果图。正向和反向提示词均支持高亮，支持关闭高亮或只看差异。超长文本改为分段或整段标记，避免页面卡顿。
+
+[参考图生图](docs/image-edit.png) · [提示词差异](docs/prompt-diff.png)
+
+### 创作统计与 AI 月额度
+
+- **创作统计**：个人作品数、图片数、收藏、常用模型、近 14 / 30 天趋势及本月 AI 用量。不统计示例、回收站和历史版本。
+- **管理后台 → 用量与备份 → AI 用量与额度**：按账号设置每月请求上限，`-1` 表示不限，`0` 暂停；仍需先授权对应服务。每月按 UTC 重置。每次发出请求前扣 1 次，包含上游超时和失败，参数校验失败不扣。历史用量从升级后开始，不追溯。Token 仅合计成功响应中的 `usage.total_tokens`，不等于费用；请在服务商侧另设消费上限。
+
+[个人统计](docs/dashboard.png) · [手机预览](docs/dashboard-mobile.png) · [账号额度](docs/quotas.png)
+
+### 私有对象存储与自动备份
+
+进入 **管理后台 → 用量与备份 → 存储与备份**。云端原图、定时备份、远程备份均默认关闭，可独立启用。不开启云存储时无需外部服务。
+
+1. **S3 / R2**：使用支持路径式访问、SigV4 的公网 HTTPS 端点（不含桶名和路径）、区域（R2 填 `auto`）、私有桶及专用密钥。授予 `prompt/v1/` 前缀内读写删除权限，禁止公开访问。新增凭据会用随机小文件检查读、写、删除，失败不保存。当前只将启用后上传的原图存到桶中，旧图不会自动迁移。缩略图保留在本地，取原图先验证账号归属，再从服务端读取并校验内容。已存在云端原图时请保留访问凭据；关闭新上传不会迁回原图。有云端原图或待清理对象时不能直接切换桶。永久删除后的云端清理由后台延迟至少 24 小时执行，历史备份不受影响。
+2. **本地快照**：选择每 6、12、24 或 168 小时，保留 1–30 份；保存后可点「立即备份」。服务运行时每分钟检查到期任务。网页创建的快照保存在 `/opt/prompt/data/snapshots/`，独立于原来的 `/opt/prompt/backup.sh`。无需额外添加 1Panel 定时任务，已有同类任务时注意避免重复。
+3. **异地副本**：勾选后网页手动及自动备份还会上传到 `prompt/v1/backups/`。上传失败保留本地副本并显示状态。远端使用单次 PUT，请确认服务商的单对象限制并单独设置备份前缀的保留策略。不要为原图目录设置自动过期。
+4. **恢复与安全**：完整快照包含账号密码哈希、作品、提示词库、历史和全部原图；会从云端下载原图，需预留带宽和本地空间。缺失或损坏的原图会中止备份。快照不含会话、分享授权、AI 或存储凭据；按文末恢复流程还原后原图在本地，需重新配置服务。**快照未加密**，请限制访问。`/opt/prompt/data/ai.json`、`/opt/prompt/data/storage.json` 含明文密钥，请单独安全备份，勿放在网站公开目录或提交仓库。
+
+[存储设置](docs/storage-provider.png) · [备份状态](docs/backups.png)
+
+本版用模拟绘图与 S3 响应验证了流程，未使用真实付费模型或云存储账号。首次启用前请先在自己的环境中测试兼容性。
+
+## v1.4 功能
 
 ### 绘图工作室与多模型切换
 
@@ -75,26 +105,26 @@
 
 [图片排序与封面](docs/editor.png) · [手机端对比](docs/compare-mobile.png)
 
-**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1 或 v1.3.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
+**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1 或 v1.4.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
 
 ## 一键安装
 
 适用于使用 systemd 的 Debian / Ubuntu（Linux x86_64、ARM64）。在 **VPS 的 root 终端**（例如 1Panel 终端）执行：
 
 ```bash
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.4.0-rc.1/install.sh | bash
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.5.0-rc.1/install.sh | bash
 ```
 
 脚本会识别 CPU、下载固定版本的安装包、校验 SHA256、创建专用系统用户和开机自启服务。请按提示设置管理员账号和密码，**无默认密码**。已有安装不会被覆盖。管理端口只监听 `127.0.0.1:8899`，不要在防火墙放行 8899。若不想直接执行网络脚本，可以先下载到空目录，阅读后再运行：
 
 ```bash
-curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.4.0-rc.1/install.sh -o install.sh
+curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.5.0-rc.1/install.sh -o install.sh
 less install.sh
 bash install.sh --check  # 只下载、校验，不安装
 bash install.sh
 ```
 
-**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v1.4.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
+**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v1.5.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
 
 ```bash
 curl -fsS http://127.0.0.1:8899/healthz   # 正常返回 prompt-ready
@@ -111,15 +141,15 @@ journalctl -u prompt -n 50 --no-pager
 ## 更新和备份
 
 ```bash
-# 升级到 v1.4.0-rc.1 预览版，更新前会先备份
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.4.0-rc.1/install.sh | bash -s -- --update
+# 升级到 v1.5.0-rc.1 预览版，更新前会先备份
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.5.0-rc.1/install.sh | bash -s -- --update
 # 在线快照：也可在 1Panel 计划任务中以 root 每天运行
 bash /opt/prompt/backup.sh
 # 恢复会停服并替换整库，务必换成自己可信的快照名
 bash /opt/prompt/restore.sh /opt/prompt/backups/实际快照名.db
 ```
 
-数据库位于 `/opt/prompt/data/prompt.db`。不要仅拷贝运行中的数据库主文件。备份含原图、作品、账号和密码哈希，清空登录会话，**不加密**；请限制访问并异地加密备份。计划快照保留约 7 天，预留足够磁盘空间。恢复要求输入 `RESTORE`，旧目录会保留。安装脚本不自动创建 1Panel 任务。
+数据库位于 `/opt/prompt/data/prompt.db`。不要仅拷贝运行中的数据库主文件。备份含原图、作品、账号和密码哈希，清空登录会话，**不加密**；请限制访问并异地加密备份。脚本生成的计划快照保留约 7 天，预留足够磁盘空间。恢复要求输入 `RESTORE`，旧目录会保留。安装脚本不自动创建 1Panel 任务。
 
 从单机版迁移：在原浏览器中导出 JSON，登录后从「… → 导入作品备份」导入。重复编号跳过，示例和界面设置不迁移。若旧数据含 AVIF，请先转为支持的格式。确认原图和作品数量后再处理旧备份。
 

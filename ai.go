@@ -141,7 +141,7 @@ func configureAI(w http.ResponseWriter, r *http.Request) {
 			c.Vision = strings.TrimSpace(c.Vision)
 			c.Label = strings.TrimSpace(c.Label)
 			c.Drawing = strings.TrimSpace(c.Drawing)
-			c.Endpoint = aiEndpoint(strings.TrimSuffix(strings.TrimRight(strings.TrimSpace(c.Endpoint), "/"), "/images/generations"))
+			c.Endpoint = aiEndpoint(strings.TrimSuffix(strings.TrimSuffix(strings.TrimRight(strings.TrimSpace(c.Endpoint), "/"), "/images/generations"), "/images/edits"))
 			c.Secret = strings.TrimSpace(c.Secret)
 			if c.Endpoint == "" || (c.Model == "" && c.Drawing == "") || len(c.Label) > 160 || len(c.Model) > 200 || len(c.Vision) > 200 || len(c.Drawing) > 200 || len(c.Secret) > 4096 || strings.IndexFunc(c.Secret, unicode.IsControl) >= 0 {
 				fail(w, 400, "请检查 HTTPS 地址、密钥，并至少填写文本或绘图模型")
@@ -304,8 +304,12 @@ func aiTool(w http.ResponseWriter, r *http.Request, u user) {
 		fail(w, 409, "接口配置已变化，请重新打开助手")
 		return
 	}
-	if req.Action == "generate" {
-		generateImage(w, r, c, u, req.Text, req.Size)
+	if req.Action == "generate" || req.Action == "edit" {
+		if (req.Action == "edit") != (req.Image != "") {
+			fail(w, 400, "请检查参考图片与绘图模式")
+			return
+		}
+		generateImage(w, r, c, u, req.Text, req.Size, req.Image)
 		return
 	}
 	if c.Model == "" {
@@ -359,6 +363,10 @@ func aiTool(w http.ResponseWriter, r *http.Request, u user) {
 	}
 	out.Header.Set("Content-Type", "application/json")
 	out.Header.Set("Authorization", "Bearer "+c.Secret)
+	m := reserve(w, u.ID, req.Action)
+	if m == nil {
+		return
+	}
 	res, err := aiClient.Do(out)
 	if err != nil {
 		fail(w, 502, "无法连接 AI 服务，请检查公网 HTTPS 地址和超时设置")
@@ -370,6 +378,7 @@ func aiTool(w http.ResponseWriter, r *http.Request, u user) {
 		return
 	}
 	var answer struct {
+		Usage   tokenUsage `json:"usage"`
 		Choices []struct{ Message struct{ Content string } }
 	}
 	b, err := io.ReadAll(io.LimitReader(res.Body, 1<<20))
@@ -382,5 +391,6 @@ func aiTool(w http.ResponseWriter, r *http.Request, u user) {
 		fail(w, 502, "AI 未返回有效文本")
 		return
 	}
+	m.success(answer.Usage)
 	reply(w, map[string]string{"text": text})
 }
