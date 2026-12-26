@@ -18,19 +18,22 @@ import (
 )
 
 type work struct {
-	ID       string   `json:"id"`
-	Name     string   `json:"name"`
-	Cat      string   `json:"cat"`
-	Prompt   string   `json:"prompt"`
-	Engine   string   `json:"engine"`
-	Negative string   `json:"negative"`
-	Params   string   `json:"params"`
-	Memo     string   `json:"memo"`
-	Tags     string   `json:"tags"`
-	Time     int64    `json:"time"`
-	Updated  int64    `json:"updated"`
-	Star     bool     `json:"star"`
-	Images   []string `json:"images"`
+	Rating    int      `json:"rating,omitempty"`
+	Color     string   `json:"color,omitempty"`
+	ColorName string   `json:"colorName,omitempty"`
+	ID        string   `json:"id"`
+	Name      string   `json:"name"`
+	Cat       string   `json:"cat"`
+	Prompt    string   `json:"prompt"`
+	Engine    string   `json:"engine"`
+	Negative  string   `json:"negative"`
+	Params    string   `json:"params"`
+	Memo      string   `json:"memo"`
+	Tags      string   `json:"tags"`
+	Time      int64    `json:"time"`
+	Updated   int64    `json:"updated"`
+	Star      bool     `json:"star"`
+	Images    []string `json:"images"`
 }
 type change struct {
 	Rev      int64
@@ -41,6 +44,7 @@ type change struct {
 	Settings json.RawMessage
 }
 
+var labelColor = regexp.MustCompile(`^#[a-fA-F0-9]{6}$`)
 var validID = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 var imageURL = regexp.MustCompile(`^/media/[0-9a-f]{32}$`)
 
@@ -151,6 +155,10 @@ func save(w http.ResponseWriter, r *http.Request, u user) {
 		dirty[id] = true
 	}
 	for _, v := range c.Rows {
+		if v.Rating < 0 || v.Rating > 5 || len([]rune(v.ColorName)) > 24 || v.Color != "" && !labelColor.MatchString(v.Color) || v.Color == "" && v.ColorName != "" {
+			fail(w, 400, "评分或颜色标记无效")
+			return
+		}
 		if !validID.MatchString(v.ID) || dirty[v.ID] || strings.TrimSpace(v.Name) == "" || strings.TrimSpace(v.Prompt) == "" || v.Cat == "" || len(v.Cat) > 128 || len(v.Name) > 400 || len(v.Tags) > 2048 || len(v.Images) < 1 || len(v.Images) > 20 {
 			fail(w, 400, "请检查标题、分类、提示词和图片数量（1–20 张）")
 			return

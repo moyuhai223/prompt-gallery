@@ -38,7 +38,8 @@ func saveVersion(tx *sql.Tx, owner int64, next work) error {
 	if err = json.Unmarshal([]byte(doc), &old); err != nil {
 		return err
 	}
-	// Favorites and timestamps are not new creative iterations.
+	// Private organization changes must not create a version or revoke a share.
+	old.Rating, old.Color, old.ColorName = next.Rating, next.Color, next.ColorName
 	old.Star, old.Time, old.Updated = next.Star, next.Time, next.Updated
 	if reflect.DeepEqual(old, next) {
 		return nil

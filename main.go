@@ -26,6 +26,9 @@ import (
 	"time"
 )
 
+//go:embed images.js
+var imagesJS []byte
+
 //go:embed jobs.js
 var jobsJS []byte
 
@@ -79,7 +82,7 @@ func setup(path string) error {
 		return err
 	}
 	db.SetMaxOpenConns(1)
-	_, err = db.Exec(`PRAGMA busy_timeout=8000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON;` + schema + archiveSchema + siteSchema + shareSchema + librarySchema + usageSchema + cloudSchema + communitySchema + jobsSchema)
+	_, err = db.Exec(`PRAGMA busy_timeout=8000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON;` + schema + archiveSchema + siteSchema + shareSchema + librarySchema + usageSchema + cloudSchema + communitySchema + jobsSchema + visualSchema)
 	return err
 }
 func main() {
@@ -286,6 +289,8 @@ func serve(w http.ResponseWriter, r *http.Request) {
 				w.Write(organizerJS)
 				io.WriteString(w, "\n;")
 				w.Write(jobsJS)
+				io.WriteString(w, "\n;")
+				w.Write(imagesJS)
 			}
 		} else {
 			h.Set("Content-Type", "text/html; charset=utf-8")
@@ -342,6 +347,8 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		state(w, u)
 	case post && path == "/api/save":
 		save(w, r, u)
+	case post && path == "/api/visual":
+		visualAPI(w, r, u)
 	case post && path == "/api/duplicates":
 		duplicates(w, r, u)
 	case post && path == "/api/upload":
