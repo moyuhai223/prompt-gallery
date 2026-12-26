@@ -22,13 +22,17 @@ import (
 
 // Credentials are intentionally outside the SQLite snapshot and web root.
 type aiSettings struct {
-	Endpoint string `json:"endpoint"`
-	Model    string `json:"model"`
-	Vision   string `json:"vision"`
-	Secret   string `json:"secret,omitempty"`
-	Enabled  bool   `json:"enabled"`
-	Members  bool   `json:"members"`
-	Rev      int    `json:"rev"`
+	Label    string       `json:"label"`
+	Drawing  string       `json:"drawing"`
+	Base64   bool         `json:"base64"`
+	Others   []aiSettings `json:"others,omitempty"`
+	Endpoint string       `json:"endpoint"`
+	Model    string       `json:"model"`
+	Vision   string       `json:"vision"`
+	Secret   string       `json:"secret,omitempty"`
+	Enabled  bool         `json:"enabled"`
+	Members  bool         `json:"members"`
+	Rev      int          `json:"rev"`
 }
 
 var configFile = filepath.Join("data", "ai.json")
@@ -88,56 +92,97 @@ func aiEndpoint(raw string) string {
 	u.RawPath = ""
 	return u.String()
 }
+func profiles(root aiSettings) []aiSettings {
+	if root.Secret == "" {
+		return []aiSettings{}
+	}
+	others := root.Others
+	root.Others = nil
+	return append([]aiSettings{root}, others...)
+}
 func configureAI(w http.ResponseWriter, r *http.Request) {
 	configLock.Lock()
 	defer configLock.Unlock()
-	prev, e := readAI()
+	root, e := readAI()
 	if e != nil {
 		fail(w, 500, "无法读取 AI 配置")
 		return
 	}
+	list := profiles(root)
+	at := 0
 	if r.Method == "POST" {
 		var body struct {
 			aiSettings
 			Clear bool `json:"clear"`
+			Slot  int  `json:"slot"`
 		}
 		if !parse(w, r, &body, 8192) {
 			return
 		}
 		c := body.aiSettings
-		if c.Rev != prev.Rev {
+		at = body.Slot
+		if c.Rev != root.Rev {
 			fail(w, 409, "配置已变更，请重新打开管理后台")
 			return
 		}
+		if c.Others != nil || at < 0 || at > len(list) || at >= 12 {
+			fail(w, 400, "服务配置无效或已达 12 组上限")
+			return
+		}
 		if body.Clear {
-			c = aiSettings{Rev: prev.Rev}
+			if at >= len(list) {
+				fail(w, 400, "配置不存在")
+				return
+			}
+			list = append(list[:at], list[at+1:]...)
+			at = 0
 		} else {
 			c.Model = strings.TrimSpace(c.Model)
 			c.Vision = strings.TrimSpace(c.Vision)
-			c.Endpoint = aiEndpoint(c.Endpoint)
+			c.Label = strings.TrimSpace(c.Label)
+			c.Drawing = strings.TrimSpace(c.Drawing)
+			c.Endpoint = aiEndpoint(strings.TrimSuffix(strings.TrimRight(strings.TrimSpace(c.Endpoint), "/"), "/images/generations"))
 			c.Secret = strings.TrimSpace(c.Secret)
-			if c.Endpoint == "" || c.Model == "" || len(c.Model) > 200 || len(c.Vision) > 200 || len(c.Secret) > 4096 || strings.IndexFunc(c.Secret, unicode.IsControl) >= 0 {
-				fail(w, 400, "请检查 HTTPS 接口、模型及密钥格式")
+			if c.Endpoint == "" || (c.Model == "" && c.Drawing == "") || len(c.Label) > 160 || len(c.Model) > 200 || len(c.Vision) > 200 || len(c.Drawing) > 200 || len(c.Secret) > 4096 || strings.IndexFunc(c.Secret, unicode.IsControl) >= 0 {
+				fail(w, 400, "请检查 HTTPS 地址、密钥，并至少填写文本或绘图模型")
 				return
 			}
-			if c.Secret == "" && c.Endpoint == prev.Endpoint {
-				c.Secret = prev.Secret
+			if c.Secret == "" && at < len(list) && list[at].Endpoint == c.Endpoint {
+				c.Secret = list[at].Secret
 			}
 			if c.Secret == "" {
-				fail(w, 400, "首次配置或更换接口时须重新输入密钥")
+				fail(w, 400, "新增配置或更换地址时须输入密钥")
 				return
 			}
+			c.Rev = 0
+			if at == len(list) {
+				list = append(list, c)
+			} else {
+				list[at] = c
+			}
 		}
-		c.Rev++
-		if saveAI(c) != nil {
+		rev := root.Rev + 1
+		root = aiSettings{}
+		if len(list) > 0 {
+			root = list[0]
+			root.Others = list[1:]
+		}
+		root.Rev = rev
+		if saveAI(root) != nil {
 			fail(w, 500, "无法写入 AI 配置")
 			return
 		}
-		prev = c
 	}
-	has := prev.Secret != ""
-	prev.Secret = ""
-	reply(w, map[string]any{"config": prev, "hasKey": has})
+	safe := aiSettings{Rev: root.Rev}
+	for i := range list {
+		list[i].Secret = ""
+		list[i].Others = nil
+		list[i].Rev = root.Rev
+	}
+	if len(list) > 0 {
+		safe = list[at]
+	}
+	reply(w, map[string]any{"config": safe, "hasKey": len(list) > 0, "profiles": list, "slot": at})
 }
 
 // Resolve and dial the same public IP. Never forward Authorization on redirects.
@@ -206,23 +251,33 @@ func aiAllowed(id int64) bool {
 	return true
 }
 func aiTool(w http.ResponseWriter, r *http.Request, u user) {
-	c, e := readAI()
-	ok := e == nil && c.Enabled && c.Secret != "" && (u.Admin || c.Members)
+	root, e := readAI()
+	list := profiles(root)
+	permitted := func(c aiSettings) bool { return e == nil && c.Enabled && c.Secret != "" && (u.Admin || c.Members) }
 	if r.Method == "GET" {
-		status := map[string]any{"enabled": ok}
-		if ok {
-			endpoint, _ := url.Parse(c.Endpoint)
-			if endpoint != nil {
-				status["host"] = endpoint.Host
+		options := []map[string]any{}
+		status := map[string]any{"enabled": false, "rev": root.Rev}
+		for i, c := range list {
+			if !permitted(c) {
+				continue
 			}
-			status["model"] = c.Model
-			status["vision"] = c.Vision
-			status["rev"] = c.Rev
+			endpoint, err := url.Parse(c.Endpoint)
+			if err != nil {
+				continue
+			}
+			item := map[string]any{"slot": i, "label": c.Label, "model": c.Model, "vision": c.Vision, "drawing": c.Drawing, "host": endpoint.Host, "rev": root.Rev, "enabled": true}
+			if len(options) == 0 {
+				for k, v := range item {
+					status[k] = v
+				}
+			}
+			options = append(options, item)
 		}
+		status["profiles"] = options
 		reply(w, status)
 		return
 	}
-	if !ok {
+	if len(list) == 0 || e != nil {
 		fail(w, 403, "此账号尚未启用 AI")
 		return
 	}
@@ -234,14 +289,27 @@ func aiTool(w http.ResponseWriter, r *http.Request, u user) {
 		return
 	}
 	var req struct {
-		Action, Text, Image string
-		Rev                 int
+		Action, Text, Image, Size string
+		Rev, Slot                 int
 	}
 	if !parse(w, r, &req, 3<<20) {
 		return
 	}
-	if req.Rev != c.Rev {
-		fail(w, 409, "接口配置已变化，请重新打开 AI 助手")
+	if req.Slot < 0 || req.Slot >= len(list) || !permitted(list[req.Slot]) {
+		fail(w, 403, "此账号不可使用此服务")
+		return
+	}
+	c := list[req.Slot]
+	if req.Rev != root.Rev {
+		fail(w, 409, "接口配置已变化，请重新打开助手")
+		return
+	}
+	if req.Action == "generate" {
+		generateImage(w, r, c, u, req.Text, req.Size)
+		return
+	}
+	if c.Model == "" {
+		fail(w, 400, "此配置仅支持生图")
 		return
 	}
 	instruction := instructions[req.Action]

@@ -11,7 +11,27 @@
 - **浏览**：瀑布流、网格、列表，支持深色模式与手机抽屉导航。
 - **部署**：Go 单文件嵌入网页，SQLite 管理账号、作品、原图和缩略图。无需 Docker、Node.js、外部数据库或服务器端 Go 环境。
 
-## v1.3.0-rc.1 · 预览版
+## v1.4.0-rc.1 · 预览版
+
+### 绘图工作室与多模型切换
+
+1. 管理员打开 **管理后台 → AI 接口**，编辑已有配置或选择「＋ 添加服务或模型」。填写服务商的公网 HTTPS 基础地址（如以 `/v1` 结尾的地址）、密钥和绘图模型 ID，启用并保存。可仅配置绘图或文本。最多 12 组，各组独立设置名称、模型和普通成员权限；同一服务的不同模型也可以分组配置。升级时原有 v1.3 配置保留为第一组。
+2. 在左侧 **绘图工作室** 选择服务与模型，输入画面描述，选方形、横向或竖向，确认后点击「生成图片」。每次请求一张。服务商将收到提示词并可能收费，超时时先核对服务商记录，避免重复计费。新安装默认不启用 AI。AI 助手也可切换可用的文本与视觉模型。
+3. 预览后可直接「保存到作品库」，或「带入编辑器」补充分类、标签再保存。作品会保留生成所用提示词和模型。未保存的预览不会入库，关闭窗口前请确认。
+
+**接口要求**：服务商支持 Bearer 认证的 `/images/generations`，返回单张 `data[0].b64_json` 图片。仅在服务商要求时勾选 `response_format: b64_json`。不下载远程图片链接。支持 PNG、JPEG、WebP，解码后的文件最多 16 MiB、2400 万像素。密钥位于服务端 `/opt/prompt/data/ai.json`，不包含在整站快照中，请另行安全备份。截图与自动化测试使用模拟响应，未调用付费模型。
+
+[绘图工作室](docs/studio.png) · [手机预览](docs/studio-mobile.png) · [服务配置](docs/providers.png)
+
+### 提示词库、标签管理与看图
+
+- **提示词库**：不必先创建作品。每个账号可保存最多 1000 条提示词、150 个文件夹，目录最深 8 层。可以搜索、单独收藏、拖动整理或在编辑时移动，再将提示词带入作品。提示词库随整站快照备份，不包含在个人作品 JSON 中。
+- **标签管理**：按使用次数浏览标签，搜索后选择一个重命名、选择多个合并，或批量移除。确认前先核对影响范围。仅改动自己的作品，重复标签会合并；保存的新版本会让相关作品原有分享链接失效。
+- **图片浏览**：瀑布流卡片加入模型信息，大图支持缩放、拖动和切换多图。手机上绘图表单和预览上下排列。
+
+[提示词文件夹](docs/folders.png) · [标签合并](docs/tag-center.png) · [大图浏览](docs/lightbox.png)
+
+## v1.3 功能
 
 ### 图片反推、润色、扩写与中英翻译
 
@@ -55,26 +75,26 @@
 
 [图片排序与封面](docs/editor.png) · [手机端对比](docs/compare-mobile.png)
 
-**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1 或 v1.2.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
+**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1 或 v1.3.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
 
 ## 一键安装
 
 适用于使用 systemd 的 Debian / Ubuntu（Linux x86_64、ARM64）。在 **VPS 的 root 终端**（例如 1Panel 终端）执行：
 
 ```bash
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.3.0-rc.1/install.sh | bash
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.4.0-rc.1/install.sh | bash
 ```
 
 脚本会识别 CPU、下载固定版本的安装包、校验 SHA256、创建专用系统用户和开机自启服务。请按提示设置管理员账号和密码，**无默认密码**。已有安装不会被覆盖。管理端口只监听 `127.0.0.1:8899`，不要在防火墙放行 8899。若不想直接执行网络脚本，可以先下载到空目录，阅读后再运行：
 
 ```bash
-curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.3.0-rc.1/install.sh -o install.sh
+curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.4.0-rc.1/install.sh -o install.sh
 less install.sh
 bash install.sh --check  # 只下载、校验，不安装
 bash install.sh
 ```
 
-**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v1.3.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
+**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v1.4.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
 
 ```bash
 curl -fsS http://127.0.0.1:8899/healthz   # 正常返回 prompt-ready
@@ -91,8 +111,8 @@ journalctl -u prompt -n 50 --no-pager
 ## 更新和备份
 
 ```bash
-# 升级到 v1.3.0-rc.1 预览版，更新前会先备份
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.3.0-rc.1/install.sh | bash -s -- --update
+# 升级到 v1.4.0-rc.1 预览版，更新前会先备份
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.4.0-rc.1/install.sh | bash -s -- --update
 # 在线快照：也可在 1Panel 计划任务中以 root 每天运行
 bash /opt/prompt/backup.sh
 # 恢复会停服并替换整库，务必换成自己可信的快照名

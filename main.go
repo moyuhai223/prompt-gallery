@@ -73,7 +73,7 @@ func setup(path string) error {
 		return err
 	}
 	db.SetMaxOpenConns(1)
-	_, err = db.Exec(`PRAGMA busy_timeout=8000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON;` + schema + archiveSchema + siteSchema + shareSchema)
+	_, err = db.Exec(`PRAGMA busy_timeout=8000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON;` + schema + archiveSchema + siteSchema + shareSchema + librarySchema)
 	return err
 }
 func main() {
@@ -287,6 +287,8 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch {
+	case path == "/api/library":
+		library(w, r, u)
 	case path == "/api/ai":
 		aiTool(w, r, u)
 	case path == "/api/admin/ai" && u.Admin:
