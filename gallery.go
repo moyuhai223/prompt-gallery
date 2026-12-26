@@ -36,6 +36,8 @@ type change struct {
 	Rev      int64
 	Rows     []work
 	Remove   []string
+	Restore  string
+	Purge    string
 	Settings json.RawMessage
 }
 
@@ -70,11 +72,13 @@ func state(w http.ResponseWriter, u user) {
 		}
 		docs = append(docs, json.RawMessage(s))
 	}
-	if rs.Err() != nil || tx.Commit() != nil {
+	rs.Close()
+	bin, err := trashList(tx, u.ID)
+	if err != nil || rs.Err() != nil || tx.Commit() != nil {
 		fail(w, 500, "读取失败")
 		return
 	}
-	reply(w, map[string]any{"owner": u.ID, "name": u.Name, "admin": u.Admin, "rev": rev, "prefs": json.RawMessage(prefs), "items": docs})
+	reply(w, map[string]any{"owner": u.ID, "name": u.Name, "admin": u.Admin, "rev": rev, "prefs": json.RawMessage(prefs), "items": docs, "trash": bin})
 }
 func save(w http.ResponseWriter, r *http.Request, u user) {
 	var c change
@@ -115,15 +119,44 @@ func save(w http.ResponseWriter, r *http.Request, u user) {
 		}
 		dirty[id] = true
 	}
-	for _, id := range c.Remove {
-		clear(id)
-		if e == nil {
-			_, e = tx.Exec("DELETE FROM works WHERE owner=? AND id=?", u.ID, id)
+	if e != nil {
+		fail(w, 500, "设置保存失败")
+		return
+	}
+	if c.Restore != "" || c.Purge != "" {
+		if len(c.Rows)+len(c.Remove) != 0 || (c.Restore != "" && c.Purge != "") {
+			fail(w, 400, "请单独处理回收站作品")
+			return
 		}
+		if c.Restore != "" {
+			e = recoverWork(tx, u.ID, c.Restore)
+		} else {
+			e = purgeWork(tx, u.ID, c.Purge)
+		}
+		if e != nil {
+			fail(w, 409, "作品已过期或不可用，请刷新")
+			return
+		}
+	}
+	for _, id := range c.Remove {
+		if !validID.MatchString(id) || dirty[id] || discard(tx, u.ID, id) != nil {
+			fail(w, 409, "无法移入回收站，请刷新")
+			return
+		}
+		dirty[id] = true
 	}
 	for _, v := range c.Rows {
 		if !validID.MatchString(v.ID) || dirty[v.ID] || strings.TrimSpace(v.Name) == "" || strings.TrimSpace(v.Prompt) == "" || v.Cat == "" || len(v.Cat) > 128 || len(v.Name) > 400 || len(v.Tags) > 2048 || len(v.Images) < 1 || len(v.Images) > 20 {
 			fail(w, 400, "请检查标题、分类、提示词和图片数量（1–20 张）")
+			return
+		}
+		var removed bool
+		if tx.QueryRow("SELECT EXISTS(SELECT 1 FROM trash WHERE owner=? AND work=?)", u.ID, v.ID).Scan(&removed) != nil || removed {
+			fail(w, 409, "此作品已在回收站，请先恢复")
+			return
+		}
+		if saveVersion(tx, u.ID, v) != nil {
+			fail(w, 500, "版本保存失败")
 			return
 		}
 		clear(v.ID)
@@ -147,11 +180,12 @@ func save(w http.ResponseWriter, r *http.Request, u user) {
 			_, e = tx.Exec("INSERT OR REPLACE INTO works VALUES(?,?,?)", u.ID, v.ID, string(data))
 		}
 	}
-	if e != nil || tx.Commit() != nil {
+	bin, err := trashList(tx, u.ID)
+	if e != nil || err != nil || tx.Commit() != nil {
 		fail(w, 500, "保存失败，检查服务器剩余空间")
 		return
 	}
-	reply(w, map[string]int64{"rev": c.Rev + 1})
+	reply(w, map[string]any{"rev": c.Rev + 1, "trash": bin})
 }
 
 var processing = make(chan struct{}, 1)

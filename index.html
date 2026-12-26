@@ -31,12 +31,16 @@ body.dark{--panel:#1b1b1e;--selected:#303034;--secondary:#c7c7ce}
 @media(max-width:680px){.grid{--columns:2;--gap:12px}.tools>.row{gap:6px}#matches,.tools .split{display:none}#workspace{padding:0 16px}.toolbar{gap:9px}#unfold{width:28px;margin-left:-4px}#add{padding:0 12px;min-height:39px;font-size:13px;gap:4px}.searchbox{height:39px;padding:0 9px;gap:6px}.searchbox input{font-size:14px}.searchbox svg{width:16px}.tools{gap:8px;margin-top:5px}h1{font-size:23px}.sort{gap:3px;font-size:12px}.modes button{width:29px;height:28px}.modes svg{width:16px}.meta{padding:9px 0 0}.meta .name{font-size:14px}.sub{gap:4px;font-size:11px}.art{border-radius:12px}.heart svg{width:17px}.grid[data-view=list] .art{width:80px;aspect-ratio:1}.grid[data-view=list] .card{gap:12px}.excerpt{font-size:12px}#sortMenu{right:-40px}.tools .row:last-child{margin-left:auto}}
 @media(max-width:380px){.sort{font-size:0;gap:0}.sort svg{width:21px}.tools h1{font-size:21px}.sub{font-size:10px}}
 .catlabel{padding:14px 6px 6px 14px}.catlabel svg{width:16px}.railend>span{min-width:0}#who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}#filters button{min-width:0}#filters .catText{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#filters{grid-template-columns:1fr}.tools h1{overflow-wrap:anywhere}.tools>.row{min-width:0}.mini{width:min(92vw,505px)}.mini form{padding:26px;display:grid;gap:19px}.mini h2{font-size:22px}.mini label{display:grid;gap:6px;font-size:14px}.mini input{width:100%;border:1px solid var(--line);background:var(--soft);padding:13px;border-radius:12px;font-size:16px}.accountRow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}.accountRow span{margin-right:auto;overflow-wrap:anywhere}.accountRow button{padding:0 12px;min-height:34px;font-size:13px}.mini .row{gap:9px;justify-content:flex-end}.tagLine{font-size:12px;color:var(--muted);margin-top:5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tools h1{max-width:55vw}#prefs{max-height:65dvh;overflow:auto}
+/* Workflow controls: the first image is always the cover. */
+#strip{padding-bottom:4px;gap:10px;scroll-snap-type:x proximity}.thumb{width:118px;scroll-snap-align:start;cursor:grab}.thumb img{width:100%;height:90px}.thumb.dragOver img{outline:3px solid #698cfa;outline-offset:-3px}.thumb .thumbTools{display:flex;gap:2px;align-items:center;margin-top:5px;justify-content:center}.thumb .thumbTools button{position:static;width:27px;height:31px;border-radius:8px;background:var(--soft);color:var(--ink)}.thumb .thumbTools button.coverBtn{flex:1;font-size:12px;white-space:nowrap}.thumb .thumbTools button:disabled{cursor:default;opacity:.38}.thumb .thumbTools button.isCover{color:var(--bg);background:var(--ink);opacity:1}.thumb .thumbTools button:not(:disabled):hover{background:var(--selected)}.thumb .removePic{top:5px;right:5px;width:25px;height:25px}.thumb .removePic svg{height:15px}.thumb .thumbTools svg{width:16px}
+#history{width:100%;border-radius:12px;padding:12px 14px;background:var(--soft);justify-content:flex-start;gap:10px;font-size:14px;font-weight:550}#history svg:last-child{margin-left:auto}#history:hover{background:var(--selected)}#history svg{width:18px}.archive{padding:0 28px 24px;max-width:990px;overflow:auto;overscroll-behavior:contain}.archive header{padding:21px 0 18px;z-index:2;background:var(--bg);border:0}.archive h2{font-size:23px;letter-spacing:-.03em}.archive .tiny{font-size:13px;line-height:1.6}.compareTools{display:flex;gap:18px;align-items:center;margin-bottom:20px}.compareTools select{min-width:0;flex:1;padding:11px 13px;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:12px;font-size:14px}.compareTools label{display:flex;align-items:center;white-space:nowrap;gap:3px;font-size:13px}.compareTools input{accent-color:var(--ink)}.twoUp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.abPic{position:relative;min-width:0}.abPic img{display:block;width:100%;height:clamp(160px,31dvh,335px);border-radius:14px;object-fit:contain;background:var(--soft)}.abLabel{display:flex;gap:9px;align-items:center;font-size:13px;margin:0 0 9px}.abLabel strong{font-weight:600;white-space:nowrap}.abLabel span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--muted)}.abNav{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:#141414b0;color:white;border-radius:50px;font-size:12px;white-space:nowrap}.abNav button{height:30px;width:30px}.abNav button:hover{color:white;background:#fff3}.abNav svg{width:15px}.abRow{border-bottom:1px solid var(--line);padding:15px 0}.abRow h3{font-size:12px;color:var(--muted);margin:0 0 7px;display:flex;align-items:center;gap:8px;font-weight:550}.abRow.changed h3:after{content:'不同';color:#1260ab;background:#e7f2ff;border-radius:5px;padding:1px 5px;font-size:11px}.abRow p{overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.7;font-size:14px}.archiveFoot{gap:12px;padding-top:18px}#compareEmpty{padding:45px 16px;text-align:center;max-width:490px;margin:auto}#trashDialog{max-width:650px}#trashList{margin-top:15px}.deletedWork{display:flex;align-items:center;gap:13px;border-top:1px solid var(--line);padding:14px 0}.deletedWork img{width:66px;height:62px;object-fit:cover;border-radius:11px}.deletedWork .trashInfo{flex:1;min-width:0}.deletedWork strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.deletedWork button{font-size:13px;white-space:nowrap}.trashEmpty{padding:54px 0;text-align:center;color:var(--muted)}
+@media(max-width:680px){.archive{padding:0 15px 17px;width:96vw}.archive header{padding:13px 0}.archive h2{font-size:20px}.twoUp{gap:10px}.compareTools{gap:7px;margin-bottom:12px}.compareTools select{padding:10px 5px;font-size:13px}.compareTools label{font-size:12px}.abPic img{height:clamp(135px,42vw,235px);border-radius:10px}.abRow p{font-size:13px}.abLabel{flex-direction:column;gap:2px;align-items:flex-start}.abLabel span{max-width:100%;font-size:12px}.deletedWork{gap:9px}.deletedWork img{width:45px;height:50px}.deletedWork .ghost{padding:0 9px}.deletedWork strong{font-size:14px}.deletedWork .tiny{font-size:11px}.archiveFoot .tiny{font-size:12px}.archiveFoot{align-items:center}.thumb{width:124px}.thumb .thumbTools button{height:36px;width:30px}}
 </style></head><body>
 <aside id="rail" aria-label="作品导航">
 <div class="between railtop"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 1h4l13 7-15 8L1 8zM1 12l15 8 15-8v5l-15 8-15-8zM1 21l15 8 15-8v4l-15 7-15-7z"/></svg>Prompt.</div><button id="fold" class="ico" aria-label="收起侧栏" title="收起侧栏" data-i="panel"></button></div>
-<nav aria-label="作品库"><button id="all" data-i="library">全部作品<small id="total"></small></button><button id="fav" data-i="heart">我的收藏<small id="nFav"></small></button></nav>
+<nav aria-label="作品库"><button id="all" data-i="library">全部作品<small id="total"></small></button><button id="fav" data-i="heart">我的收藏<small id="nFav"></small></button><button id="trash" data-i="trash">回收站<small id="nTrash"></small></button></nav>
 <div class="catlabel between">作品分类<button class="ico" title="管理分类" aria-label="管理分类" id="manageCat" data-i="plus"></button></div><div id="filters"></div>
-<div class="railend"><span data-i="drive"><b id="who">个人账号</b></span><div class="pos"><button class="ico" aria-label="更多设置" data-i="more" id="settings"></button><div class="menu" id="prefs" hidden><button id="accounts" hidden>账号管理</button><button id="security">修改密码</button><button id="theme">深色模式</button><button id="examples">隐藏示例作品</button><hr><button id="backup">导出作品备份</button><button id="restore">导入作品备份</button><hr><button id="logout">退出登录</button></div></div></div></aside>
+<div class="railend"><span data-i="drive"><b id="who">个人账号</b></span><div class="pos"><button class="ico" aria-label="更多设置" data-i="more" id="settings"></button><div class="menu" id="prefs" hidden><button id="accounts" hidden>账号管理</button><button id="security">修改密码</button><button id="theme">深色模式</button><button id="examples">隐藏示例作品</button><hr><button id="backup">导出作品备份</button><button id="restore">导入作品备份</button><hr><button id="logout">退出登录</button><div class="tiny" style="padding:6px 14px">Prompt · 1.1.0-rc.1</div></div></div></div></aside>
 <div id="veil" hidden></div>
 <main id="workspace">
 <div class="toolbar"><button id="unfold" class="ico" aria-controls="rail" aria-label="展开侧栏" title="展开侧栏" data-i="panel"></button>
@@ -48,9 +52,21 @@ body.dark{--panel:#1b1b1e;--selected:#303034;--secondary:#c7c7ce}
 <button class="ico" id="compact" title="网格视图" aria-label="网格视图" data-i="large"></button>
 <button class="ico" id="list" title="列表视图" aria-label="列表视图" data-i="list"></button></div></div></div>
 <section id="gallery" class="grid" aria-label="作品列表"></section><footer class="between"><span id="count"></span><button id="hideSamples">隐藏示例作品</button></footer></main>
-<dialog id="detail" aria-label="作品详情"><div class="detailGrid"><div class="stage"><button id="magnify" aria-label="全屏查看图片"><img id="photo" alt="作品大图"></button><div class="arrows" id="pages"><button class="ico" id="prev" aria-label="上一张" data-i="left"></button><span id="page"></span><button class="ico" id="next" aria-label="下一张" data-i="right"></button></div></div><div class="side"><div class="between"><span class="tiny" id="info"></span><div class="row"><button class="heart ico" id="love" data-i="heart" aria-label="收藏"></button><button class="ico" aria-label="关闭详情" data-i="close" data-close></button></div></div><div><h2 id="title"></h2><p id="model" class="tiny"></p></div><div><h3>提示词</h3><p class="note" id="positive"></p></div><div id="extra"></div><div class="bottom between"><button class="danger" id="del">删除</button><div class="row"><button id="edit" class="ghost">编辑</button><button id="copy" class="primary" data-i="copy">复制提示词</button></div></div></div></div></dialog>
+<dialog id="detail" aria-label="作品详情"><div class="detailGrid"><div class="stage"><button id="magnify" aria-label="全屏查看图片"><img id="photo" alt="作品大图"></button><div class="arrows" id="pages"><button class="ico" id="prev" aria-label="上一张" data-i="left"></button><span id="page"></span><button class="ico" id="next" aria-label="下一张" data-i="right"></button></div></div><div class="side"><div class="between"><span class="tiny" id="info"></span><div class="row"><button class="heart ico" id="love" data-i="heart" aria-label="收藏"></button><button class="ico" aria-label="关闭详情" data-i="close" data-close></button></div></div><div><h2 id="title"></h2><p id="model" class="tiny"></p></div><div><h3>提示词</h3><p class="note" id="positive"></p></div><div id="extra"></div><button id="history" data-i="history">版本与对比<span data-i="right" style="display:flex;margin-left:auto"></span></button><div class="bottom between"><button class="danger" id="del">删除</button><div class="row"><button id="edit" class="ghost">编辑</button><button id="copy" class="primary" data-i="copy">复制提示词</button></div></div></div></div></dialog>
+<dialog id="compareDialog" class="archive" aria-labelledby="compareTitle">
+  <header class="between"><h2 id="compareTitle">版本与对比</h2><button class="ico" data-i="close" data-close aria-label="关闭对比"></button></header>
+  <div class="compareTools"><select id="versionPick" aria-label="选择历史版本或其他作品"></select><label><input type="checkbox" id="diffOnly"> 只看不同</label></div>
+  <p id="compareEmpty" class="tiny" hidden>还没有可对比的版本。修改并保存作品后，这里会保留最近 20 个旧版本。也可以选择作品库中的其他作品进行对比。</p>
+  <section id="pair"><div class="twoUp" id="imagesAB"></div><div id="fieldsAB"></div></section>
+  <div class="archiveFoot between"><span id="compareHint" class="tiny"></span><button class="primary" id="restoreVersion">恢复此版本</button></div>
+</dialog>
+<dialog id="trashDialog" class="archive" aria-labelledby="trashTitle">
+  <header class="between"><h2 id="trashTitle">回收站</h2><button class="ico" data-i="close" data-close aria-label="关闭回收站"></button></header>
+  <p class="tiny">作品和历史版本保留 30 天。恢复后会保留原有收藏状态。</p>
+  <div id="trashList"></div>
+</dialog>
 <dialog id="zoom" aria-label="全屏预览"><img id="big" alt="全屏图片"><button class="ico" data-i="close" aria-label="退出全屏" data-close></button></dialog>
-<dialog id="editor" aria-label="作品编辑器"><form id="form"><div class="between"><h2 id="formTitle">新建作品</h2><button class="ico" type="button" aria-label="关闭编辑器" data-i="close" data-close></button></div><div class="fields"><div class="full"><button type="button" class="drop" id="drop" data-i="upload">选择或拖入效果图片<span class="tiny">支持粘贴，最多 20 张，单张不超过 30 MB</span></button><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden id="files"><div id="strip" class="strip"></div></div><label>作品名称<input id="name" placeholder="给作品起个名字" required maxlength="90"></label><label>分类<select id="cat"></select></label><label class="full">提示词<textarea required id="prompt" rows="4" placeholder="输入生成图片时使用的提示词…"></textarea></label><label class="full">使用模型（选填）<input id="engine" placeholder="输入模型名称或版本"></label><label class="full">标签（选填）<input id="tags" maxlength="180" placeholder="多个标签用逗号分隔，例如：清晨，海边"></label><details class="full" id="opts"><summary>反向提示词、参数与备注</summary><label>反向提示词<textarea id="negative" rows="2"></textarea></label><label>生成参数<input id="params" placeholder="尺寸、Seed、采样步数等"></label><label>创作备注<textarea id="memo" rows="2"></textarea></label></details></div><div class="between"><span class="tiny">仅当前账号可见</span><div class="row"><button type="button" class="ghost" data-close>取消</button><button class="primary" type="submit" id="save">保存作品</button></div></div></form></dialog>
+<dialog id="editor" aria-label="作品编辑器"><form id="form"><div class="between"><h2 id="formTitle">新建作品</h2><button class="ico" type="button" aria-label="关闭编辑器" data-i="close" data-close></button></div><div class="fields"><div class="full"><button type="button" class="drop" id="drop" data-i="upload">选择或拖入效果图片<span class="tiny">第一张为封面，可拖动排序 · 最多 20 张，单张不超过 30 MB</span></button><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden id="files"><div id="strip" class="strip"></div></div><label>作品名称<input id="name" placeholder="给作品起个名字" required maxlength="90"></label><label>分类<select id="cat"></select></label><label class="full">提示词<textarea required id="prompt" rows="4" placeholder="输入生成图片时使用的提示词…"></textarea></label><label class="full">使用模型（选填）<input id="engine" placeholder="输入模型名称或版本"></label><label class="full">标签（选填）<input id="tags" maxlength="180" placeholder="多个标签用逗号分隔，例如：清晨，海边"></label><details class="full" id="opts"><summary>反向提示词、参数与备注</summary><label>反向提示词<textarea id="negative" rows="2"></textarea></label><label>生成参数<input id="params" placeholder="尺寸、Seed、采样步数等"></label><label>创作备注<textarea id="memo" rows="2"></textarea></label></details></div><div class="between"><span class="tiny">仅当前账号可见</span><div class="row"><button type="button" class="ghost" data-close>取消</button><button class="primary" type="submit" id="save">保存作品</button></div></div></form></dialog>
 <dialog class="mini" id="userDialog" aria-label="账号管理"><form id="userForm"><div class="between"><h2>账号管理</h2><button type="button" class="ico" data-i="close" data-close aria-label="关闭"></button></div><div id="members"></div><label>账号<input id="accountName" autocomplete="off" required pattern="[a-zA-Z0-9_.\-]{3,40}" placeholder="3–40 位英文、数字、点、下划线或短横线"></label><label>初始密码 / 新密码<input id="accountPass" type="password" minlength="12" required autocomplete="new-password" placeholder="至少 12 个字符"></label><div class="row"><button class="ghost" type="button" id="cancelUser">清空</button><button class="primary" id="createUser">创建账号</button></div></form></dialog>
 <dialog class="mini" id="passDialog" aria-label="修改密码"><form id="passForm"><div class="between"><h2>修改密码</h2><button type="button" class="ico" data-i="close" data-close aria-label="关闭"></button></div><label>当前密码<input type="password" required autocomplete="current-password" id="oldPass"></label><label>新密码<input type="password" required minlength="12" autocomplete="new-password" id="newPass" placeholder="至少 12 个字符"></label><button class="primary">保存并重新登录</button></form></dialog>
 <dialog class="mini" id="catDialog" aria-label="管理分类"><form id="catForm"><div class="between"><h2>管理分类</h2><button type="button" class="ico" data-i="close" data-close aria-label="关闭"></button></div><p class="tiny">内置分类保留。可在此添加、重命名或删除自己的分类。</p><div id="customList"></div><label>分类名称<input id="newCat" required maxlength="24" placeholder="例如：产品摄影"></label><button class="primary">保存分类</button></form></dialog>
@@ -72,6 +88,8 @@ Object.assign(icons,{
  art:'<path d="M12 3a9 9 0 1 0 0 18c4 0-1-6 4-6h2c6 0 3-12-6-12Z"/><path stroke-width="2.8" d="M7 12h.1m1.8-4h.1m4-1h.1m3.6 3h.1"/>',
  folder:'<path d="M3 7V5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'
 });
+icons.trash='<path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7"/>';
+icons.history='<path d="M4 10a8.5 8.5 0 1 1 1.5 8M3 4v6h6M12 7v5l3 2"/>';
 const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${icons[k]}</svg>`;document.querySelectorAll('[data-i]').forEach(n=>n.insertAdjacentHTML('afterbegin',icon(n.dataset.i)));
 const samples=[
  {
@@ -194,8 +212,8 @@ const samples=[
 ];
 const cats=['全部','自然','人像','建筑','静物','艺术','其他'],press=(n,b)=>n.setAttribute('aria-pressed',!!b),val=id=>$(id).value.trim(),uid=()=>crypto.randomUUID();
 let items=[],prefs={custom:[],hidden:false,dark:false,large:false,favs:[]},category='全部',saved=false,sort=0,current,index=0,draft=[],editing,busy=0,timer;
-function toast(t){clearTimeout(timer);const n=$('toast');(document.querySelector('dialog[open]:last-of-type')||document.querySelector('dialog[open]')||document.body).append(n);n.textContent=t;n.hidden=false;timer=setTimeout(()=>n.hidden=true,2700)}
-let owner=0,rev=0,writing=false;
+function toast(t){clearTimeout(timer);const n=$('toast');(document.querySelector('dialog.archive[open]')||document.querySelector('dialog[open]')||document.body).append(n);n.textContent=t;n.hidden=false;timer=setTimeout(()=>n.hidden=true,2700)}
+let owner=0,rev=0,writing=false,bin=[];
 async function api(path,payload){
  const post=payload!==undefined,raw=payload instanceof Blob;
  const response=await fetch('/api/'+path,{method:post?'POST':'GET',headers:{'X-Prompt':'1','X-Owner':String(owner),...(post&&!raw?{'Content-Type':'application/json'}:{})},body:post?(raw?payload:JSON.stringify(payload)):undefined});
@@ -203,7 +221,7 @@ async function api(path,payload){
  if(!response.ok)throw Error((await response.text()).slice(0,180)||'操作失败');return response.json()
 }
 async function dbStart(){
- const s=await api('state');owner=s.owner;rev=s.rev;items=s.items;
+ const s=await api('state');owner=s.owner;rev=s.rev;items=s.items;bin=s.trash||[];
  for(let k of ['folded','dark','hidden'])if(typeof s.prefs[k]==='boolean')prefs[k]=s.prefs[k];
  if(views.includes(s.prefs.view))prefs.view=s.prefs.view;
  if(Array.isArray(s.prefs.favs))prefs.favs=s.prefs.favs.filter(x=>typeof x==='string');
@@ -215,7 +233,7 @@ async function commit(rows=[],remove=[],settings=null){
  if(writing){toast('上次保存尚未完成，请稍后再试');return false}writing=true;
  try{
  const clean=[];for(const row of rows){let images=[];if(row.images.length>20)throw Error('每件作品最多 20 张图片');for(let src of row.images)images.push(await uploadImage(src));clean.push({...row,images})}
- const result=await api('save',{rev,rows:clean,remove,settings});rev=result.rev;const changed=new Set([...remove,...clean.map(r=>r.id)]);items=items.filter(r=>!changed.has(r.id)).concat(clean);
+ const result=await api('save',{rev,rows:clean,remove,settings});rev=result.rev;bin=result.trash||[];const changed=new Set([...remove,...clean.map(r=>r.id)]);items=items.filter(r=>!changed.has(r.id)).concat(clean);
  if(settings)prefs=settings;categories();render();return true
  }catch(e){toast(e.message);return false}finally{writing=false}
 }
@@ -257,7 +275,7 @@ function render(){
  const mode=views.includes(prefs.view)?prefs.view:'masonry';gallery.dataset.view=mode;gallery.style.height='';
  for(const v of views)press($(v),v===mode);
  const allRows=items.concat(prefs.hidden?[]:samples),favorites=allRows.filter(liked),scope=saved?favorites:allRows;
- $('total').textContent=allRows.length;$('nFav').textContent=favorites.length;press($('fav'),saved);press($('all'),!saved&&category==='全部');
+ $('nTrash').textContent=bin.length;$('total').textContent=allRows.length;$('nFav').textContent=favorites.length;press($('fav'),saved);press($('all'),!saved&&category==='全部');
  $('heading').textContent=saved?(category==='全部'?'我的收藏':'收藏 · '+category):(category==='全部'?'我的作品':category);
  $('stop').hidden=!$('query').value;$('shortcut').hidden=!$('stop').hidden;
  for(const b of $('filters').children){press(b,category===b.dataset.cat);b.lastElementChild.textContent=scope.filter(r=>r.cat===b.dataset.cat).length}
@@ -270,17 +288,44 @@ $('all').onclick=()=>{drawer(false);switchPage(false)};$('fav').onclick=()=>{dra
 function closeMenus(){for(let n of document.querySelectorAll('.menu'))n.hidden=true}
 for(let [key,menu] of [['settings','prefs'],['sortBy','sortMenu']])$(key).onclick=e=>{e.stopPropagation();let open=$(menu).hidden;closeMenus();$(menu).hidden=!open};document.addEventListener('click',closeMenus);[...$('sortMenu').children].forEach((b,i)=>b.onclick=()=>{sort=i;$('sortName').textContent=b.textContent;render()});$('search').onclick=()=>{drawer(false);$('searchbox').hidden=false;$('query').focus();window.scrollTo(0,0)};$('query').oninput=()=>{render();window.scrollTo(0,0)};$('stop').onclick=()=>{$('query').value='';render();$('query').focus()};
 function page(delta){let imgs=current.images;index=(index+delta+imgs.length)%imgs.length;$('photo').src=imgs[index];$('page').textContent=`${index+1} / ${imgs.length}`;$('pages').hidden=imgs.length<2;if($('zoom').open)$('big').src=imgs[index]}
-function openDetail(r){current=r;index=0;page(0);$('info').textContent=r.cat+'　·　'+date(r.time);$('title').textContent=r.name;$('model').textContent=r.demo?'示例照片 · Unsplash（提示词为描述示范）':r.engine;$('positive').textContent=r.prompt;$('extra').replaceChildren();for(let [title,v] of [['标签',r.tags],['反向提示词',r.negative],['生成参数',r.params],['创作备注',r.memo]])if(v){let p=el('p','tiny',v);p.style.marginBottom='14px';$('extra').append(el('h3','',title),p)}$('del').hidden=r.demo;$('edit').textContent=r.demo?'用作模板':'编辑';press($('love'),liked(r));$('detail').showModal();$('detail').scrollTop=document.querySelector('.side').scrollTop=0}
+function openDetail(r){current=r;index=0;page(0);$('info').textContent=r.cat+'　·　'+date(r.time);$('title').textContent=r.name;$('model').textContent=r.demo?'示例照片 · Unsplash（提示词为描述示范）':r.engine;$('positive').textContent=r.prompt;$('extra').replaceChildren();for(let [title,v] of [['标签',r.tags],['反向提示词',r.negative],['生成参数',r.params],['创作备注',r.memo]])if(v){let p=el('p','tiny',v);p.style.marginBottom='14px';$('extra').append(el('h3','',title),p)}$('history').hidden=$('del').hidden=!!r.demo;$('edit').textContent=r.demo?'用作模板':'编辑';press($('love'),liked(r));$('detail').showModal();$('detail').scrollTop=document.querySelector('.side').scrollTop=0}
 $('love').onclick=()=>like(current);$('prev').onclick=()=>page(-1);$('next').onclick=()=>page(1);$('magnify').onclick=()=>{$('big').src=current.images[index];$('zoom').showModal()};$('big').onclick=()=>$('zoom').close();$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(current.prompt);toast('提示词已复制')}catch{let s=getSelection();s.selectAllChildren($('positive'));toast('已选中，请按 Ctrl+C 复制')}};
-$('del').onclick=async()=>{if(confirm('确定删除这件作品及其图片吗？')&&await commit([],[current.id])){$('detail').close();toast('作品已删除')}};
+$('del').onclick=async()=>{if(confirm('将这件作品移入回收站？30 天内可以恢复。')&&await commit([],[current.id])){$('detail').close();toast('已移入回收站，30 天内可恢复')}};
 for(let b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();for(let d of document.querySelectorAll('dialog'))d.onclick=e=>{if(e.target===d)d.close()};
-document.addEventListener('keydown',e=>{if(document.querySelector('dialog.mini[open]')||$('editor').open)return;if($('detail').open){if(e.key==='ArrowLeft')page(-1);if(e.key==='ArrowRight')page(1);return}if(e.key==='Escape'&&document.body.classList.contains('openRail')){drawer(false);return}if(e.key==='Escape'){closeMenus();$('stop').click()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('search').click()}});
+document.addEventListener('keydown',e=>{if(document.querySelector('dialog.mini[open],dialog.archive[open]')||$('editor').open)return;if($('detail').open){if(e.key==='ArrowLeft')page(-1);if(e.key==='ArrowRight')page(1);return}if(e.key==='Escape'&&document.body.classList.contains('openRail')){drawer(false);return}if(e.key==='Escape'){closeMenus();$('stop').click()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('search').click()}});
 function editor(r){editing=r&&!r.demo?r:null;$('form').reset();$('opts').open=false;$('formTitle').textContent=editing?'编辑作品':'新建作品';draft=editing?[...r.images]:[];for(let k of ['name','prompt','engine','memo','params','negative','tags'])$(k).value=r?.[k]||'';$('cat').value=r?.cat||(category==='全部'?'自然':category);thumbs();$('editor').showModal();$('editor').scrollTop=0}
 $('add').onclick=()=>editor();$('edit').onclick=()=>{$('detail').close();editor(current)};
-function thumbs(){$('strip').replaceChildren();draft.forEach((src,i)=>{let tile=el('div','thumb'),img=el('img',''),b=el('button','');b.type='button';b.innerHTML=icon('close');b.setAttribute('aria-label','移除图片 '+(i+1));b.onclick=()=>{draft.splice(i,1);thumbs()};img.src=src;img.alt='预览 '+(i+1);tile.append(img,b);$('strip').append(tile)})}
+let dragFrom=-1;
+function moveImage(from,to){
+ if(from<0||to<0||from>=draft.length||to>=draft.length||from===to)return;
+ draft.splice(to,0,draft.splice(from,1)[0]);thumbs();
+ $('strip').children[to].scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function thumbs(){
+ $('strip').replaceChildren();dragFrom=-1;
+ draft.forEach((src,i)=>{
+  const tile=el('div','thumb'),img=el('img',''),tools=el('div','thumbTools');
+  tile.draggable=true;img.draggable=false;img.src=src.startsWith('/media/')?src+'?thumb=1':src;img.alt='预览 '+(i+1);
+  function control(parent,cls,title,symbol,act,disabled=false){
+   const b=el('button',cls);b.type='button';b.title=title;b.setAttribute('aria-label',title);b.disabled=disabled;
+   if(symbol)b.innerHTML=icon(symbol);else b.textContent=i?'设为封面':'封面';
+   b.onclick=act;parent.append(b);
+  }
+  tile.append(img,tools);
+  control(tile,'removePic',`移除图片 ${i+1}`,'close',()=>{draft.splice(i,1);thumbs()});
+  control(tools,'',`左移图片 ${i+1}`,'left',()=>moveImage(i,i-1),i===0);
+  control(tools,'coverBtn'+(i?'':' isCover'),i?`将图片 ${i+1} 设为封面`:'当前封面','',()=>moveImage(i,0),!i);
+  control(tools,'',`右移图片 ${i+1}`,'right',()=>moveImage(i,i+1),i===draft.length-1);
+  tile.ondragstart=e=>{dragFrom=i;e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move'};
+  tile.ondragover=e=>{if(dragFrom>=0){e.preventDefault();tile.classList.add('dragOver')}};
+  tile.ondragleave=()=>tile.classList.remove('dragOver');
+  tile.ondragend=()=>{dragFrom=-1;for(const t of $('strip').children)t.classList.remove('dragOver')};
+  tile.ondrop=e=>{e.preventDefault();tile.classList.remove('dragOver');moveImage(dragFrom,i);dragFrom=-1};$('strip').append(tile);
+ });
+}
 const validSrc=s=>typeof s==='string'&&/^data:image\/(?:png|jpeg|webp|gif);base64,[a-zA-Z0-9+/]+=*$/.test(s);
 async function addImages(files){let batch=draft;busy++;$('save').disabled=true;try{for(let f of files){if(draft.length>=20){toast('最多 20 张图片');break}if(f.size>30*1024*1024){toast('图片超过 30 MB');continue}if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type)){toast('请选择 PNG、JPEG、WebP 或 GIF 图片');continue}try{let src=await new Promise((ok,fail)=>{let fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=fail;fr.readAsDataURL(f)});let pic=new Image();pic.src=src;await pic.decode();if(batch!==draft)break;draft.push(src);thumbs()}catch{toast('无法读取图片：'+f.name)}}}finally{$('save').disabled=!!(--busy)}}
-$('drop').onclick=()=>$('files').click();$('files').onchange=()=>{addImages([...$('files').files]);$('files').value=''};for(let k of ['dragover','dragleave','drop'])$('drop').addEventListener(k,e=>{e.preventDefault();$('drop').classList.toggle('over',k==='dragover');if(k==='drop')addImages([...e.dataTransfer.files])});document.addEventListener('paste',e=>{let files=[...e.clipboardData.files].filter(f=>f.type.startsWith('image/'));if(!files.length||$('detail').open||document.querySelector('dialog.mini[open]'))return;e.preventDefault();if(!$('editor').open)editor();addImages(files)});
+$('drop').onclick=()=>$('files').click();$('files').onchange=()=>{addImages([...$('files').files]);$('files').value=''};for(let k of ['dragover','dragleave','drop'])$('drop').addEventListener(k,e=>{e.preventDefault();$('drop').classList.toggle('over',k==='dragover');if(k==='drop')addImages([...e.dataTransfer.files])});document.addEventListener('paste',e=>{let files=[...e.clipboardData.files].filter(f=>f.type.startsWith('image/'));if(!files.length||$('detail').open||document.querySelector('dialog.mini[open],dialog.archive[open]'))return;e.preventDefault();if(!$('editor').open)editor();addImages(files)});
 $('form').onsubmit=async e=>{e.preventDefault();if(!draft.length)return toast('请先添加效果图片');if(!val('name')||!val('prompt'))return toast('请填写作品名称和提示词');let t=Date.now(),r={id:editing?.id||uid(),time:editing?.time||t,updated:t,star:editing?.star||false,images:[...draft]};for(let k of ['name','cat','prompt','engine','params','memo','negative','tags'])r[k]=val(k);$('save').disabled=true;try{if(await commit([r])){$('editor').close();if(!editing){sort=0;$('sortName').textContent='最新创建';switchPage(false)}toast('作品已保存')}}finally{$('save').disabled=false}};
 function showDialog(id){drawer(false);$(id).showModal()}
 $('logout').onclick=async()=>{try{await api('logout',{});location.replace('/')}catch(e){toast(e.message)}};
@@ -295,7 +340,71 @@ async function changeCat(from,to){if(to===from)return;if(to&&(cats.includes(to)|
 $('manageCat').onclick=()=>{delete $('catForm').dataset.from;$('catForm').reset();customList();showDialog('catDialog')};$('catForm').onsubmit=e=>{e.preventDefault();const to=val('newCat');if(to)changeCat($('catForm').dataset.from||'',to)};
 async function dataURL(src){const r=await fetch(src);if(!r.ok)throw Error('读取原图失败');const b=await r.blob();return new Promise((ok,fail)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=fail;f.readAsDataURL(b)})}
 $('backup').onclick=async()=>{try{toast('正在准备原图和作品…');let rows=[];for(let v of items){let images=[];for(const url of v.images)images.push(await dataURL(url));rows.push({...v,images})}let a=el('a','');a.download='Prompt-'+date(Date.now())+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'PromptGallery-1',items:rows})],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}catch(e){toast(e.message)}};
-$('restore').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{let file=e.target.files[0];if(!file)return;e.target.value='';try{const b=JSON.parse(await file.text());if(b.format!=='PromptGallery-1'||!Array.isArray(b.items))throw Error('请选择作品库导出的 JSON 文件');const ids=new Set(items.map(v=>v.id)),custom=new Set(prefs.custom),rows=[];for(let v of b.items){if(!/^[a-f0-9-]{36}$/.test(v.id)||v.demo||!Array.isArray(v.images)||!v.images.length||!v.images.every(validSrc)||!Number.isFinite(v.time)||!Number.isFinite(v.updated)||typeof v.star!=='boolean'||!['cat','name','prompt','engine','params','memo','negative'].every(k=>typeof v[k]==='string')||!v.cat.trim()||v.cat==='全部'||v.cat.length>24)throw Error('请检查导入格式。图片支持 PNG、JPEG、WebP、GIF。');if(!ids.has(v.id)){if(!cats.includes(v.cat))custom.add(v.cat);rows.push({...v,tags:typeof v.tags==='string'?v.tags:''});ids.add(v.id)}}if(!rows.length)return toast('没有可新增的作品，同编号记录已跳过');if(custom.size>80)throw Error('自定义分类超过 80 个');if(confirm(`导入 ${rows.length} 件作品？不会覆盖已有记录。`)&&await commit(rows,[],{...prefs,custom:[...custom]})){drawer(false);switchPage(false);toast('已导入 '+rows.length+' 件作品')}}catch(err){toast(err.message)}};
+$('restore').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{let file=e.target.files[0];if(!file)return;e.target.value='';try{const b=JSON.parse(await file.text());if(b.format!=='PromptGallery-1'||!Array.isArray(b.items))throw Error('请选择作品库导出的 JSON 文件');const ids=new Set(items.map(v=>v.id)),custom=new Set(prefs.custom),rows=[];for(let v of b.items){if(!/^[a-f0-9-]{36}$/.test(v.id)||v.demo||!Array.isArray(v.images)||!v.images.length||!v.images.every(validSrc)||!Number.isFinite(v.time)||!Number.isFinite(v.updated)||typeof v.star!=='boolean'||!['cat','name','prompt','engine','params','memo','negative'].every(k=>typeof v[k]==='string')||!v.cat.trim()||v.cat==='全部'||v.cat.length>24)throw Error('请检查导入格式。图片支持 PNG、JPEG、WebP、GIF。');if(!ids.has(v.id)){if(!cats.includes(v.cat))custom.add(v.cat);rows.push({...v,id:bin.some(x=>x.id===v.id)?uid():v.id,tags:typeof v.tags==='string'?v.tags:''});ids.add(v.id)}}if(!rows.length)return toast('没有可新增的作品，同编号记录已跳过');if(custom.size>80)throw Error('自定义分类超过 80 个');if(confirm(`导入 ${rows.length} 件作品？不会覆盖已有记录。`)&&await commit(rows,[],{...prefs,custom:[...custom]})){drawer(false);switchPage(false);toast('已导入 '+rows.length+' 件作品')}}catch(err){toast(err.message)}};
+function shortTime(t){return new Date(t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}
+function showPairPic(item,label){
+ const box=el('div','abPic'),caption=el('div','abLabel'),pic=el('img','');let at=0;
+ caption.append(el('strong','',label),el('span','',item.name));pic.alt=label+' · '+item.name;
+ box.append(caption,pic);const nav=el('div','abNav'),count=el('span','');
+ function turn(d){at=(at+d+item.images.length)%item.images.length;pic.src=item.images[at];count.textContent=`${at+1} / ${item.images.length}`}
+ function arrow(d){const b=el('button','');b.setAttribute('aria-label',label+(d<0?'上一张':'下一张'));b.innerHTML=icon(d<0?'left':'right');b.onclick=()=>turn(d);return b}
+ turn(0);if(item.images.length>1){nav.append(arrow(-1),count,arrow(1));box.append(nav)}return box;
+}
+let comparisons=[];
+function compareFields(){
+ const chosen=comparisons[$('versionPick').value];if(!chosen)return;
+ const left=chosen.item,root=$('fieldsAB');root.replaceChildren();
+ for(const [key,title] of [['engine','使用模型'],['prompt','提示词'],['negative','反向提示词'],['params','生成参数'],['memo','创作备注'],['tags','标签'],['cat','分类'],['name','作品名称']]){
+  const a=left[key]||'',b=current[key]||'';
+  if(!(a||b)||($('diffOnly').checked&&a===b))continue;
+  const row=el('section','abRow'+(a===b?'':' changed')),cols=el('div','twoUp');
+  cols.append(el('p','',a||'—'),el('p','',b||'—'));row.append(el('h3','',title),cols);root.append(row);
+ }
+ if(!root.children.length)root.append(el('p','abRow tiny','两边的提示词和参数相同。'));
+}
+function compareSelection(){
+ const selected=comparisons[$('versionPick').value];$('restoreVersion').hidden=!selected?.history;
+ $('pair').hidden=!selected;$('compareEmpty').hidden=!!selected;$('diffOnly').disabled=!selected;$('versionPick').disabled=!selected;
+ $('compareHint').textContent=selected?.history?'恢复后，当前内容会存为一个历史版本。':selected?'仅作对比，不会修改作品。':'';
+ $('imagesAB').replaceChildren();$('fieldsAB').replaceChildren();if(!selected)return;
+ $('imagesAB').append(showPairPic(selected.item,selected.history?'历史版本':'对比作品'),showPairPic(current,'当前版本'));compareFields();
+}
+$('diffOnly').onchange=compareFields;$('versionPick').onchange=compareSelection;
+$('history').onclick=async()=>{
+ const active=current;$('history').disabled=true;
+ try{
+  const versions=await api('history?id='+encodeURIComponent(active.id));
+  if(!$('detail').open||active.id!==current.id)return;
+  comparisons=[];const select=$('versionPick');select.replaceChildren();$('diffOnly').checked=false;
+  function group(title,list){if(!list.length)return;const g=el('optgroup','');g.label=title;for(const entry of list){g.append(new Option(entry.text,String(comparisons.length)));comparisons.push(entry)}select.append(g)}
+  group('历史版本 · 最近 20 次',versions.map((v,i)=>({item:v.doc,history:true,text:`${i===0?'上一次':`前 ${i+1} 次`} · ${shortTime(v.archived)} · ${v.doc.engine||v.doc.name}`})));
+  group('其他作品',items.filter(x=>x.id!==current.id).sort((a,b)=>b.updated-a.updated).map(v=>({item:v,text:v.name+(v.engine?' · '+v.engine:'')})));
+  if(!comparisons.length)select.add(new Option('暂无可对比的版本',''));
+  select.selectedIndex=0;compareSelection();$('compareDialog').showModal();$('compareDialog').scrollTop=0;
+ }catch(e){toast(e.message)}finally{$('history').disabled=false}
+};
+$('restoreVersion').onclick=async()=>{
+ const entry=comparisons[$('versionPick').value];if(!entry?.history||!confirm('恢复选中版本？当前内容会自动存入版本历史。'))return;
+ const old=entry.item;if(await commit([{...old,cat:cats.includes(old.cat)?old.cat:'其他',star:current.star,updated:Date.now()}])){
+  $('compareDialog').close();$('detail').close();openDetail(items.find(v=>v.id===old.id));toast('已恢复历史版本');
+ }
+};
+function showTrash(){
+ const box=$('trashList');box.replaceChildren();if(!bin.length)box.append(el('p','trashEmpty','回收站是空的'));
+ for(const item of bin){
+  const row=el('div','deletedWork'),img=el('img',''),info=el('div','trashInfo');img.src=item.cover+'?thumb=1';img.loading='lazy';img.alt='';
+  info.append(el('strong','',item.name),el('p','tiny',date(item.expires)+' 到期'));
+  const restore=el('button','ghost','恢复'),remove=el('button','danger','永久删除');
+  async function change(action){
+   if(writing)return;if(action==='purge'&&!confirm(`永久删除「${item.name}」以及全部历史版本？此操作不可撤销。`))return;
+   writing=true;restore.disabled=remove.disabled=true;
+   try{await api('save',{rev,[action]:item.id});await dbStart();showTrash();toast(action==='restore'?'作品已恢复':'已永久删除')}
+   catch(e){toast(e.message)}finally{writing=false;restore.disabled=remove.disabled=false}
+  }
+  restore.onclick=()=>change('restore');remove.onclick=()=>change('purge');row.append(img,info,restore,remove);box.append(row);
+ }
+}
+$('trash').onclick=()=>{showTrash();showDialog('trashDialog')};
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 dbStart().catch(e=>{$('alert').hidden=false;$('alert').textContent='读取失败，请刷新页面：'+e.message;$('add').disabled=true});
 </script></body></html>

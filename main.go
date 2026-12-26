@@ -70,7 +70,7 @@ func setup(path string) error {
 		return err
 	}
 	db.SetMaxOpenConns(1)
-	_, err = db.Exec(`PRAGMA busy_timeout=8000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON;` + schema)
+	_, err = db.Exec(`PRAGMA busy_timeout=8000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON;` + schema + archiveSchema)
 	return err
 }
 func main() {
@@ -81,7 +81,7 @@ func main() {
 	version := flag.Bool("version", false, "show release")
 	flag.Parse()
 	if *version {
-		fmt.Println("Prompt 1.0.0")
+		fmt.Println("Prompt 1.1.0-rc.1")
 		return
 	}
 	if *check != "" {
@@ -159,6 +159,9 @@ func checkDB(path string) error {
 func cleanup() {
 	for {
 		now := time.Now().Unix()
+		if err := expireTrash(time.Unix(now, 0)); err != nil {
+			log.Print("trash cleanup: ", err)
+		}
 		_, _ = db.Exec("DELETE FROM sessions WHERE expires<=?", now)
 		_, _ = db.Exec(`DELETE FROM media WHERE created<? AND NOT EXISTS(SELECT 1 FROM links WHERE links.owner=media.owner AND image=media.id)`, now-86400)
 		time.Sleep(time.Hour)
@@ -261,6 +264,8 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch {
+	case !post && path == "/api/history":
+		history(w, r, u)
 	case !post && path == "/api/state":
 		state(w, u)
 	case post && path == "/api/save":

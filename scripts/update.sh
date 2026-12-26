@@ -5,6 +5,8 @@ cd -- "$(dirname -- "$0")"
 [[ $EUID == 0 && -x /opt/prompt/prompt && -f /etc/systemd/system/prompt.service ]] || exit 1
 sha256sum -c SHA256SUMS
 ./prompt -version
+# Refuse to start a fresh database if the expected data path is absent.
+[[ -s /opt/prompt/data/prompt.db ]] || { echo '未找到当前数据库，已中止更新';exit 1; }
 /opt/prompt/backup.sh
 install -m 755 prompt /opt/prompt/prompt.next
 cp -p -- /opt/prompt/prompt /opt/prompt/prompt.previous

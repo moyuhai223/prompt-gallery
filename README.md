@@ -11,24 +11,37 @@
 - **浏览**：瀑布流、网格、列表，支持深色模式与手机抽屉导航。
 - **部署**：Go 单文件嵌入网页，SQLite 管理账号、作品、原图和缩略图。无需 Docker、Node.js、外部数据库或服务器端 Go 环境。
 
+## v1.1.0-rc.1 · 预览版
+
+- **版本与对比**：打开自己的作品 → 版本与对比。编辑后保留最近 20 个历史版本，可单独翻看两侧图片，在「只看不同」里对照提示词、模型、参数等字段；选择另一件作品也能并排比较。恢复旧版本会保留当前收藏状态，并把变更前的内容归档。单纯收藏不会占用历史名额。
+- **图片排序**：编辑时拖动缩略图，或用左右按钮移动。点击「设为封面」会将图片移到首位。保存后生效。
+- **回收站**：删除先移入回收站，30 天内可连同版本历史一起找回。过期后不可恢复，服务每小时清理一次。已删除的自定义分类会回退为「其他」。永久删除会同时清理未被其他作品引用的图片，不影响历史备份。
+- **升级与备份**：首次启动自动添加历史和回收站表，已有作品从下次编辑开始记录历史。保留历史图片会占用磁盘。个人 JSON 仅导出当前作品；请用整站快照保存历史和回收站。降级需同时还原旧程序和升级前快照，避免直接用旧版写入新数据库。
+
+![版本与对比](docs/compare.png)
+
+[图片排序与封面](docs/editor.png) · [手机端对比](docs/compare-mobile.png)
+
+**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
+
 ## 一键安装
 
 适用于使用 systemd 的 Debian / Ubuntu（Linux x86_64、ARM64）。在 **VPS 的 root 终端**（例如 1Panel 终端）执行：
 
 ```bash
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/latest/download/install.sh | bash
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.1.0-rc.1/install.sh | bash
 ```
 
 脚本会识别 CPU、下载固定版本的安装包、校验 SHA256、创建专用系统用户和开机自启服务。请按提示设置管理员账号和密码，**无默认密码**。已有安装不会被覆盖。管理端口只监听 `127.0.0.1:8899`，不要在防火墙放行 8899。若不想直接执行网络脚本，可以先下载到空目录，阅读后再运行：
 
 ```bash
-curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/latest/download/install.sh -o install.sh
+curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.1.0-rc.1/install.sh -o install.sh
 less install.sh
 bash install.sh --check  # 只下载、校验，不安装
 bash install.sh
 ```
 
-**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/latest) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
+**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v1.1.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
 
 ```bash
 curl -fsS http://127.0.0.1:8899/healthz   # 正常返回 prompt-ready
@@ -45,8 +58,8 @@ journalctl -u prompt -n 50 --no-pager
 ## 更新和备份
 
 ```bash
-# 从最新发行版更新，更新前会先备份
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/latest/download/install.sh | bash -s -- --update
+# 升级到 v1.1.0-rc.1 预览版，更新前会先备份
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v1.1.0-rc.1/install.sh | bash -s -- --update
 # 在线快照：也可在 1Panel 计划任务中以 root 每天运行
 bash /opt/prompt/backup.sh
 # 恢复会停服并替换整库，务必换成自己可信的快照名
@@ -63,6 +76,7 @@ bash /opt/prompt/restore.sh /opt/prompt/backups/实际快照名.db
 
 ```bash
 go mod verify
+go test ./...
 go vet ./...
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags='-s -w' -o prompt .
 # 首次运行交互读取密码，不要把真实密码写进命令行
