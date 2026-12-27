@@ -265,6 +265,60 @@ body[data-page=library]{--rail:234px}
 #galleryProgress{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 #loadMoreWorks{min-height:44px;padding:0 24px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--ink);font-size:14px;font-weight:600}
 #loadMoreWorks:hover,#loadMoreWorks:focus-visible{background:var(--wash);border-color:var(--tone);color:var(--tone)}
+/* Private prompt composer. Inputs and choices inherit the gallery's theme. */
+#templateDialog{width:min(94vw,936px);max-height:92dvh;color:var(--ink)}
+#templateDialog #templateForm{padding:0;gap:0;grid-template-columns:minmax(0,1fr)}
+#templateDialog .tplHeader{padding:19px 24px;border-bottom:1px solid var(--line);gap:10px}
+.tplHeader .row{gap:12px}.tplHeader h2{font-size:19px;letter-spacing:-.02em}.tplHeader p,.tplHint{font-size:12px;color:var(--muted);line-height:1.6}
+.tplHeader p{margin-top:1px}.tplMark{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;color:var(--tone);background:var(--wash)}.tplMark svg{width:23px;height:23px}
+.tplLayout{display:grid;grid-template-columns:minmax(0, .86fr) minmax(0, 1.14fr)}
+.tplDefinition,.tplCompose{padding:20px 24px 24px;min-width:0;overflow-wrap:anywhere}
+.tplDefinition{background:var(--panel);border-right:1px solid var(--line)}
+.tplLine,.tplTools,.tplActions,.tplManage,#tplPager,.tplInput,.tplTags,.tplLink{display:flex;align-items:center;gap:9px}
+.tplLine{justify-content:space-between;min-height:31px;flex-wrap:wrap}.tplTools{gap:14px}
+#templateDialog .tplLink,.tplEntry{font-size:13px;font-weight:550;color:var(--tone);min-height:31px;gap:5px}
+.tplLink svg{width:15px;height:15px}.tplLink:enabled:hover,.tplEntry:enabled:hover{text-decoration:underline;text-underline-offset:4px}
+#tplClear{color:var(--muted)}#templateDialog button:disabled{opacity:.45;cursor:not-allowed}
+#templateDialog label,#templateDialog summary{font-size:14px;color:var(--ink);font-weight:600;margin:0;gap:7px;line-height:1.55}
+#templateDialog h3{margin:0;color:var(--ink);font-size:15px;font-weight:650;letter-spacing:0}
+#templateDialog :is(input,textarea,select){font-size:14px;font-weight:400;line-height:1.6;border-radius:10px;background:var(--bg);border:1px solid var(--line);padding:9px 11px;width:100%;min-width:0;margin:0}
+#templateDialog #tplPick{margin-top:6px;color:var(--ink);font-weight:550}
+#tplDefinition{margin-top:18px}#tplDefinition>.tplLine{margin:15px 0 5px}#tplDefinition>summary{display:none}
+#tplBody{display:block;resize:vertical;min-height:100px}#tplDefinition>.tplHint{margin-top:8px}.tplHint code{color:var(--tone);font-size:13px}
+#tplOptions{margin-top:18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0}
+#templateDialog #tplOptions summary{font-size:13px;cursor:pointer;color:var(--secondary);padding:3px 0}#tplOptions .tplHint{margin:7px 0}
+#tplOptionFields{display:grid;gap:10px;margin:12px 0 3px}#tplOptionFields textarea{resize:vertical}
+.tplManage{margin-top:19px}.tplManage #tplDelete{margin:0 0 0 auto;font-size:13px}.tplManage .ghost{border:1px solid var(--line)}
+#templateDialog #tplVars{display:grid;grid-template-columns:minmax(0,1fr);gap:15px;margin:16px 0 20px}
+#templateDialog #tplVars:empty{display:none}.tplVar{min-width:0}.tplInput{gap:12px}.tplInput label{flex:0 0 4.2em;overflow-wrap:anywhere}
+#templateDialog .tplInput input{background:var(--panel);border-color:transparent;font-size:14px;padding:7px 10px}
+#templateDialog .tplInput input:focus{border-color:var(--focus);background:var(--bg)}
+.tplAdd{background:var(--soft);color:var(--tone);flex:none;border-radius:9px;width:35px;height:35px;display:grid;place-items:center}.tplAdd:hover{background:var(--wash)}
+.tplTags{flex-wrap:wrap;gap:6px;margin-top:8px}.tplTags:empty{display:none}
+.tplChoice{padding:6px 11px;font-size:13px;color:var(--secondary);border:1px solid var(--line);border-radius:99px;overflow-wrap:anywhere;max-width:100%;line-height:1.35}
+.tplChoice:hover{border-color:var(--tone)}.tplChoice[aria-pressed=true]{color:var(--tone);background:var(--wash);border-color:transparent;font-weight:560}
+.tplChoice[aria-pressed=true]::before{content:'✓';margin-right:5px}.tplChoice.temporary{border-style:dashed;border-color:var(--tone)}
+.tplOutput{border-radius:15px;background:var(--panel);padding:11px 16px 10px;border:1px solid var(--line);margin-top:16px}
+#tplCount{font-size:12px;color:var(--tone);font-weight:550}#tplCount[data-error=true]{color:var(--feedback)}
+#tplPreview:before{content:none}#tplPreview{margin:7px 0 12px;min-height:52px;max-height:154px;white-space:pre-wrap;overflow:auto;font-size:15px;line-height:1.75;overflow-wrap:anywhere}
+#tplPager{gap:2px}#tplPager button{width:28px;height:30px}#tplPrev svg{transform:rotate(180deg)}#tplPager svg{width:15px;height:15px}
+#templateDialog #tplResults{padding:3px 4px;background:transparent;border:0;font-size:13px;width:auto;cursor:pointer;font-variant-numeric:tabular-nums}
+.tplOutputTools{padding-top:7px;border-top:1px solid var(--line);gap:3px}.tplOutputTools .tplTools{margin-left:auto}
+.tplActions{justify-content:flex-end;flex-wrap:wrap;margin-top:18px}.tplActions button,.tplManage button{min-height:39px}
+.tplField{min-width:0;display:grid;gap:5px}.tplField .between{min-width:0;gap:6px}.tplField label{margin:0}
+#drawForm .tplField textarea,#entryForm .tplField textarea{min-width:0;width:100%;margin:0}
+@media(max-width:760px){
+ #templateDialog{width:min(96vw,560px);max-height:94dvh;border-radius:19px}
+ #templateDialog .tplHeader{padding:13px 16px}.tplHeader .row{gap:9px}.tplMark{width:37px;height:37px;border-radius:10px}.tplHeader h2{font-size:17px}
+ .tplLayout{grid-template-columns:minmax(0,1fr)}.tplDefinition,.tplCompose{padding:13px 16px 17px}
+ .tplDefinition{border-right:0;border-bottom:1px solid var(--line)}#tplDefinition{margin-top:10px}
+ #templateDialog #tplDefinition>summary{display:list-item;font-size:13px;color:var(--tone);cursor:pointer;line-height:2.2}
+ #tplDefinition[open]>summary{margin-bottom:8px}#tplDefinition:not([open])+.tplManage{display:none}
+ #templateDialog #tplVars{gap:12px;margin:12px 0 15px}.tplInput{gap:7px}.tplInput label{flex-basis:3.8em}
+ #templateDialog :is(input,textarea,select),#templateDialog .tplInput input{font-size:16px}.tplTags{gap:5px}
+ .tplChoice{padding:7px 10px}.tplOutput{padding:9px 11px}.tplOutputTools .tplTools{gap:10px}
+ .tplActions{margin-top:13px}.tplActions button{flex:1;min-height:42px}.tplTools{gap:12px}#tplPreview{font-size:14px;min-height:45px}
+}
 </style><!--shared-ui--></head><body data-page="library">
 <aside id="rail" aria-label="作品导航">
 <div class="between railtop"><div class="brand"><!--site-logo--><svg viewBox="0 0 36 36" aria-hidden="true" fill="currentColor"><rect width="36" height="36" rx="10" fill="#087660"/><path fill="#a0edce" d="m6 21 12 6 12-6v4L18 31 6 25z"/><path fill="#dcfaec" d="m6 15 12 6 12-6v4L18 25 6 19z"/><path fill="white" d="m18 5 13 6.5L18 18 5 11.5z"/></svg><span>Prompt.</span></div><button id="fold" class="ico" aria-label="收起侧栏" title="收起侧栏" data-i="panel"></button></div>
@@ -273,12 +327,13 @@ body[data-page=library]{--rail:234px}
 <button id="homeOpen" data-i="house">创作首页</button>
 <button id="all" data-i="library">全部作品<small id="total"></small></button><button id="fav" data-i="heart">我的收藏<small id="nFav"></small></button><button id="albumOpen" data-i="albums">作品专辑</button><button id="libraryOpen" data-i="folder">提示词库</button>
 <div class="railGroup">创作工具</div>
+<button id="templatesOpen" data-i="braces">提示词模板</button>
 <button id="drawOpen" data-i="spark">绘图工作室</button><button id="jobsOpen" data-i="grid">生成任务</button><button id="organizeOpen" data-i="organize">智能整理</button><button id="exploreOpen" data-i="compass">作品广场 <small>↗</small></button>
 <div class="railGroup">管理</div>
 <button id="tagOpen" data-i="label">标签管理</button><button id="statsOpen" data-i="chart">创作统计</button><button id="trash" data-i="trash">回收站<small id="nTrash"></small></button>
 </nav>
 <div class="catlabel between">作品分类<button class="ico" title="管理分类" aria-label="管理分类" id="manageCat" data-i="plus"></button></div><div id="filters"></div></div>
-<div class="railend"><div class="identity"><span id="avatarLetter" aria-hidden="true"></span><span><b id="who">个人账号</b><span id="accountRole"></span></span></div><div class="pos"><button class="ico" aria-label="更多设置" data-i="more" id="settings" aria-controls="prefs" aria-expanded="false"></button><div class="menu" id="prefs" hidden><button id="accounts" hidden>管理后台</button><button id="profileOpen">创作者资料</button><button id="socialSaves">广场收藏 ↗</button><button id="security">修改密码</button><button id="theme">深色模式</button><button id="startPage">默认打开作品库</button><button id="examples">隐藏示例作品</button><hr><button id="backup">导出作品备份</button><button id="restore">导入作品备份</button><hr><button id="logout">退出登录</button><div class="tiny" style="padding:6px 14px">Prompt · 2.2.0-rc.1</div></div></div></div></aside>
+<div class="railend"><div class="identity"><span id="avatarLetter" aria-hidden="true"></span><span><b id="who">个人账号</b><span id="accountRole"></span></span></div><div class="pos"><button class="ico" aria-label="更多设置" data-i="more" id="settings" aria-controls="prefs" aria-expanded="false"></button><div class="menu" id="prefs" hidden><button id="accounts" hidden>管理后台</button><button id="profileOpen">创作者资料</button><button id="socialSaves">广场收藏 ↗</button><button id="security">修改密码</button><button id="theme">深色模式</button><button id="startPage">默认打开作品库</button><button id="examples">隐藏示例作品</button><hr><button id="backup">导出作品备份</button><button id="restore">导入作品备份</button><hr><button id="logout">退出登录</button><div class="tiny" style="padding:6px 14px">Prompt · 2.3.0-rc.1</div></div></div></div></aside>
 <div id="veil" hidden></div>
 <main id="workspace">
 <div class="toolbar"><button id="unfold" class="ico" aria-controls="rail" aria-expanded="false" aria-label="展开侧栏" title="展开侧栏" data-i="panel"></button>
@@ -346,7 +401,7 @@ body[data-page=library]{--rail:234px}
  <button id="dockAll" data-i="library">作品库</button><button id="dockFav" data-i="heart">收藏</button>
  <button id="dockDraw" data-i="spark">绘图</button><button id="dockExplore" data-i="compass">广场</button>
 </nav></main>
-<dialog id="detail" aria-label="作品详情"><div class="detailGrid"><div class="stage"><button id="magnify" aria-label="全屏查看图片"><img id="photo" alt="作品大图"></button><div class="arrows" id="pages"><button class="ico" id="prev" aria-label="上一张" data-i="left"></button><span id="page"></span><button class="ico" id="next" aria-label="下一张" data-i="right"></button></div></div><div class="side"><div class="between"><span class="tiny" id="info"></span><div class="row"><button class="heart ico" id="love" data-i="heart" aria-label="收藏"></button><button class="ico" aria-label="关闭详情" data-i="close" data-close></button></div></div><div><h2 id="title"></h2><p id="model" class="tiny"></p><div id="markBar"><div id="markStatus"></div><button id="markOpen" class="ivText">评分与标记</button></div></div><div><h3>提示词</h3><p class="note" id="positive"></p></div><div id="extra"></div><div id="detailActions"><button id="publishWork" data-i="compass">发布到广场</button><button id="shareWork">分享作品</button><button id="imageInfo">图片信息</button><button id="cropTool">裁剪与水印</button><button id="downloadOriginal" data-i="download">下载原图</button></div><section id="relatedWorks" hidden><div class="between"><h3>相似作品</h3><span class="tiny" id="nearHint"></span></div><div id="nearPics"></div></section><button id="history" data-i="history">版本与对比<span data-i="right" style="display:flex;margin-left:auto"></span></button><div class="bottom between"><button class="danger" id="del">删除</button><div class="row"><button id="edit" class="ghost">编辑</button><button id="copy" class="primary" data-i="copy">复制提示词</button></div></div></div></div></dialog>
+<dialog id="detail" aria-label="作品详情"><div class="detailGrid"><div class="stage"><button id="magnify" aria-label="放大查看原图" title="点击查看原图"><img id="photo" alt="作品预览"><span id="previewError" class="tiny" hidden>预览不可用，点击查看原图</span></button><div class="arrows" id="pages"><button class="ico" id="prev" aria-label="上一张" data-i="left"></button><span id="page"></span><button class="ico" id="next" aria-label="下一张" data-i="right"></button></div></div><div class="side"><div class="between"><span class="tiny" id="info"></span><div class="row"><button class="heart ico" id="love" data-i="heart" aria-label="收藏"></button><button class="ico" aria-label="关闭详情" data-i="close" data-close></button></div></div><div><h2 id="title"></h2><p id="model" class="tiny"></p><div id="markBar"><div id="markStatus"></div><button id="markOpen" class="ivText">评分与标记</button></div></div><div><h3>提示词</h3><p class="note" id="positive"></p></div><div id="extra"></div><div id="detailActions"><button id="publishWork" data-i="compass">发布到广场</button><button id="shareWork">分享作品</button><button id="imageInfo">图片信息</button><button id="cropTool">裁剪与水印</button><button id="downloadOriginal" data-i="download">下载原图</button></div><section id="relatedWorks" hidden><div class="between"><h3>相似作品</h3><span class="tiny" id="nearHint"></span></div><div id="nearPics"></div></section><button id="history" data-i="history">版本与对比<span data-i="right" style="display:flex;margin-left:auto"></span></button><div class="bottom between"><button class="danger" id="del">删除</button><div class="row"><button id="edit" class="ghost">编辑</button><button id="copy" class="primary" data-i="copy">复制提示词</button></div></div></div></div></dialog>
 <dialog id="compareDialog" class="archive" aria-labelledby="compareTitle">
   <header class="between"><h2 id="compareTitle">版本与对比</h2><button class="ico" data-i="close" data-close aria-label="关闭对比"></button></header>
   <div class="compareTools"><select id="versionPick" aria-label="选择历史版本或其他作品"></select><label><input type="checkbox" id="diffOnly"> 只看不同</label></div>
@@ -359,7 +414,7 @@ body[data-page=library]{--rail:234px}
   <p class="tiny">作品和历史版本保留 30 天。恢复后会保留原有收藏状态。</p>
   <div id="trashList"></div>
 </dialog>
-<dialog id="zoom" aria-label="全屏预览"><img id="big" alt="全屏图片"><span id="lightTitle"></span><div id="lightboxTools"><button id="lightPrev" aria-label="上一张" data-i="left"></button><span id="lightPage"></span><button id="lightNext" aria-label="下一张" data-i="right"></button><button id="lightMinus" aria-label="缩小">−</button><button id="lightReset" aria-label="重置缩放">100%</button><button id="lightPlus" aria-label="放大">＋</button></div><button class="ico" data-i="close" aria-label="退出全屏" data-close></button></dialog>
+<dialog id="zoom" aria-label="全屏预览"><img id="big" alt="全屏图片"><span id="lightTitle" aria-live="polite"></span><div id="lightboxTools"><button id="lightPrev" aria-label="上一张" data-i="left"></button><span id="lightPage"></span><button id="lightNext" aria-label="下一张" data-i="right"></button><button id="lightMinus" aria-label="缩小">−</button><button id="lightReset" aria-label="重置缩放">100%</button><button id="lightPlus" aria-label="放大">＋</button></div><button class="ico" data-i="close" aria-label="退出全屏" data-close></button></dialog>
 <dialog id="editor" aria-label="作品编辑器"><form id="form"><div class="between"><h2 id="formTitle">新建作品</h2><button class="ico" type="button" aria-label="关闭编辑器" data-i="close" data-close></button></div><div class="fields"><div class="full"><button type="button" class="drop" id="drop" data-i="upload">选择或拖入效果图片<span class="tiny">第一张为封面，可拖动排序 · 最多 20 张，单张不超过 30 MB</span></button><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden id="files"><div id="strip" class="strip"></div>
 <section class="inset" id="metaInfo" hidden><div class="flow"><select id="metaSelect" aria-label="识别来源"></select><button type="button" id="metaApply">填入识别结果</button></div><div id="metaText" class="tiny"></div></section></div><label>作品名称<input id="name" placeholder="给作品起个名字" required maxlength="90"></label><label>分类<select id="cat"></select></label><div class="full"><div class="between"><div class="flow"><label for="prompt">提示词</label><button type="button" id="pickNote">提示词库</button></div><div class="flow"><button type="button" id="openTemplates">提示词模板</button><button type="button" id="helpAI">✦ AI 助手</button></div></div><label><textarea required id="prompt" rows="4" placeholder="输入生成图片时使用的提示词…" aria-label="提示词"></textarea></label></div><div class="full between"><span class="tiny">用当前提示词生成新图</span><button type="button" id="useStudio">✦ 在线生图</button></div><label class="full">使用模型（选填）<input id="engine" placeholder="输入模型名称或版本"></label><label class="full">标签（选填）<input id="tags" maxlength="180" placeholder="多个标签用逗号分隔，例如：清晨，海边"></label><details class="full" id="opts"><summary>反向提示词、参数与备注</summary><label>反向提示词<textarea id="negative" rows="2"></textarea></label><label>生成参数<input id="params" placeholder="尺寸、Seed、采样步数等"></label><label>创作备注<textarea id="memo" rows="2"></textarea></label></details></div><div class="between"><span class="tiny">仅当前账号可见</span><div class="row"><button type="button" class="ghost" data-close>取消</button><button class="primary" type="submit" id="save">保存作品</button></div></div></form></dialog>
 <dialog class="mini studio" id="statsDialog" aria-label="创作统计">
@@ -378,7 +433,7 @@ body[data-page=library]{--rail:234px}
   <div class="referenceBox"><input id="imageReference" type="file" accept="image/png,image/jpeg,image/webp" hidden>
  <button type="button" id="chooseRef"><span id="refIcon" data-i="picture"></span><img alt="参考图预览" id="refThumb" hidden><span><b id="refLabel">添加参考图</b><small id="refHint">可选 · 选择图片后使用图生图</small></span></button>
  <button type="button" id="dropRef" data-i="close" aria-label="移除参考图" hidden class="ico"></button></div>
-<label>画面描述<textarea id="drawPrompt" rows="4" required placeholder="描述主体、场景、镜头和光线…"></textarea></label>
+<div class="tplField"><div class="between"><label for="drawPrompt">画面描述</label><button id="drawTemplates" type="button" class="tplEntry">提示词模板</button></div><textarea id="drawPrompt" rows="4" required placeholder="描述主体、场景、镜头和光线…"></textarea></div>
   <div><h3>画幅</h3><div class="ratios"><button type="button" data-size="1024x1024"><i></i>方形 1:1</button><button type="button" data-size="1536x1024"><i></i>横向 3:2</button><button type="button" data-size="1024x1536"><i></i>竖向 2:3</button></div></div>
   <p class="tiny" id="drawNotice"></p><button class="primary" id="drawSend" data-i="spark">生成图片</button>
  </form><div class="drawPane"><div class="drawSurface"><div id="drawEmpty"><span data-i="picture"></span><b>在这里预览生成结果</b><p>确认保存前不会加入作品库</p></div><img id="drawImage" alt="生成预览" hidden></div><p role="status" id="drawMessage" class="tiny"></p><div id="drawActions" hidden><input id="drawName" aria-label="作品名称" maxlength="90" placeholder="作品名称"><div class="flow"><button id="drawEdit" class="ghost">带入编辑器</button><button id="drawSave" class="primary">保存到作品库</button></div></div></div></div>
@@ -388,7 +443,7 @@ body[data-page=library]{--rail:234px}
  <div class="shelf"><section class="treePane"><div class="between"><b>文件夹</b><button class="ico" id="newFolder" data-i="plus" title="新建子文件夹" aria-label="新建子文件夹"></button></div><div id="tree"></div><p class="tiny">拖动提示词或文件夹到目标目录，也可在编辑时移动。</p></section>
  <section class="notePane"><div class="between"><input type="search" id="noteSearch" aria-label="搜索提示词库" placeholder="搜索标题或正文"><button id="newNote" class="primary" data-i="plus">写提示词</button></div><div class="between"><b id="folderTitle"></b><button id="editFolder">编辑文件夹</button></div><div id="notes"></div></section></div>
 </dialog>
-<dialog id="entryDialog" class="mini" aria-label="编辑提示词库"><form id="entryForm"><div class="between"><h2 id="entryTitle"></h2><button type="button" data-close class="ico" data-i="close" aria-label="关闭编辑"></button></div><label>名称<input id="entryName" maxlength="90" required></label><label>所在文件夹<select id="entryParent"></select></label><label id="entryBodyWrap">提示词<textarea rows="7" id="entryBody" placeholder="无需上传图片即可收藏提示词"></textarea></label><label class="check" id="entryFavWrap"><input type="checkbox" id="entryFav">加入收藏</label><div class="between"><button type="button" class="danger" id="entryDelete">删除</button><button class="primary" id="entrySave">保存</button></div></form></dialog>
+<dialog id="entryDialog" class="mini" aria-label="编辑提示词库"><form id="entryForm"><div class="between"><h2 id="entryTitle"></h2><button type="button" data-close class="ico" data-i="close" aria-label="关闭编辑"></button></div><label>名称<input id="entryName" maxlength="90" required></label><label>所在文件夹<select id="entryParent"></select></label><div class="tplField" id="entryBodyWrap"><div class="between"><label for="entryBody">提示词</label><button id="entryTemplates" type="button" class="tplEntry">提示词模板</button></div><textarea rows="7" id="entryBody" placeholder="无需上传图片即可收藏提示词"></textarea></div><label class="check" id="entryFavWrap"><input type="checkbox" id="entryFav">加入收藏</label><div class="between"><button type="button" class="danger" id="entryDelete">删除</button><button class="primary" id="entrySave">保存</button></div></form></dialog>
 <dialog id="tagDialog" class="mini" aria-label="标签管理"><form id="tagForm"><div class="between"><h2>标签管理</h2><button type="button" data-close class="ico" data-i="close" aria-label="关闭标签管理"></button></div>
  <input id="tagSearch" type="search" placeholder="搜索标签" aria-label="搜索标签"><div class="tiny" id="tagCount"></div><div id="tagCloud"></div><div class="inset"><b id="tagSummary">选择标签</b><div id="tagExamples"></div></div>
  <label>目标标签<input id="tagTarget" maxlength="60" placeholder="选一个重命名，选多个合并"></label><div class="between"><button class="danger" id="tagRemove" type="button">移除所选标签</button><button class="primary" id="tagApply">重命名</button></div><p class="tiny">只处理个人作品，不删除图片。变更会生成历史版本，并使受影响的作品分享链接失效。</p></form></dialog>
@@ -411,14 +466,46 @@ body[data-page=library]{--rail:234px}
 <label class="check"><input type="checkbox" id="sharePrompt">同时分享正向提示词</label>
 <p class="tiny">仅分享作品名称和全部预览图。不会分享原图、备注或历史版本。修改作品内容、移入回收站或重新生成链接会使旧链接失效。</p>
 <button class="primary" id="makeLink">生成分享链接</button></div></form></dialog>
-<dialog id="templateDialog" class="mini" aria-label="提示词模板">
- <form id="templateForm">
-  <div class="between"><h2>提示词模板</h2><button type="button" class="ico" data-i="close" aria-label="关闭模板" data-close></button></div>
-  <select aria-label="选择模板" id="tplPick"></select>
-  <label>模板名称<input id="tplName" maxlength="40" placeholder="例如：旅行摄影" required></label>
-  <label>模板内容<textarea id="tplBody" rows="4" maxlength="6000" placeholder="{{主体}}，{{光线}}，35mm 胶片质感" required></textarea><span class="tiny">用 {{变量名}} 留出可替换的内容。变量值不会写入模板。</span></label>
-  <div id="tplVars"></div><div id="tplPreview" class="inset"></div>
-  <div class="flow"><button type="button" id="tplDelete" class="danger">删除</button><button class="ghost" id="tplSave">保存模板</button><button type="button" class="primary" id="tplUse">填入提示词</button></div>
+<dialog id="templateDialog" class="mini" aria-labelledby="tplTitle">
+ <form id="templateForm" autocomplete="off">
+  <header class="between tplHeader">
+   <div class="row"><span class="tplMark" data-i="braces"></span><div><h2 id="tplTitle">提示词模板</h2><p>只组合文字，不会自动生图</p></div></div>
+   <button type="button" class="ico" data-i="close" aria-label="关闭模板" data-close></button>
+  </header>
+  <div class="tplLayout">
+   <section class="tplDefinition" aria-label="模板设置">
+    <div class="tplLine"><label for="tplPick">选择模板</label><button id="tplNew" class="tplLink" data-i="plus" type="button">新建</button></div>
+    <select id="tplPick" aria-label="选择模板"></select>
+    <details id="tplDefinition" open>
+     <summary>编辑模板与候选词</summary>
+     <label>模板名称<input id="tplName" maxlength="40" placeholder="例如：旅行摄影" required></label>
+     <div class="tplLine"><label for="tplBody">模板内容</label><button type="button" class="tplLink" id="tplInsert" data-i="braces">插入变量</button></div>
+     <textarea id="tplBody" rows="5" maxlength="6000" placeholder="{{主体}}，{{光线}}，35mm 胶片质感" required></textarea>
+     <p class="tplHint">用 <code>{{变量名}}</code> 标记可替换的内容。同名变量只需填写一次。</p>
+     <details id="tplOptions">
+      <summary>编辑常用候选词</summary>
+      <p class="tplHint">每行一个，每个变量最多 12 个。保存模板时会一并保存。</p>
+      <div id="tplOptionFields"></div>
+     </details>
+    </details>
+    <div class="tplManage"><button type="submit" class="ghost" id="tplSave">保存模板</button><button type="button" id="tplDelete" class="danger">删除</button></div>
+   </section>
+   <section class="tplCompose" aria-label="组合提示词">
+    <div class="tplLine"><h3>变量组合</h3><div class="tplTools"><button id="tplSelectAll" class="tplLink" type="button">全选候选</button><button type="button" id="tplClear" class="tplLink">清空</button></div></div>
+    <p class="tplHint" id="tplNote">可多选，或按回车添加临时值。临时值不随模板保存。</p>
+    <div id="tplVars"></div>
+    <section class="tplOutput" aria-label="组合预览">
+     <div class="tplLine"><h3>实时预览</h3><span id="tplCount" role="status"></span></div>
+     <div id="tplPreview" tabindex="0"></div>
+     <textarea id="tplManualCopy" readonly rows="3" aria-label="手动复制提示词" hidden></textarea>
+     <div class="tplLine tplOutputTools">
+      <div id="tplPager" hidden><button type="button" id="tplPrev" class="ico" aria-label="上一条组合" data-i="arrowRight"></button><select id="tplResults" aria-label="选择组合"></select><button type="button" id="tplNext" class="ico" aria-label="下一条组合" data-i="arrowRight"></button></div>
+      <div class="tplTools"><button type="button" id="tplCopy" class="tplLink" data-i="copy">复制</button><button type="button" class="tplLink" id="tplCopyAll">复制全部</button></div>
+     </div>
+    </section>
+    <div class="tplActions"><button type="button" id="tplAppend" class="ghost">追加到末尾</button><button type="button" class="primary" id="tplUse">填入提示词</button></div>
+   </section>
+  </div>
  </form>
 </dialog>
 <dialog id="organizer" class="mini" aria-labelledby="organizeTitle">
@@ -464,7 +551,7 @@ body[data-page=library]{--rail:234px}
  <div class="jobLayout">
   <form id="jobForm">
    <div class="presetBar"><select id="drawPresets" aria-label="绘图参数预设"><option value="">选择参数预设</option></select><button id="addPreset" class="jobLink" type="button">存为预设</button><button id="deletePreset" class="jobLink" type="button" hidden>删除</button></div>
-   <label>画面描述<textarea id="jobPrompt" rows="3" placeholder="描述主体、构图、光线与风格…" maxlength="16000" required></textarea></label>
+   <div class="tplField"><div class="between"><label for="jobPrompt">画面描述</label><button id="jobTemplates" type="button" class="tplEntry">提示词模板</button></div><textarea id="jobPrompt" rows="3" placeholder="描述主体、构图、光线与风格…" maxlength="16000" required></textarea></div>
    <div><div class="between"><b>绘图模型</b><span class="tiny">最多选 3 个对比</span></div><div id="drawCompare" role="group" aria-label="选择绘图模型"></div></div>
    <div class="jobOptions"><label>画幅<select id="jobSize"><option value="1024x1024">方形 · 1:1</option><option value="1536x1024">横向 · 3:2</option><option value="1024x1536">竖向 · 2:3</option></select></label><label>每个模型<select id="drawCount"><option value="1">1 张</option><option value="2" selected>2 张</option><option value="4">4 张</option><option value="8">8 张</option></select></label></div>
    <div><input type="file" id="multiRefs" hidden multiple accept="image/jpeg,image/png,image/webp"><div id="jobRefs" class="flow"></div><button type="button" id="chooseRefs" data-i="plus">添加参考图 · 可选，最多 4 张</button></div>
@@ -599,7 +686,7 @@ body[data-page=library]{--rail:234px}
 <p class="tiny">仅支持公网 HTTPS。密钥保存在服务器本地，不回显；更换地址须重新输入。使用时会向所选服务商发送文字或预览图，可能产生费用。</p>
 <div class="between"><button type="button" class="danger" id="clearAI">删除此配置</button><button class="primary" id="saveAI">保存 AI 设置</button></div>
 </form>
-<div id="updatePane" hidden><div class="between"><div><h3>版本更新</h3><p class="tiny">当前版本 v2.2.0-rc.1</p></div><button class="primary" id="checkUpdate">检查更新</button></div>
+<div id="updatePane" hidden><div class="between"><div><h3>版本更新</h3><p class="tiny">当前版本 v2.3.0-rc.1</p></div><button class="primary" id="checkUpdate">检查更新</button></div>
 <div id="releaseResult" role="status" class="tiny">点击后从 GitHub 查询稳定版与预览版，不会自动安装。</div>
 <p class="tiny">升级前请保留整站快照，并单独保管 AI 密钥。命令需在 VPS 的 root 终端手动执行，不要降级覆盖现有数据。</p><a href="https://github.com/moyuhai223/prompt-gallery/releases" target="_blank" rel="noopener noreferrer">查看 GitHub 发布记录 ↗</a></div>
 <form id="siteForm" hidden>
@@ -635,6 +722,7 @@ Object.assign(icons,{spark:'<path d="m10 3 2.4 7.6L20 13l-7.6 2.4L10 23l-2.4-7.6
 icons.chart='<path d="M3 3v17h18M8 15V9m5 6V5m5 10v-4"/>';
 Object.assign(icons,{compass:'<circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5z"/>',albums:'<rect x="3" y="7" width="18" height="14" rx="3"/><path d="M6 3h12M4 18l5-5 4 4 3-3 4 4"/>',funnel:'<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>'});
 icons.organize='<rect x="3" y="4" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="13" y="14" width="7" height="7" rx="2"/><path d="m17 2 1.5 3.5L22 7l-3.5 1.5L17 12l-1.5-3.5L12 7l3.5-1.5z"/>';
+icons.braces='<path d="M9 3H7a2 2 0 0 0-2 2v4c0 2-1 3-3 3 2 0 3 1 3 3v4a2 2 0 0 0 2 2h2M15 3h2a2 2 0 0 1 2 2v4c0 2 1 3 3 3-2 0-3 1-3 3v4a2 2 0 0 1-2 2h-2M10 12h4"/>';
 icons.house='<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>';
 icons.arrowRight='<path d="M4 12h16m-6-6 6 6-6 6"/>';
 icons.moon='<path d="M20.8 13.3A9 9 0 0 1 10.7 3.2 9 9 0 1 0 20.8 13.3Z"/>';
@@ -891,7 +979,7 @@ const galleryLoader=(()=>{
   }
  },{rootMargin:'360px 0px'}):null;
  function cover(r,art){
-  const pic=el('img',''),key=r.images[0],src=r.demo?key:key+'?thumb=1';
+  const pic=el('img',''),key=r.images[0],src=previewSrc(key);
   pic.alt=r.name;pic.decoding='async';pic.loading='lazy';
   if(r.pos)pic.style.objectPosition=r.pos;
   const size=r.demo?r.size:coverSizes[key];
@@ -1022,7 +1110,19 @@ function closeMenus(){
  for(const id of ['sortBy','settings'])$(id).setAttribute('aria-expanded','false');
 }
 for(let [key,menu] of [['settings','prefs'],['sortBy','sortMenu']])$(key).onclick=e=>{e.stopPropagation();let open=$(menu).hidden;closeMenus();$(menu).hidden=!open;$(key).setAttribute('aria-expanded',open)};document.addEventListener('click',closeMenus);[...$('sortMenu').children].forEach((b,i)=>b.onclick=()=>{sort=i;$('sortName').textContent=b.textContent;render()});$('search').onclick=()=>{drawer(false);$('searchbox').hidden=false;$('query').focus();window.scrollTo(0,0)};$('query').oninput=()=>{if(atHome)return switchPage(false,{},$('query').value);render();window.scrollTo(0,0)};$('stop').onclick=()=>{$('query').value='';render();$('query').focus()};
-function page(delta){let imgs=current.images;index=(index+delta+imgs.length)%imgs.length;$('photo').src=imgs[index];photoTools.related();$('page').textContent=`${index+1} / ${imgs.length}`;$('pages').hidden=imgs.length<2;if($('zoom').open){$('big').src=imgs[index];lightSet()}}
+// Samples already use a bundled preview. Never change the stored media URL.
+function previewSrc(src){return src.startsWith('/media/')?src+'?thumb=1':src}
+function page(delta){
+ const imgs=current.images;
+ if(delta&&imgs.length<2)return;
+ index=(index+delta+imgs.length)%imgs.length;
+ const preview=previewSrc(imgs[index]);
+ $('previewError').hidden=true;$('photo').hidden=false;$('photo').src=preview;
+ photoTools.related();$('page').textContent=`${index+1} / ${imgs.length}`;$('pages').hidden=imgs.length<2;
+ // Turning a page, even in the lightbox, is not a request for another original.
+ if($('zoom').open){$('big').src=preview;lightSet()}
+}
+$('photo').onerror=()=>{$('photo').hidden=true;$('previewError').hidden=false};
 function openDetail(r,start=0){current=r;index=Math.max(0,start);page(0);$('info').textContent=r.cat+'　·　'+date(r.time);$('title').textContent=r.name;$('model').textContent=r.demo?'示例照片 · Unsplash（提示词为描述示范）':r.engine;$('positive').textContent=r.prompt;$('extra').replaceChildren();for(let [title,v] of [['标签',r.tags],['反向提示词',r.negative],['生成参数',r.params],['创作备注',r.memo]])if(v){let p=el('p','tiny',v);p.style.marginBottom='14px';$('extra').append(el('h3','',title),p)}$('detailActions').hidden=$('shareWork').hidden=$('history').hidden=$('del').hidden=!!r.demo;$('edit').textContent=r.demo?'用作模板':'编辑';press($('love'),liked(r));photoTools.showMark();if(!$('detail').open)$('detail').showModal();$('detail').scrollTop=document.querySelector('.side').scrollTop=0}
 $('love').onclick=()=>like(current);$('prev').onclick=()=>page(-1);$('next').onclick=()=>page(1);$('magnify').onclick=()=>{$('big').src=current.images[index];$('zoom').showModal();lightSet()};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(current.prompt);toast('提示词已复制')}catch{let s=getSelection();s.selectAllChildren($('positive'));toast('已选中，请按 Ctrl+C 复制')}};
 $('del').onclick=async()=>{if(confirm('将这件作品移入回收站？30 天内可以恢复。')&&await commit([],[current.id])){$('detail').close();toast('已移入回收站，30 天内可恢复')}};
@@ -1043,7 +1143,7 @@ function thumbs(){
  syncMetadata();$('strip').replaceChildren();dragFrom=-1;
  draft.forEach((src,i)=>{
   const tile=el('div','thumb'),img=el('img',''),tools=el('div','thumbTools');
-  tile.draggable=true;img.draggable=false;img.src=src.startsWith('/media/')?src+'?thumb=1':src;img.alt='预览 '+(i+1);
+  tile.draggable=true;img.draggable=false;img.src=previewSrc(src);img.alt='预览 '+(i+1);
   function control(parent,cls,title,symbol,act,disabled=false){
    const b=el('button',cls);b.type='button';b.title=title;b.setAttribute('aria-label',title);b.disabled=disabled;
    if(symbol)b.innerHTML=icon(symbol);else b.textContent=i?'设为封面':'封面';
@@ -1167,47 +1267,202 @@ $('metaApply').onclick=()=>{
 };
 $('editor').addEventListener('close',()=>{detected.clear();draft=[];syncMetadata()});
 
-// Templates live in the signed-in user's revision-checked preferences.
-const builtins=[{name:'旅行摄影',body:'{{主体}}，{{光线}}，低机位，35mm 胶片摄影，自然色彩，细腻颗粒。'},{name:'产品海报',body:'{{产品}}，{{背景}}，柔和的侧光，{{主色}}色调，画面上方留白，商业静物摄影。'}];
-const placeholder=/\{\{\s*([^{}\n]{1,32}?)\s*\}\}/g;
-function templateList(selected){
- const pick=$('tplPick');pick.replaceChildren(new Option('＋ 新建模板','new'));
- prefs.templates.forEach((t,i)=>pick.add(new Option(t.name,String(i))));
- builtins.forEach((t,i)=>pick.add(new Option('示例 · '+t.name,'s'+i)));
- pick.value=selected;loadTemplate();
-}
-function loadTemplate(){
- const id=val('tplPick'),sample=id.startsWith('s');
- const t=sample?builtins[Number(id.slice(1))]:prefs.templates[id];
- $('tplName').value=t?.name||'';$('tplBody').value=t?.body||val('prompt');
- $('tplDelete').hidden=!t||sample;$('tplSave').textContent=t&&!sample?'保存修改':'保存模板';
- $('tplVars').replaceChildren();templateInputs();
-}
-function variables(){return new Map([...$('tplVars').querySelectorAll('input')].map(n=>[n.dataset.key,n.value.trim()]))}
-function templateInputs(){
- const values=variables(),root=$('tplVars');root.replaceChildren();
- const keys=new Set([...val('tplBody').matchAll(placeholder)].map(m=>m[1].trim()).filter(Boolean));
- for(const key of keys){const label=el('label','',key),input=el('input','');input.dataset.key=key;input.maxLength=300;input.placeholder='填写'+key;input.value=values.get(key)||'';input.oninput=previewTemplate;label.append(input);root.append(label)}
- previewTemplate();
-}
-function previewTemplate(){const values=variables();$('tplPreview').textContent=val('tplBody').replace(placeholder,(m,k)=>values.get(k.trim())||m)}
-$('tplBody').oninput=templateInputs;$('tplPick').onchange=loadTemplate;
-$('openTemplates').onclick=()=>{templateList(prefs.templates.length?'0':val('prompt')?'new':'s0');showDialog('templateDialog')};
-$('templateForm').onsubmit=async e=>{
- e.preventDefault();const name=val('tplName'),body=val('tplBody'),list=[...prefs.templates],at=Number(val('tplPick'));
- if(!name||!body||body.length>6000)return toast('请填写名称和内容，内容最多 6000 字');
- if(list.some((t,i)=>i!==at&&t.name===name))return toast('已有同名模板');
- const pos=Number.isInteger(at)?at:list.length;list[pos]={name,body};
- if(list.length>40||new Blob([JSON.stringify(list)]).size>48000)return toast('最多 40 个模板，总容量 48 KB');
- if(await update({templates:list})){const old=variables();templateList(String(pos));for(const n of $('tplVars').querySelectorAll('input'))n.value=old.get(n.dataset.key)||'';previewTemplate();toast('模板已保存')}
-};
-$('tplDelete').onclick=async()=>{const i=Number(val('tplPick'));if(Number.isInteger(i)&&confirm('删除此模板？已保存的作品不受影响。')&&await update({templates:prefs.templates.filter((_,j)=>i!==j)}))templateList('new')};
-$('tplUse').onclick=()=>{
- const missing=[...$('tplVars').querySelectorAll('input')].find(n=>!n.value.trim());if(missing){missing.focus();return toast('请先填好模板变量')}
- const next=$('tplPreview').textContent;if(!next)return toast('请输入模板内容');
- if(val('prompt')&&val('prompt')!==next&&!confirm('用模板替换当前提示词？'))return;
- $('prompt').value=next;$('templateDialog').close();$('prompt').focus();
-};
+// Only explicit definitions go into the signed-in user's revision-checked preferences.
+// No prompts are submitted to a provider or a drawing queue by this dialog.
+(() => {
+ const tpl=promptTemplates,dialog=$('templateDialog'),pick=$('tplPick'),body=$('tplBody');
+ const narrow=matchMedia('(max-width:760px)');
+ let target=null,fields=new Map(),results=[],position=0,session=0;
+ const manual=$('tplManualCopy');
+ function clearCopy(){manual.value='';manual.hidden=true}
+ const button=(text,cls,action)=>{
+  const b=el('button',cls,text);b.type='button';b.onclick=action;return b;
+ };
+ function selectResult(index){
+  if(!results.length)return;
+  clearCopy();position=(index+results.length)%results.length;
+  $('tplResults').value=String(position);
+  $('tplPreview').textContent=results[position];$('tplPreview').scrollTop=0;
+ }
+ function preview(){
+  const chosen=new Map();
+  for(const [key,f] of fields){
+   const values=f.candidates.filter(v=>f.selected.has(v));
+   chosen.set(key,[...values,...f.extra,f.input.value]);
+  }
+  const out=tpl.combine(body.value.trim(),chosen),status=$('tplCount');
+  const invalid=[...fields.values()].some(f=>f.candidates.length>12||f.candidates.some(v=>v.length>300));
+  if(invalid)out.results=[];
+  clearCopy();results=out.results;position=0;
+  status.dataset.error=String(invalid||out.overflow);
+  status.textContent=invalid?'每个变量最多 12 个候选，每项最多 300 字':out.overflow?`组合超过 ${tpl.limit} 条，请减少选项`:out.missing.length?
+   `还有 ${out.missing.length} 个变量待填`:results.length?`共 ${results.length} 条`:'请输入模板内容';
+  $('tplResults').replaceChildren(...results.map((_,i)=>new Option(`${i+1} / ${results.length}`,String(i))));
+  $('tplPager').hidden=$('tplCopyAll').hidden=results.length<2;
+  $('tplPreview').textContent=out.preview||'输入模板内容后，在这里预览提示词。';
+  $('tplUse').disabled=$('tplAppend').disabled=$('tplCopy').disabled=!results.length;
+  if(results.length)selectResult(0);
+ }
+ function paintChoices(f){
+  f.tags.replaceChildren();
+  for(const text of f.candidates.slice(0,12)){
+   const chip=button(text,'tplChoice',()=>{
+    if(f.selected.has(text))f.selected.delete(text);else f.selected.add(text);
+    press(chip,f.selected.has(text));preview();
+   });
+   press(chip,f.selected.has(text));f.tags.append(chip);
+  }
+  for(const text of f.extra){
+   const chip=button(text+' ×','tplChoice temporary',()=>{
+    f.extra.delete(text);paintChoices(f);preview();f.input.focus();
+   });
+   chip.setAttribute('aria-label','移除临时值：'+text);press(chip,true);f.tags.append(chip);
+  }
+ }
+ function updateTools(){
+  $('tplOptions').hidden=$('tplClear').hidden=!fields.size;
+  $('tplSelectAll').hidden=![...fields.values()].some(f=>f.candidates.length);
+  $('tplNote').textContent=fields.size?'可多选，或按回车添加临时值。临时值不随模板保存。':'在模板中插入变量，即可组合多条提示词。';
+ }
+ function makeField(key,index,candidates){
+  const row=el('div','tplVar'),line=el('div','tplInput'),label=el('label','',key);
+  const input=el('input',''),tags=el('div','tplTags'),editor=el('textarea','');
+  const f={row,input,tags,editor,candidates,selected:new Set(),extra:new Set()};
+  input.id='tplField'+index;label.htmlFor=input.id;input.maxLength=300;input.placeholder='输入'+key;input.oninput=preview;
+  function addValue(){
+   const value=input.value.trim();
+   if(value){
+    if(f.candidates.includes(value))f.selected.add(value);
+    else if(f.extra.size>=tpl.limit)return toast('每个变量最多添加 24 个临时值');
+    else f.extra.add(value);
+    input.value='';paintChoices(f);preview();
+   }
+   input.focus();
+  }
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addValue()}};
+  const add=button('','tplAdd',addValue);add.innerHTML=icon('plus');add.setAttribute('aria-label','添加临时值：'+key);add.title='添加临时值';
+  line.append(label,input,add);row.append(line,tags);
+  editor.rows=2;editor.maxLength=3612;editor.value=candidates.join('\n');editor.placeholder='每行一个候选词';
+  editor.oninput=()=>{
+   f.candidates=tpl.unique(editor.value.split('\n'));
+   f.selected=new Set(f.candidates.filter(v=>f.selected.has(v)));
+   paintChoices(f);updateTools();preview();
+  };
+  const caption=el('label','',key);caption.append(editor);f.caption=caption;
+  paintChoices(f);return f;
+ }
+ function syncFields(options=new Map()){
+  const keys=tpl.keys(body.value);
+  if(keys.length===fields.size&&keys.every((key,i)=>fields.get(key)?.input.id==='tplField'+i)){
+   updateTools();preview();return;
+  }
+  const next=new Map();
+  keys.forEach((key,i)=>{
+   const f=fields.get(key)||makeField(key,i,options.get(key)||[]);
+   f.input.id='tplField'+i;f.row.querySelector('label').htmlFor=f.input.id;next.set(key,f);
+  });
+  fields=next;
+  $('tplVars').replaceChildren(...Array.from(fields.values(),f=>f.row));
+  $('tplOptionFields').replaceChildren(...Array.from(fields.values(),f=>f.caption));
+  updateTools();preview();
+ }
+ function templateList(selected){
+  pick.replaceChildren(new Option('＋ 新建模板','new'));
+  prefs.templates.forEach((t,i)=>pick.add(new Option(t.name,String(i))));
+  tpl.builtins.forEach((t,i)=>pick.add(new Option('示例 · '+t.name,'s'+i)));
+  pick.value=selected;
+ }
+ function loadTemplate(){
+  const id=pick.value,sample=id.startsWith('s');
+  const t=sample?tpl.builtins[Number(id.slice(1))]:prefs.templates[id];
+  $('tplName').value=t?.name||'';body.value=t?.body??target?.value.trim()??'';
+  $('tplDelete').hidden=!t||sample;$('tplSave').textContent=t&&!sample?'保存修改':'保存模板';
+  $('tplOptions').open=false;$('tplDefinition').open=!narrow.matches||!t;
+  fields.clear();$('tplVars').replaceChildren();$('tplOptionFields').replaceChildren();
+  syncFields(tpl.optionsFor(t));dialog.scrollTop=0;
+ }
+ function open(id){
+  const input=id?$(id):null;
+  if(input?.disabled)return toast('请等待当前操作结束');
+  target=input;session++;
+  templateList(prefs.templates.length?'0':input?.value.trim()?'new':'s0');
+  $('tplAppend').hidden=!input?.value.trim();
+  $('tplUse').textContent=!input?'新建作品':id==='drawPrompt'||id==='jobPrompt'?'填入画面描述':'填入提示词';
+  loadTemplate();showDialog('templateDialog');dialog.scrollTop=0;
+ }
+ for(const [trigger,id] of Object.entries({openTemplates:'prompt',templatesOpen:null,drawTemplates:'drawPrompt',jobTemplates:'jobPrompt',entryTemplates:'entryBody'})){
+  $(trigger).onclick=()=>open(id);
+ }
+ narrow.addEventListener('change',()=>{if(!narrow.matches)$('tplDefinition').open=true});
+ dialog.addEventListener('close',()=>{
+  if(dialog.open)return;
+  session++;fields.clear();target=null;results=[];clearCopy();
+  for(const id of ['tplVars','tplOptionFields','tplPreview','tplResults'])$(id).replaceChildren();
+  $('templateForm').reset();
+ });
+ pick.onchange=loadTemplate;body.oninput=()=>syncFields();
+ $('tplNew').onclick=()=>{pick.value='new';loadTemplate();$('tplName').focus()};
+ $('tplInsert').onclick=()=>{
+  const start=body.selectionStart,end=body.selectionEnd,key=body.value.slice(start,end).trim()||'变量名';
+  if(key.length>32||/[{}\n\r]/.test(key))return toast('变量名最多 32 字，不含花括号或换行');
+  if(body.value.length-(end-start)+key.length+4>body.maxLength)return toast('模板内容最多 6000 字');
+  body.setRangeText('{{'+key+'}}',start,end,'end');body.focus();body.setSelectionRange(start+2,start+2+key.length);syncFields();
+ };
+ $('tplSelectAll').onclick=()=>{
+  for(const f of fields.values()){f.selected=new Set(f.candidates);paintChoices(f)}preview();
+ };
+ $('tplClear').onclick=()=>{
+  for(const f of fields.values()){f.selected.clear();f.extra.clear();f.input.value='';paintChoices(f)}preview();
+ };
+ $('tplPrev').onclick=()=>selectResult(position-1);$('tplNext').onclick=()=>selectResult(position+1);
+ $('tplResults').onchange=e=>selectResult(Number(e.target.value));
+ async function copy(all){
+  if(!results.length)return;
+  const text=all?results.join('\n\n'):results[position],ticket=session;
+  try{await navigator.clipboard.writeText(text);if(ticket===session)toast(all?'已复制全部组合':'已复制当前提示词')}
+  catch{
+   if(ticket!==session)return;
+   manual.hidden=false;manual.value=text;manual.focus();manual.select();
+   toast('已选中文字，请手动复制');
+  }
+ }
+ $('tplCopy').onclick=()=>copy(false);$('tplCopyAll').onclick=()=>copy(true);
+ function apply(append){
+  if(!results.length||target?.disabled)return;
+  const input=target,next=results[position],current=input?.value||'';
+  const output=append&&current.trim()?current.trimEnd()+'\n'+next:next;
+  if(['drawPrompt','jobPrompt'].includes(input?.id)&&new Blob([output]).size>16000)return toast('画面描述不能超过 16000 字节，请精简后再填入');
+  if(input?.id==='entryBody'&&new Blob([output]).size>64000)return toast('提示词库正文不能超过 64000 字节');
+  if(!append&&current.trim()&&current.trim()!==next&&!confirm('用模板替换当前提示词？'))return;
+  dialog.close();if(!input)editor();
+  const dest=input||$('prompt');dest.value=output;dest.dispatchEvent(new Event('input',{bubbles:true}));dest.focus();
+ }
+ $('tplUse').onclick=()=>apply(false);$('tplAppend').onclick=()=>apply(true);
+ async function saveList(templates){
+  if(writing)return toast('上次保存尚未完成，请稍后再试');
+  const controls=[pick,$('tplNew'),$('tplSave'),$('tplDelete')];
+  for(const control of controls)control.disabled=true;
+  try{return await update({templates})}
+  finally{for(const control of controls)control.disabled=false}
+ }
+ $('templateForm').onsubmit=async e=>{
+  e.preventDefault();const name=val('tplName'),text=body.value.trim(),list=[...prefs.templates],at=Number(pick.value),ticket=session;
+  if(!name||!text||text.length>6000)return toast('请填写名称和内容，内容最多 6000 字');
+  if(list.some((t,i)=>i!==at&&t.name===name))return toast('已有同名模板');
+  const pos=Number.isInteger(at)?at:list.length;
+  try{list[pos]=tpl.record(name,text,new Map(Array.from(fields,([key,f])=>[key,f.candidates])))}
+  catch(err){$('tplOptions').open=true;return toast(err.message)}
+  if(list.length>40||new Blob([JSON.stringify(list)]).size>48000)return toast('最多 40 个模板，总容量 48 KB');
+  if(await saveList(list)&&ticket===session){
+   templateList(String(pos));$('tplDelete').hidden=false;$('tplSave').textContent='保存修改';toast('模板已保存');
+  }
+ };
+ $('tplDelete').onclick=async()=>{
+  const i=Number(pick.value),ticket=session;
+  if(!Number.isInteger(i)||!confirm('删除此模板？已保存的作品不受影响。'))return;
+  if(await saveList(prefs.templates.filter((_,j)=>i!==j))&&ticket===session){templateList('new');loadTemplate()}
+ };
+})();
 
 // Restrict every operation to the filtered, visible account-owned work IDs.
 let selecting=false,visibleWorks=[];const picked=new Set();
@@ -1386,7 +1641,7 @@ function drawControls(){
  const choice=drawChoices[Number(val('drawProfile'))];
  $('drawNotice').textContent=choice?`发送至 ${choice.host} · ${choice.drawing}。每次请求 1 张，${choice.price?'预估 ¥'+(choice.price/100).toFixed(2):'未定价，可能产生费用'}。`:'请先在「管理后台 → AI 接口」启用绘图模型并为当前账号授权。';
  $('drawSend').disabled=!choice||drawing||referenceBusy;$('chooseRef').disabled=$('dropRef').disabled=referenceBusy||drawing;if(referenceJPEG&&choice)$('drawNotice').textContent+=' 将发送提示词和参考图预览，需支持 /images/edits。';$('drawSend').lastChild.textContent=drawing?'生成中…':'生成图片';
- for(const el of $('drawForm').querySelectorAll('select,textarea,[data-size]'))el.disabled=drawing;
+ for(const el of $('drawForm').querySelectorAll('select,textarea,[data-size],#drawTemplates'))el.disabled=drawing;
  for(const b of document.querySelectorAll('[data-size]'))press(b,b.dataset.size===drawSize);
 }
 $('drawProfile').onchange=drawControls;
@@ -1508,15 +1763,26 @@ let lightScale=1,panX=0,panY=0,lightDrag=null;
 function paintLight(){
  const el=$('big'),dx=el.clientWidth*(lightScale-1)/2,dy=el.clientHeight*(lightScale-1)/2;
  panX=Math.max(-dx,Math.min(dx,panX));panY=Math.max(-dy,Math.min(dy,panY));el.style.transform=`translate(${panX}px,${panY}px) scale(${lightScale})`;el.style.cursor=lightScale>1?'grab':'zoom-in';
- $('lightReset').textContent=Math.round(lightScale*100)+'%';$('lightTitle').textContent=current.name;$('lightPage').textContent=`${index+1} / ${current.images.length}`;$('lightPrev').hidden=$('lightNext').hidden=current.images.length===1;
+ $('lightReset').textContent=Math.round(lightScale*100)+'%';$('lightTitle').textContent=(isLightPreview()?'预览 · 点击图片查看原图　':'')+current.name;$('lightPage').textContent=`${index+1} / ${current.images.length}`;$('lightPrev').hidden=$('lightNext').hidden=current.images.length===1;
 }
-function lightSet(n=1){lightScale=Math.max(1,Math.min(5,n));if(lightScale===1)panX=panY=0;paintLight()}
+function isLightPreview(){return $('big').getAttribute('src')!==current.images[index]}
+function lightSet(n=1){
+ if(n>1&&isLightPreview())$('big').src=current.images[index];
+ lightScale=Math.max(1,Math.min(5,n));if(lightScale===1)panX=panY=0;paintLight();
+}
+$('big').onerror=()=>{
+ if(!$('zoom').open)return;
+ const src=current.images[index];
+ if(!isLightPreview()&&src!==previewSrc(src)){
+  $('big').src=previewSrc(src);lightSet();toast('原图加载失败，请点击图片重试');
+ }else $('lightTitle').textContent='预览不可用，点击图片查看原图';
+};
 $('lightPrev').onclick=()=>page(-1);$('lightNext').onclick=()=>page(1);$('lightPlus').onclick=()=>lightSet(lightScale+.5);$('lightMinus').onclick=()=>lightSet(lightScale-.5);$('lightReset').onclick=()=>lightSet();
 $('big').ondragstart=()=>false;$('big').onwheel=e=>{e.preventDefault();lightSet(lightScale+(e.deltaY<0?.25:-.25))};
 $('big').onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;lightDrag={x:e.clientX,y:e.clientY,a:panX,b:panY};$('big').setPointerCapture(e.pointerId)};
 $('big').onpointermove=e=>{if(lightDrag&&e.isPrimary&&lightScale>1){panX=lightDrag.a+e.clientX-lightDrag.x;panY=lightDrag.b+e.clientY-lightDrag.y;paintLight()}};
 $('big').onpointerup=e=>{if(!lightDrag||!e.isPrimary)return;const x=e.clientX-lightDrag.x,y=e.clientY-lightDrag.y;lightDrag=null;if(Math.abs(x)+Math.abs(y)<6)lightSet(lightScale>1?1:2);else if(lightScale===1&&Math.abs(x)>50&&Math.abs(x)>Math.abs(y))page(x>0?-1:1)};
-$('big').onpointercancel=()=>lightDrag=null;$('zoom').addEventListener('close',()=>{lightDrag=null;$('big').removeAttribute('src')});
+$('big').onpointercancel=()=>lightDrag=null;$('zoom').addEventListener('close',()=>{if(!$('zoom').open){lightDrag=null;$('big').removeAttribute('src')}});
 $('zoom').onkeydown=e=>{if(['+','=','-','0'].includes(e.key)){e.preventDefault();lightSet(e.key==='0'?1:lightScale+(e.key==='-'?-.5:.5))}};
 
 // Local, opt-in reference. A change never sends a network request.

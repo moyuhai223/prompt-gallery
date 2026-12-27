@@ -69,16 +69,19 @@ func TestSharedInterfaceAndSiteName(t *testing.T) {
 	}
 }
 
-func TestDashboardRequiresLogin(t *testing.T) {
+func TestDashboardAndTemplatesRequireLogin(t *testing.T) {
 	archiveSetup(t)
 	if bytes.Count(home, []byte(`id="dashboardHome"`)) != 1 || !bytes.Contains(dashboardJS, []byte(`const dashboard =`)) {
 		t.Fatal("missing dashboard shell or private module")
 	}
+	if bytes.Count(home, []byte(`id="templateDialog"`)) != 1 || !bytes.Contains(templatesJS, []byte(`const promptTemplates =`)) {
+		t.Fatal("missing prompt composer or private module")
+	}
 	for _, path := range []string{"/", "/app.js", "/explore/", "/explore.js", "/share/", "/share.js"} {
 		w := httptest.NewRecorder()
 		serve(w, httptest.NewRequest("GET", path, nil))
-		if w.Code != 200 || strings.Contains(w.Body.String(), "dashboardHome") || bytes.Contains(w.Body.Bytes(), dashboardJS) {
-			t.Errorf("unexpected response or private dashboard at %s: %d", path, w.Code)
+		if w.Code != 200 || strings.Contains(w.Body.String(), "dashboardHome") || bytes.Contains(w.Body.Bytes(), dashboardJS) || strings.Contains(w.Body.String(), "tplSelectAll") || bytes.Contains(w.Body.Bytes(), templatesJS) {
+			t.Errorf("unexpected response or private interface at %s: %d", path, w.Code)
 		}
 	}
 }
@@ -103,6 +106,9 @@ func TestSamplePhotosAreSeparateAndPrivate(t *testing.T) {
 		return w
 	}
 	script := get("/app.js", true, 200).Body.Bytes()
+	if !bytes.Contains(script, templatesJS) || !bytes.Contains(script, []byte(`tplSelectAll`)) {
+		t.Fatal("signed-in script lacks template controls")
+	}
 	if bytes.Contains(script, []byte("data:image/webp;base64,UklGR")) || len(script) > 300<<10 {
 		t.Fatalf("unexpected embedded photos or large script: %d bytes", len(script))
 	}

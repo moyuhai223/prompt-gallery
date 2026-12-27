@@ -11,17 +11,39 @@
 - **浏览**：瀑布流、网格、列表，支持缩略图按需加载、分批浏览、深色模式、卡片复制和手机底部导航。
 - **部署**：Go 单文件嵌入网页，SQLite 管理账号、作品及媒体，原图可选私有对象存储。无需 Docker、Node.js、外部数据库或服务器端 Go 环境。
 
-## v2.2.0-rc.1 · 预览版
+## v2.3.0-rc.1 · 预览版
+
+### 翻图看预览，放大才读原图
+
+打开作品详情时，主图使用现有的缩略图（长边最多 720 像素），不预取相邻原图。点图片放大，只加载当前这一张原图。
+
+- 用左右按钮、方向键或全屏滑动翻图，下一张仍是缩略图。全屏下看到「预览」提示时，点图或使用放大控件即可查看这一张的原图。退出全屏回到当前页的缩略图。
+- 缩略图读取失败时，可手动点开原图，不会自动下载大图。下载原图、图片信息、裁剪与水印仍使用原始文件。内置示例继续使用随程序提供的示例照片。
+- 本地 Chrome 关闭缓存，分别在 1440 × 960 和 390 × 844 的视口测试同一组三张 1800 像素高的图片。打开详情并翻页 5 次，放大前的原图请求从 6 次降到 0 次；放大第 2 张只请求第 2 张，翻到第 3 张不再请求原图。实际请求数会受缓存和操作影响。
+
+[作品详情](docs/viewer-desktop.png) · [手机详情](docs/viewer-mobile.png) · [全屏翻图](docs/viewer-swipe.png)
+
+### 用变量组合提示词
+
+打开 **提示词模板 → 示例 · 旅行摄影 → 全选候选**，用 3 个主体和 2 种光线预览 6 条提示词。支持逐条查看、复制一条或全部，填入或追加当前结果。这里只组合文字，不会自动提交绘图任务。
+
+- 在作品编辑器、提示词库、绘图工作室和批量绘图中均可调用模板。用 `{{主体}}` 插入变量，同名变量只填一次。
+- 每个变量最多保存 12 个候选词，每次最多组合 24 条；超出时请减少勾选。候选词跟随模板保存，临时输入与本次选择不随模板保存。原有模板可以继续使用。
+- 从 v2.2 升级无需调整数据库、对象存储或 1Panel 反向代理。
+
+[电脑端](docs/template-composer.png) · [手机端](docs/template-phone.png) · [深色模式](docs/template-dark.png) · [编辑候选词](docs/template-options.png) · [绘图工作室](docs/template-drawing.png)
+
+## v2.2 功能
 
 打开大图库时，先显示前 36 件作品。滚动到末尾可看到已显示件数，点 **加载更多** 继续，每次最多追加 36 件。键盘用户也可以按 Enter 继续浏览。
 
-- **按需加载图片**：靠近可视区域才请求缩略图，打开详情再读原图。浏览器不支持可视区域检测时，回退到原生图片懒加载。9 张示例照片不再随脚本下载，隐藏示例时不会请求它们。
+- **按需加载图片**：靠近可视区域才请求缩略图。自 v2.3 起，打开详情也使用缩略图，放大才读原图。浏览器不支持可视区域检测时，回退到原生图片懒加载。9 张示例照片不再随脚本下载，隐藏示例时不会请求它们。
 - **瀑布流预留位置**：按缩略图尺寸占位，追加作品时复用已有列高。缩略图读取失败会显示「预览不可用」，仍可打开详情。
 - **搜索和全选仍覆盖全部匹配作品**：可直接搜到尚未显示的作品。执行批量操作前，请核对「已选」件数。切换筛选或排序从第一批开始，收藏或切换视图保留已展开的数量。
 
 本地 Chrome 对照测试：390 × 844 视口，240 件测试作品、48 个不同的封面地址、隐藏示例，直接进入作品库。与 v2.1.0-rc.1 相比，首次创建的卡片从 240 张降至 36 张，滚动前的缩略图请求从 20 次降至 9 次；两次都显示了可见的 7 张图片，没有请求原图。登录后的 `/app.js` 解压后从 1,269,901 字节降至 171,035 字节。请求数会随浏览器、视口和图片比例变化，不代表整站加载时间或流量降幅。
 
-本次只分批显示卡片和加载图片。作品文字和筛选信息仍一次读取，接口新增封面尺寸。本版无需迁移数据库或更改 1Panel 反向代理。截图为测试账号，照片来源见 PHOTOS.md。
+v2.2 只分批显示卡片和加载图片。作品文字和筛选信息仍一次读取，接口新增封面尺寸。本版无需迁移数据库或更改 1Panel 反向代理。截图为测试账号，照片来源见 PHOTOS.md。
 
 [手机作品库](docs/perf-phone.png) · [桌面作品库](docs/perf-desktop.png)
 
@@ -219,7 +241,7 @@
 ## v1.2 功能
 
 - **识别图片参数**：新建或编辑作品时添加 PNG 原图。可读取常见的 WebUI `parameters` 与 ComfyUI `prompt`（直接连接文本编码器的 KSampler / KSamplerAdvanced）。选择图片并点「填入识别结果」，核对提示词、反向提示词、模型与采样参数后再保存。不会猜测已被擦除的参数，复杂节点图可能只读到部分字段。仅在浏览器本地解析，保存作品时仍会上传含原始元数据的原图到自己的服务器。
-- **提示词模板**：编辑器 → 提示词模板。试试 `{{主体}}，{{光线}}，35mm 胶片`；同名变量只需填一次。模板按账号保存，最多 40 个、合计 48 KB。填入的变量值只用于这次创作，不随模板保存。
+- **提示词模板**：编辑器 → 提示词模板。试试 `{{主体}}，{{光线}}，35mm 胶片`；同名变量只需填一次。模板按账号保存，最多 40 个、合计 48 KB。手动填入的临时值只用于这次创作。如需复用，请编辑候选词后保存模板。
 - **批量管理**：有自己的作品后，点「多选」，可批量改分类、追加去重标签、收藏或取消收藏、移入回收站。全选只作用于当前搜索与分类结果，不包括示例。缩小范围时会取消选中已隐藏的作品。
 - **管理后台**：管理员点击左下角「… → 管理后台」，管理账号、查看各账号媒体占用、设置网站名称及 Logo。用量是原图和缩略图的字节数，不是 VPS 磁盘总用量。名称与图标会公开显示在登录页，不要放入私人信息。普通用户无法访问管理接口。
 
@@ -238,26 +260,26 @@
 
 [图片排序与封面](docs/editor.png) · [手机端对比](docs/compare-mobile.png)
 
-**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1、v1.4.0-rc.1、v1.5.0-rc.1、v1.6.0-rc.1、v1.7.0-rc.1、v1.8.0-rc.1、v1.9.0-rc.1、v2.0.0-rc.1 或 v2.1.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
+**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1、v1.4.0-rc.1、v1.5.0-rc.1、v1.6.0-rc.1、v1.7.0-rc.1、v1.8.0-rc.1、v1.9.0-rc.1、v2.0.0-rc.1、v2.1.0-rc.1 或 v2.2.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
 
 ## 一键安装
 
 适用于使用 systemd 的 Debian / Ubuntu（Linux x86_64、ARM64）。在 **VPS 的 root 终端**（例如 1Panel 终端）执行：
 
 ```bash
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.2.0-rc.1/install.sh | bash
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.3.0-rc.1/install.sh | bash
 ```
 
 脚本会识别 CPU、下载固定版本的安装包、校验 SHA256、创建专用系统用户和开机自启服务。请按提示设置管理员账号和密码，**无默认密码**。已有安装不会被覆盖。管理端口只监听 `127.0.0.1:8899`，不要在防火墙放行 8899。若不想直接执行网络脚本，可以先下载到空目录，阅读后再运行：
 
 ```bash
-curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.2.0-rc.1/install.sh -o install.sh
+curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.3.0-rc.1/install.sh -o install.sh
 less install.sh
 bash install.sh --check  # 只下载、校验，不安装
 bash install.sh
 ```
 
-**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v2.2.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
+**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v2.3.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
 
 ```bash
 curl -fsS http://127.0.0.1:8899/healthz   # 正常返回 prompt-ready
@@ -274,8 +296,8 @@ journalctl -u prompt -n 50 --no-pager
 ## 更新和备份
 
 ```bash
-# 升级到 v2.2.0-rc.1 预览版，更新前会先备份
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.2.0-rc.1/install.sh | bash -s -- --update
+# 升级到 v2.3.0-rc.1 预览版，更新前会先备份
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.3.0-rc.1/install.sh | bash -s -- --update
 # 在线快照：也可在 1Panel 计划任务中以 root 每天运行
 bash /opt/prompt/backup.sh
 # 恢复会停服并替换整库，务必换成自己可信的快照名
@@ -294,8 +316,8 @@ bash /opt/prompt/restore.sh /opt/prompt/backups/实际快照名.db
 go mod verify
 go test ./...
 go vet ./...
-# 可选：仅运行 PNG 解析和首页统计测试需要 Node 22+
-node --test metadata.test.cjs dashboard.test.cjs
+# 可选：仅运行 PNG 解析、首页统计和模板测试需要 Node 22+
+node --test metadata.test.cjs dashboard.test.cjs templates.test.cjs
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags='-s -w' -o prompt .
 # 首次运行交互读取密码，不要把真实密码写进命令行
 read -rsp '管理员密码（至少 12 个字符）：' pw; echo
