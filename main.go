@@ -341,6 +341,8 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		usageReport(w, r, u, true)
 	case path == "/api/admin/storage" && u.Admin:
 		storageAdmin(w, r)
+	case path == "/api/admin/webdav/test" && post && u.Admin:
+		testWebDAV(w, r)
 	case path == "/api/admin/backup" && post && u.Admin:
 		startBackup(w, r)
 	case path == "/api/community":

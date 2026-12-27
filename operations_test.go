@@ -243,7 +243,7 @@ func TestAdminOperationsRequireAdmin(t *testing.T) {
 	if _, e := db.Exec(`INSERT INTO sessions VALUES(?,2,5000000000)`, digest(token)); e != nil {
 		t.Fatal(e)
 	}
-	for _, path := range []string{"/api/admin/storage", "/api/admin/usage", "/api/admin/backup"} {
+	for _, path := range []string{"/api/admin/storage", "/api/admin/usage", "/api/admin/backup", "/api/admin/webdav/test"} {
 		for _, method := range []string{"GET", "POST"} {
 			r := httptest.NewRequest(method, path, strings.NewReader(`{}`))
 			r.AddCookie(&http.Cookie{Name: "__Host-prompt", Value: token})

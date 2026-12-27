@@ -81,6 +81,8 @@ func writeSnapshot(path string) (err error) {
 }
 
 type backupInfo struct {
+	SHA256  string `json:"sha256,omitempty"`
+	WebDAV  string `json:"webdav,omitempty"`
 	At      int64  `json:"at"`
 	File    string `json:"file"`
 	Bytes   int64  `json:"bytes"`
@@ -130,20 +132,31 @@ func pruneSnapshots(dir, current string, keep int) {
 		names = names[1:]
 	}
 }
-func sendSnapshot(c storageConfig, path string, n int64) error {
+
+// Hash the checked local snapshot once for both independent destinations.
+func snapshotHash(path string, n int64) string {
+	f, e := os.Open(path)
+	if e != nil {
+		return ""
+	}
+	defer f.Close()
+	h := sha256.New()
+	size, e := io.Copy(h, f)
+	if e != nil || size != n {
+		return ""
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+func sendSnapshot(c storageConfig, path string, n int64, hash string) error {
+	if hash == "" {
+		return errStorage
+	}
 	f, e := os.Open(path)
 	if e != nil {
 		return e
 	}
 	defer f.Close()
-	sum := sha256.New()
-	if _, e = io.Copy(sum, f); e != nil {
-		return e
-	}
-	if _, e = f.Seek(0, io.SeekStart); e != nil {
-		return e
-	}
-	_, e = c.object(context.Background(), "PUT", "prompt/v1/backups/"+filepath.Base(path), f, n, hex.EncodeToString(sum.Sum(nil)))
+	_, e = c.object(context.Background(), "PUT", "prompt/v1/backups/"+filepath.Base(path), f, n, hash)
 	return e
 }
 func performBackup(c storageConfig) backupInfo {
@@ -165,11 +178,26 @@ func performBackup(c storageConfig) backupInfo {
 	v.Bytes = f.Size()
 	v.Message = "本地快照已校验"
 	pruneSnapshots(dir, name, c.Keep)
+	dav := c.WebDAV != nil && c.WebDAV.Enabled
+	if c.Remote || dav {
+		v.SHA256 = snapshotHash(path, v.Bytes)
+	}
 	if c.Remote {
-		if sendSnapshot(c, path, v.Bytes) != nil {
-			v.Message += "，远程上传失败，已保留本地副本"
+		if sendSnapshot(c, path, v.Bytes, v.SHA256) != nil {
+			v.Message += "，S3/R2 远程上传失败，已保留本地副本"
 		} else {
-			v.Message += "，已上传私有桶"
+			v.Message += "，已上传 S3/R2 私有桶"
+		}
+	}
+	if dav {
+		v.WebDAV = c.WebDAV.send(path, v.Bytes, v.SHA256)
+		switch v.WebDAV {
+		case "verified":
+			v.Message += "，WebDAV 回读校验通过"
+		case "unverified":
+			v.Message += "，WebDAV 回读校验失败，请使用本地副本"
+		default:
+			v.Message += "，WebDAV 上传失败，已保留本地副本"
 		}
 	}
 	return v

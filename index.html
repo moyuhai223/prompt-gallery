@@ -58,7 +58,17 @@ body.dark{--panel:#1b1b1e;--selected:#303034;--secondary:#c7c7ce}
 .referenceBox{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px dashed var(--line);border-radius:13px;min-width:0}.referenceBox:focus-within,.referenceBox:hover{border-color:var(--tone)}#chooseRef{flex:1;display:flex;justify-content:flex-start;text-align:left;gap:11px;min-width:0;color:var(--ink)}#chooseRef b,#chooseRef small{display:block;line-height:1.55}#chooseRef b{font-size:13px;font-weight:600}#chooseRef small{font-size:12px;color:var(--muted)}#refThumb,#refIcon{flex:none;width:52px;height:46px;border-radius:8px;object-fit:cover}#refIcon{display:grid;place-items:center;background:var(--wash);color:var(--tone)}#refIcon svg{width:21px;height:21px}#drawForm{gap:14px}#drawPrompt{min-height:95px}.abRow del,.abRow ins,#promptDiff span{padding:.08em .15em;border-radius:4px}.abRow del,#promptDiff .lost{background:#ea536227;color:#aa2541}.abRow ins,#promptDiff .gain{background:#14b87a25;color:#08734c;text-decoration:none}body.dark .abRow del,body.dark #promptDiff .lost{color:#ffa2ae}body.dark .abRow ins,body.dark #promptDiff .gain{color:#69eab7}#promptDiff{display:flex;align-items:center;gap:12px;margin:15px 0 0;font-size:12px}#promptDiff input{accent-color:var(--tone);vertical-align:middle}#promptDiff label{margin-right:auto}.abRow p{overflow-wrap:anywhere;white-space:pre-wrap}
 #statsDialog{width:min(94vw,725px)}.statsBody,#opsPane{padding:22px 24px;display:grid;gap:17px;grid-template-columns:minmax(0,1fr)}#statCards,.statSplit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.statSplit{grid-template-columns:repeat(2,minmax(0,1fr))}.statCard,.metricBox,.backupNote,.meterItem{padding:17px;border-radius:15px;background:var(--panel);min-width:0}.statCard:first-child{color:var(--tone);background:var(--wash)}.statCard b{display:block;font-size:26px;font-weight:620;margin-top:4px;letter-spacing:-.03em}.statCard span{font-size:13px}.metricBox{border:1px solid var(--line);background:var(--bg)}.metricBox h3,#opsPane h3{font-size:15px;font-weight:610}#statPeriod{font-size:13px;border-radius:8px;width:auto;padding:6px 9px;margin:0}#statBars{display:flex;align-items:flex-end;gap:6px;height:150px;padding:4px 0 9px;background:repeating-linear-gradient(0deg,transparent,transparent 35px,var(--line) 36px);margin-top:10px}.dayColumn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px;font-size:12px;color:var(--tone)}.dayColumn i{width:72%;border-radius:6px 6px 2px 2px;min-height:3px;background:var(--selected)}.dayColumn.live i{background:var(--tone);opacity:.78}.dayColumn:hover i{opacity:1}.meterLine{display:flex;gap:14px;align-items:center;font-size:13px;justify-content:space-between;margin:12px 0 0}.meterLine span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}.meterLine b{font-weight:600;white-space:nowrap}.metricBox progress{display:block;width:100%;height:6px;accent-color:var(--tone);margin-top:6px}.statEmpty{color:var(--muted);font-size:13px;line-height:1.7;margin-top:16px}.bigUsage{font-size:24px;letter-spacing:-.03em;margin-top:14px;font-weight:620;color:var(--tone)}.opsTabs{display:flex;background:var(--soft);padding:4px;border-radius:12px;gap:4px}.opsTabs button{flex:1;padding:9px 4px;font-size:14px;border-radius:10px;color:var(--muted)}.opsTabs button[aria-pressed=true]{color:var(--ink);font-weight:600;background:var(--bg);box-shadow:0 1px 5px #0001}#opsPane .tiny{font-size:12px;line-height:1.65;overflow-wrap:anywhere}#opsPane form{padding:0;gap:16px;grid-template-columns:minmax(0,1fr)}#cloudFields,#backupSettings{display:grid;gap:13px;min-width:0}#cloudFields{display:block;border:1px solid var(--line);padding:14px;border-radius:13px}#cloudFields summary{cursor:pointer;color:var(--tone);font-size:14px;font-weight:550}#cloudFields>*:not(summary){margin-top:12px}.backupNote{line-height:1.7;font-size:13px;overflow-wrap:anywhere;white-space:pre-line;padding:12px 14px}.meterItem{margin:12px 0}.meterItem h4{overflow-wrap:anywhere;font-size:15px}.meterItem .flow{margin-top:12px;align-items:center}.meterItem label{display:flex;align-items:center;gap:10px;font-size:13px;margin-right:auto}.meterItem input{width:108px;padding:9px;margin:0;background:var(--bg)}.meterItem button{padding:0 14px;height:36px;font-size:13px}#cloudNotice:empty{display:none}#cloudNotice{color:var(--tone)}#opsPane .check input{flex:none}
 @media(max-width:580px){.statsBody,#opsPane{padding:15px;gap:13px}#statCards,.statSplit{gap:8px}.statSplit{grid-template-columns:1fr}.statCard{padding:12px 8px}.statCard b{font-size:21px}.statCard span{font-size:12px}.metricBox{padding:13px}#statBars{gap:3px;height:121px}.dayColumn{font-size:10px}.dayColumn i{width:86%}#promptDiff{gap:6px}.meterItem{padding:12px}.meterItem label{gap:6px}.meterItem input{width:85px}#storageSettings .modelPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#storageSettings select{width:100%}#userDialog .adminTabs{flex-wrap:wrap;justify-content:flex-start;column-gap:15px}#userDialog .adminTabs button+button{margin-left:0}}
-#promptDiff label{display:inline-flex;align-items:center;gap:7px;cursor:pointer}#promptDiff input{margin:0;width:15px;height:15px;flex:none}#opsWait:empty{display:none}#s3Secret{font-family:inherit}#cloudFields summary+label{display:grid}.dayColumn{font-variant-numeric:tabular-nums}
+#promptDiff label{display:inline-flex;align-items:center;gap:7px;cursor:pointer}#promptDiff input{margin:0;width:15px;height:15px;flex:none}#opsWait:empty{display:none}#s3Secret,#davPassword{font-family:inherit}
+#davBox{min-width:0;border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+#davBox .check{font-weight:600;margin:0;color:var(--ink)}#davBox .check input{accent-color:var(--tone);flex:none}
+#davState{background:var(--panel);color:var(--secondary);font-weight:500;font-size:12px;line-height:1.5;padding:3px 9px;border-radius:16px;white-space:nowrap}
+#davBox:has(:checked) #davState{background:var(--wash);color:var(--tone)}
+#davFields{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding-top:11px;border-top:1px solid var(--line)}#davFields label,#davFields input{min-width:0;width:100%}
+#davBox .tiny,#davReport .tiny{line-height:1.65;margin:0;overflow-wrap:anywhere}#davBox .between{gap:5px;flex-wrap:wrap}
+.davTestRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#davTest,#copyDAVHash{font-size:13px;height:36px;flex:none;padding:0 13px}#davResult{flex:1 1 150px;color:var(--tone)}#davResult[data-error],#backupReport[data-error]{color:var(--accent)}
+#davReport{min-width:0;font-size:13px;line-height:1.6}#davReport summary{color:var(--tone);cursor:pointer;font-weight:550}#davHash{display:block;overflow-wrap:anywhere;user-select:all;margin:8px 0}#copyDAVHash{margin-bottom:6px}
+@media(max-width:550px){#storageSettings #davFields .modelPair{grid-template-columns:minmax(0,1fr)}#davBox{padding:11px}#davBox .check{font-size:13px}}
+#cloudFields summary+label{display:grid}.dayColumn{font-variant-numeric:tabular-nums}
 #viewHero{margin-bottom:16px}.browseTools{display:flex;align-items:center;gap:9px;margin:0 0 23px;overflow:auto;scrollbar-width:none;padding:2px}.browseTools button{display:inline-flex;gap:7px;padding:8px 13px;border-radius:10px;border:1px solid var(--line);font-size:13px;color:var(--secondary);flex:none;white-space:nowrap}.browseTools button:hover,.browseTools button[aria-pressed=true]{color:var(--tone);background:var(--wash);border-color:transparent}.browseTools button svg{width:15px;height:15px}.browseTools #clearAdvanced{border:none;color:var(--tone)}.browseTools #quickModels{display:contents}.browseTools #quickModels button{border-radius:24px;background:var(--soft);border-color:transparent;max-width:200px;display:block;overflow:hidden;text-overflow:ellipsis}.browseTools #quickModels button[aria-pressed=true]{background:var(--wash);color:var(--tone)}.grid:not([data-view=list]) .art{border-radius:18px;isolation:isolate}.grid:not([data-view=list]) .card .art img{transition:transform .38s ease}.grid:not([data-view=list]) .card:hover .art img{transform:scale(1.025)}.grid:not([data-view=list]) .card .meta{padding:12px 3px 0;gap:8px}.art .modelPill{background:#101018a6;border:1px solid #fff3;backdrop-filter:blur(12px);border-radius:20px}#rail nav{gap:3px}#rail nav button{height:38px}#rail #exploreOpen{color:var(--tone)}.railend{position:sticky;bottom:0;background:var(--panel);z-index:2}#detailActions{display:flex;flex-wrap:wrap;gap:8px}#detailActions button{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:550;min-height:38px;padding:9px 12px;background:var(--soft);border-radius:11px}#detailActions button svg{width:15px;height:15px}#detailActions #publishWork{color:var(--tone);background:var(--wash)}#advancedForm,#profileForm,#publishForm,#albumForm{grid-template-columns:minmax(0,1fr)}#advancedDialog,#profileDialog,#publishDialog{width:min(95vw,525px)}#albumDialog{width:min(95vw,735px)}#albumPanel,#reviewPane{padding:22px 25px}#albumPanel .tiny,#reviewPane .tiny,#profileForm .tiny,#publishForm .tiny{line-height:1.7;overflow-wrap:anywhere}#avatarBox{display:grid;place-items:center;color:var(--tone);background:var(--wash);border-radius:50%;width:70px;height:70px;font-size:26px}#avatarBox img{width:100%;height:100%;border-radius:50%;object-fit:cover}#creatorClear,#profileVisit{font-size:13px}.publicSummary,.submission{display:flex;align-items:center;gap:15px;background:var(--soft);padding:13px;border-radius:15px;overflow-wrap:anywhere}.publicSummary img,.submission img{width:90px;height:82px;border-radius:12px;object-fit:cover;flex:none}.publicSummary b,.submission b{font-size:15px}.publicSummary p,.submission p{margin-top:4px}.submission{width:100%;justify-content:flex-start;margin-top:10px;text-align:left}.submission img{width:53px;height:49px}.submission div{flex:1}#publicationState{color:var(--tone);font-weight:550}#publishForm .check input{flex:none}#albumShelf,#albumChoices{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}#albumChoices{margin:0;grid-template-columns:repeat(3,minmax(0,1fr));max-height:52dvh;overflow:auto;gap:10px;padding:3px}.albumCard{border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}.albumCover{width:100%;display:block;position:relative;background:var(--soft);aspect-ratio:1.8;border-radius:0;overflow:hidden}.albumCover img,.albumOption img{width:100%;height:100%;object-fit:cover;display:block}.albumBody{padding:14px;display:grid;gap:8px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}.albumBody b{font-size:16px}.albumBody .flow{justify-content:flex-start;gap:11px}.albumBody button{font-size:13px;color:var(--tone);padding:4px 0}.albumBody button.danger{color:var(--accent)}.albumBody input{padding:9px;font-size:12px;min-width:0;width:100%}.albumOption{min-width:0;position:relative;background:var(--panel);border:2px solid transparent;border-radius:14px;overflow:hidden}.albumOption.chosen{border-color:var(--tone)}.albumToggle{width:100%;display:block;min-width:0;text-align:left;border-radius:0}.albumToggle img{height:106px}.albumToggle span{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 10px}.coverPick{position:absolute;right:7px;top:7px;background:#131317c9;color:white;border-radius:9px;padding:6px 8px;font-size:12px}#albumQuery{width:47%;max-width:200px;font-size:13px;padding:9px 12px;margin:0}#albumPanel .primary{flex:none}.blankInfo{grid-column:1/-1;text-align:center;line-height:1.8;color:var(--muted);font-size:14px;padding:42px 12px;background:var(--soft);border-radius:16px}#reviewPane{padding-top:16px}#reviewPane .opsTabs button{font-size:13px}.reviewItem{border:1px solid var(--line);border-radius:15px;margin-top:14px;padding:15px;display:grid;gap:11px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}.reviewItem .publicSummary{background:none;padding:0;gap:10px}.reviewItem .publicSummary img{width:35px;height:35px;border-radius:50%}.reviewImages{display:flex;gap:7px;overflow:auto;scroll-snap-type:x mandatory}.reviewImages img{object-fit:contain;width:100%;height:240px;flex:none;border-radius:12px;background:var(--soft);scroll-snap-align:start}.reviewItem .promptText{background:var(--soft);padding:12px;border-radius:10px;white-space:pre-wrap;font-size:13px;max-height:154px;overflow:auto}.reviewItem .flow{justify-content:flex-start}.reviewItem button{font-size:13px;min-height:35px}.reviewItem .flags{color:#b23a37;background:#dc555519}.reviewItem input{font-size:13px;padding:10px 12px;margin:0}.reviewItem a{color:var(--tone)}#reviewMore{margin:14px auto}.adminTabs{scrollbar-width:thin}#advancedForm input[type=date]{width:100%;min-width:0}#reviewList:empty{display:none}
 @media(max-width:680px){#viewHero{margin-bottom:10px}.browseTools{margin-bottom:14px;gap:7px}.browseTools button{padding:7px 10px;font-size:12px}.grid:not([data-view=list]) .art{border-radius:14px}.grid:not([data-view=list]) .card .meta{padding:9px 1px 0}.grid:not([data-view=list]) .card .meta .name{font-size:14px}#albumShelf{grid-template-columns:1fr}#albumChoices{grid-template-columns:repeat(2,minmax(0,1fr))}#albumPanel,#reviewPane{padding:16px}#albumForm{padding:16px}#albumPanel .primary{font-size:13px;padding:0 10px}#detailActions button{font-size:12px;padding:8px 10px}#userDialog .adminTabs{flex-wrap:wrap;column-gap:14px;justify-content:flex-start}#userDialog .adminTabs button+button{margin-left:0}#reviewPane .reviewImages img{height:180px}.reviewItem{padding:12px}.reviewItem .flow{gap:9px}.reviewItem button{padding:0 12px}#advancedForm .modelPair{grid-template-columns:minmax(0,1fr)}.publicSummary img{width:68px;height:70px}}
 /* Smart organizer: isolated review surface, no writes until confirmation. */
@@ -333,7 +343,7 @@ body[data-page=library]{--rail:234px}
 <button id="tagOpen" data-i="label">标签管理</button><button id="statsOpen" data-i="chart">创作统计</button><button id="trash" data-i="trash">回收站<small id="nTrash"></small></button>
 </nav>
 <div class="catlabel between">作品分类<button class="ico" title="管理分类" aria-label="管理分类" id="manageCat" data-i="plus"></button></div><div id="filters"></div></div>
-<div class="railend"><div class="identity"><span id="avatarLetter" aria-hidden="true"></span><span><b id="who">个人账号</b><span id="accountRole"></span></span></div><div class="pos"><button class="ico" aria-label="更多设置" data-i="more" id="settings" aria-controls="prefs" aria-expanded="false"></button><div class="menu" id="prefs" hidden><button id="accounts" hidden>管理后台</button><button id="profileOpen">创作者资料</button><button id="socialSaves">广场收藏 ↗</button><button id="security">修改密码</button><button id="theme">深色模式</button><button id="startPage">默认打开作品库</button><button id="examples">隐藏示例作品</button><hr><button id="backup">导出作品备份</button><button id="restore">导入作品备份</button><hr><button id="logout">退出登录</button><div class="tiny" style="padding:6px 14px">Prompt · 2.3.0-rc.1</div></div></div></div></aside>
+<div class="railend"><div class="identity"><span id="avatarLetter" aria-hidden="true"></span><span><b id="who">个人账号</b><span id="accountRole"></span></span></div><div class="pos"><button class="ico" aria-label="更多设置" data-i="more" id="settings" aria-controls="prefs" aria-expanded="false"></button><div class="menu" id="prefs" hidden><button id="accounts" hidden>管理后台</button><button id="profileOpen">创作者资料</button><button id="socialSaves">广场收藏 ↗</button><button id="security">修改密码</button><button id="theme">深色模式</button><button id="startPage">默认打开作品库</button><button id="examples">隐藏示例作品</button><hr><button id="backup">导出作品备份</button><button id="restore">导入作品备份</button><hr><button id="logout">退出登录</button><div class="tiny" style="padding:6px 14px">Prompt · 2.4.0-rc.1</div></div></div></div></aside>
 <div id="veil" hidden></div>
 <main id="workspace">
 <div class="toolbar"><button id="unfold" class="ico" aria-controls="rail" aria-expanded="false" aria-label="展开侧栏" title="展开侧栏" data-i="panel"></button>
@@ -663,8 +673,19 @@ body[data-page=library]{--rail:234px}
   <section id="backupSettings"><h3>整站备份</h3>
    <div class="modelPair"><label>自动备份<select id="autoHours"><option value="0">关闭</option><option value="6">每 6 小时</option><option value="12">每 12 小时</option><option value="24">每天</option><option value="168">每周</option></select></label><label>本地保留份数<input type="number" min="1" max="30" value="3" id="keepCopies" required></label></div>
    <label class="check"><input type="checkbox" id="copyRemote">将备份副本上传至上述私有桶</label>
-   <p class="tiny">包含账号、作品、历史与全部原图；不含密钥、会话或分享授权。本地位于 data/snapshots/。远程副本需在桶内管理保留期。</p>
+   <div id="davBox">
+    <div class="between"><label class="check"><input type="checkbox" id="davEnabled" aria-controls="davFields">WebDAV 异地备份</label><span id="davState">未启用</span></div>
+    <p class="tiny">同时适用于手动和自动备份。可单独使用，无需配置 S3 / R2。</p>
+    <div id="davFields" hidden>
+     <label>WebDAV 目录地址<input type="url" id="davURL" maxlength="512" placeholder="https://example.com/dav/Prompt/" spellcheck="false" autocapitalize="none" autocomplete="off" aria-describedby="davHint"></label>
+     <div class="modelPair"><label>用户名<input id="davUser" maxlength="256" placeholder="WebDAV 账号" autocomplete="off" spellcheck="false" autocapitalize="none"></label><label>应用密码<input type="password" id="davPassword" maxlength="512" autocomplete="new-password" placeholder="填写应用密码"></label></div>
+     <p id="davHint" class="tiny">请先建好私有目录。仅支持公网 HTTPS（443）、Basic 认证和直连地址。测试会写入、读取并删除一个临时文件，不会上传作品。</p>
+     <div class="davTestRow"><button type="button" id="davTest" class="ghost">测试连接</button><p class="tiny" id="davResult" role="status"></p></div>
+    </div>
+   </div>
+   <p class="tiny">本地快照位于 data/snapshots/，含账号、作品、历史和全部原图，不含服务密钥、会话或分享授权。快照未加密，远端保留期需自行管理。WebDAV 上传后会下载同等大小的文件进行校验。</p>
    <div class="backupNote" id="backupReport" role="status"></div>
+   <details id="davReport" hidden><summary>查看本地快照 SHA-256</summary><code id="davHash"></code><button type="button" class="ghost" id="copyDAVHash">复制校验值</button><p class="tiny">恢复前先比对下载文件的 SHA-256，再运行 -check 检查数据库。校验失败时请改用可信的本地副本。</p></details>
   </section>
   <div class="between"><button type="button" id="runNow" class="ghost">立即备份</button><button class="primary" id="saveCloud">保存设置</button></div>
   <p class="tiny" id="cloudNotice" role="status"></p>
@@ -686,7 +707,7 @@ body[data-page=library]{--rail:234px}
 <p class="tiny">仅支持公网 HTTPS。密钥保存在服务器本地，不回显；更换地址须重新输入。使用时会向所选服务商发送文字或预览图，可能产生费用。</p>
 <div class="between"><button type="button" class="danger" id="clearAI">删除此配置</button><button class="primary" id="saveAI">保存 AI 设置</button></div>
 </form>
-<div id="updatePane" hidden><div class="between"><div><h3>版本更新</h3><p class="tiny">当前版本 v2.3.0-rc.1</p></div><button class="primary" id="checkUpdate">检查更新</button></div>
+<div id="updatePane" hidden><div class="between"><div><h3>版本更新</h3><p class="tiny">当前版本 v2.4.0-rc.1</p></div><button class="primary" id="checkUpdate">检查更新</button></div>
 <div id="releaseResult" role="status" class="tiny">点击后从 GitHub 查询稳定版与预览版，不会自动安装。</div>
 <p class="tiny">升级前请保留整站快照，并单独保管 AI 密钥。命令需在 VPS 的 root 终端手动执行，不要降级覆盖现有数据。</p><a href="https://github.com/moyuhai223/prompt-gallery/releases" target="_blank" rel="noopener noreferrer">查看 GitHub 发布记录 ↗</a></div>
 <form id="siteForm" hidden>
@@ -1501,7 +1522,7 @@ for(const [id,action] of Object.entries({batchLike:'like',batchUnlike:'unlike',b
 // Site settings are server-authorized. Only the public name and logo reach the login page.
 let siteRevision=0,logoValue='',adminRequest=0;
 const bytesLabel=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':n>=1024?Math.round(n/1024)+' KB':n+' B';
-function adminTab(id){for(const [tab,pane] of [['usersTab','userForm'],['storageTab','storagePane'],['siteTab','siteForm'],['aiTab','aiConfig'],['updateTab','updatePane'],['opsTab','opsPane'],['reviewTab','reviewPane']]){press($(tab),tab===id);$(pane).hidden=tab!==id}if(id==='reviewTab')loadReview();if(id==='opsTab')opsPage();else{++opsEpoch;clearTimeout(opsPoll);$('s3Secret').value=''}}
+function adminTab(id){for(const [tab,pane] of [['usersTab','userForm'],['storageTab','storagePane'],['siteTab','siteForm'],['aiTab','aiConfig'],['updateTab','updatePane'],['opsTab','opsPane'],['reviewTab','reviewPane']]){press($(tab),tab===id);$(pane).hidden=tab!==id}if(id==='reviewTab')loadReview();if(id==='opsTab')opsPage();else{++opsEpoch;clearTimeout(opsPoll);$('davPassword').value=$('s3Secret').value=''}}
 for(const id of ['usersTab','storageTab','siteTab','aiTab','updateTab','opsTab','reviewTab'])$(id).onclick=()=>adminTab(id);
 function setLogo(src){logoValue=src;$('logoPreview').hidden=!src;if(src)$('logoPreview').src=src;else $('logoPreview').removeAttribute('src')}
 async function usage(load=false){
@@ -1860,37 +1881,71 @@ function paintMeter(data){
   button.onclick=async()=>{if(!cap.reportValidity()||!budget.reportValidity())return;const amount=Number(budget.value);if(amount<0&&amount!==-1)return toast('请输入 −1 或非负预算');button.disabled=true;const ticket=opsEpoch;try{const result=await api('admin/usage',{id:u.id,cap:Number(cap.value),budget:amount<0?-1:Math.round(amount*100),rev:u.rev});if(ticket!==opsEpoch)return;const updated=result.users.find(x=>x.id===u.id);Object.assign(u,updated);head.lastChild.textContent=usageLabel(u);cap.value=u.cap;toast('已更新 '+u.name+' 的月额度')}catch(e){toast(e.message)}finally{button.disabled=false}};
  }
 }
+let savedDAV={},checkingDAV=false,backupRunning=false;
+function davBody(){
+ return $('davEnabled').checked?{enabled:true,url:val('davURL'),username:val('davUser'),password:$('davPassword').value}:{enabled:false}
+}
+function sameDAV(d){return savedDAV.enabled&&savedDAV.url===d.url&&savedDAV.username===d.username}
+function davForm(){
+ const d=davBody(),on=d.enabled,retain=on&&sameDAV(d);
+ $('davFields').hidden=!on;
+ for(const id of ['davURL','davUser','davPassword']){$(id).disabled=!on;$(id).required=on&&(id!=='davPassword'||!retain)}
+ $('davPassword').placeholder=retain?'留空保留已保存的密码':'填写应用密码';
+ const change=on?(!retain||!!d.password):savedDAV.enabled;
+ $('davState').textContent=change?'待保存':on?'已启用':'未启用';
+ $('davResult').textContent='';$('davResult').removeAttribute('data-error');
+}
+function storageButtons(){
+ const busy=cloudSaving||checkingDAV;
+ $('storageSettings').inert=busy;
+ $('runNow').disabled=busy||backupRunning||storageDirty;
+ $('saveCloud').disabled=$('davTest').disabled=busy||backupRunning;
+}
+$('davTest').onclick=async()=>{
+ if(checkingDAV||cloudSaving||backupRunning||!$('davEnabled').checked)return;
+ for(const id of ['davURL','davUser','davPassword'])if(!$(id).reportValidity())return;
+ const ticket=opsEpoch,out=$('davResult');checkingDAV=true;storageButtons();out.removeAttribute('data-error');out.textContent='正在测试写入、回读和删除…';
+ try{await api('admin/webdav/test',{rev:opsRev,webdav:davBody()});if(ticket===opsEpoch)out.textContent='连接正常，读写和删除测试通过。'+(storageDirty?'请保存设置。':'')}
+ catch(e){if(ticket===opsEpoch){out.toggleAttribute('data-error',true);out.textContent=e.message}}
+ finally{checkingDAV=false;storageButtons()}
+};
+$('copyDAVHash').onclick=async()=>{try{await navigator.clipboard.writeText($('davHash').textContent);toast('校验值已复制')}catch{getSelection().selectAllChildren($('davHash'));toast('已选中，请手动复制')}};
 function backupReport(v,ticket){
  clearTimeout(opsPoll);const when=t=>new Date(t*1000).toLocaleString('zh-CN',{hour12:false});
  $('backupReport').textContent=v.running?'正在校验并写入快照，关闭窗口不影响任务。':[(v.at?when(v.at)+' · '+v.message:'尚未执行自动或手动备份'),v.file?`${v.file} · ${bytesLabel(v.bytes)}`:'',v.next?'下次自动备份：'+when(v.next):'自动备份已关闭'].filter(Boolean).join('\n');
- $('runNow').disabled=v.running||storageDirty||cloudSaving;$('saveCloud').disabled=v.running||cloudSaving;
+ backupRunning=!!v.running;storageButtons();
+ $('backupReport').toggleAttribute('data-error',!v.running&&['failed','unverified'].includes(v.webdav));
+ $('davReport').hidden=!!v.running||!v.sha256;$('davReport').open=false;$('davHash').textContent=v.sha256||'';
  if(v.running)opsPoll=setTimeout(async()=>{try{const state=await api('admin/storage');if(ticket===opsEpoch)backupReport(state.backup,ticket)}catch(e){if(ticket===opsEpoch)$('cloudNotice').textContent=e.message}},1100);
 }
 function fillStorage(result,ticket){
  const c=result.config;opsRev=c.rev;storageDirty=false;remoteWasOn=c.remote;
+ savedDAV=c.webdav||{};$('davEnabled').checked=!!savedDAV.enabled;$('davURL').value=savedDAV.url||'';$('davUser').value=savedDAV.username||'';$('davPassword').value='';davForm();
  $('storeOriginals').checked=c.originals;$('copyRemote').checked=c.remote;$('autoHours').value=c.hours;$('keepCopies').value=c.keep;
  for(const [id,k] of Object.entries({s3Endpoint:'endpoint',s3Access:'access',s3Region:'region',s3Bucket:'bucket'}))$(id).value=c[k]||'';
  $('s3Secret').value='';$('s3Secret').placeholder=result.hasKey?'已保存 · 留空保留原密钥':'填写私有桶密钥';$('cloudFields').open=false;
  $('objectLabel').textContent=c.originals?'新原图已上云':result.objects?'本地优先 · 已关联云端对象':'本地存储';$('storageSettings').hidden=false;backupReport(result.backup,ticket);
 }
 async function opsPage(cloud=false){
- const ticket=++opsEpoch;clearTimeout(opsPoll);press($('meterTab'),!cloud);press($('cloudTab'),cloud);$('storageSettings').hidden=true;$('usagePanel').hidden=cloud;$('opsWait').textContent='正在读取…';$('cloudNotice').textContent='';$('meterList').replaceChildren();
+ const ticket=++opsEpoch;clearTimeout(opsPoll);$('davPassword').value=$('s3Secret').value='';press($('meterTab'),!cloud);press($('cloudTab'),cloud);$('storageSettings').hidden=true;$('usagePanel').hidden=cloud;$('opsWait').textContent='正在读取…';$('cloudNotice').textContent='';$('meterList').replaceChildren();
  try{const data=await api(cloud?'admin/storage':'admin/usage');if(ticket!==opsEpoch)return;$('opsWait').textContent='';if(cloud)fillStorage(data,ticket);else paintMeter(data)}catch(e){if(ticket===opsEpoch)$('opsWait').textContent=e.message}
 }
 $('meterTab').onclick=()=>opsPage();$('cloudTab').onclick=()=>opsPage(true);
-$('userDialog').addEventListener('close',()=>{++opsEpoch;clearTimeout(opsPoll);$('s3Secret').value=''});
-$('storageSettings').oninput=()=>{storageDirty=true;$('runNow').disabled=true;$('cloudNotice').textContent='设置尚未保存。请先保存，再手动备份。'};
+$('userDialog').addEventListener('close',()=>{++opsEpoch;clearTimeout(opsPoll);$('davPassword').value=$('s3Secret').value=''});
+$('storageSettings').oninput=e=>{if(e.target.closest('#davBox'))davForm();storageDirty=true;$('runNow').disabled=true;$('cloudNotice').textContent='设置尚未保存。请先保存，再手动备份。'};
 for(const k of ['storeOriginals','copyRemote'])$(k).onchange=()=>{if($(k).checked&&!val('s3Endpoint'))$('cloudFields').open=true};
 $('storageSettings').onsubmit=async e=>{
- e.preventDefault();if(cloudSaving)return;const ticket=opsEpoch;
- const body={rev:opsRev,originals:$('storeOriginals').checked,remote:$('copyRemote').checked,hours:Number(val('autoHours')),keep:Number(val('keepCopies')),endpoint:val('s3Endpoint'),region:val('s3Region'),bucket:val('s3Bucket'),access:val('s3Access'),secret:val('s3Secret')};
+ e.preventDefault();if(cloudSaving||checkingDAV||backupRunning)return;const ticket=opsEpoch;
+ const body={rev:opsRev,originals:$('storeOriginals').checked,remote:$('copyRemote').checked,hours:Number(val('autoHours')),keep:Number(val('keepCopies')),endpoint:val('s3Endpoint'),region:val('s3Region'),bucket:val('s3Bucket'),access:val('s3Access'),secret:val('s3Secret'),webdav:davBody()};
  if(body.remote&&!remoteWasOn&&!confirm('备份包含所有账号、提示词与原图。确认使用非公开的私有桶保存整站备份？'))return;
- cloudSaving=true;$('saveCloud').disabled=$('runNow').disabled=true;$('cloudNotice').textContent='正在验证设置…';
- try{const result=await api('admin/storage',body);if(ticket===opsEpoch){cloudSaving=false;fillStorage(result,ticket);$('cloudNotice').textContent='已保存存储与备份设置。'}}catch(e){if(ticket===opsEpoch)$('cloudNotice').textContent=e.message}finally{cloudSaving=false;$('saveCloud').disabled=false}
+ if(body.webdav.enabled&&!sameDAV(body.webdav)&&!confirm('将把未加密的整站快照（含账号、提示词和原图）上传到此 WebDAV 私有目录，并完整回读校验。确认使用？'))return;
+ if(savedDAV.enabled&&!body.webdav.enabled&&!confirm('关闭后将清除本站保存的 WebDAV 地址和密码，远端已有备份不会删除。确认关闭？'))return;
+ cloudSaving=true;storageButtons();$('cloudNotice').textContent='正在验证设置…';
+ try{const result=await api('admin/storage',body);if(ticket===opsEpoch){cloudSaving=false;fillStorage(result,ticket);$('cloudNotice').textContent='已保存存储与备份设置。'}}catch(e){if(ticket===opsEpoch)$('cloudNotice').textContent=e.message}finally{cloudSaving=false;storageButtons()}
 };
 $('runNow').onclick=async()=>{
- if(storageDirty||cloudSaving)return;const ticket=opsEpoch;$('runNow').disabled=true;$('cloudNotice').textContent='';
- try{await api('admin/backup',{rev:opsRev});if(ticket===opsEpoch)backupReport({running:true},ticket)}catch(e){$('runNow').disabled=false;$('cloudNotice').textContent=e.message}
+ if(storageDirty||cloudSaving||checkingDAV||backupRunning)return;const ticket=opsEpoch;backupRunning=true;storageButtons();$('cloudNotice').textContent='';
+ try{await api('admin/backup',{rev:opsRev});if(ticket===opsEpoch)backupReport({running:true},ticket)}catch(e){if(ticket===opsEpoch){backupRunning=false;storageButtons();$('cloudNotice').textContent=e.message}}
 };
 
 // One filter pipeline drives gallery, selection and bulk operations.

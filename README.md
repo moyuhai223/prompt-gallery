@@ -11,7 +11,29 @@
 - **浏览**：瀑布流、网格、列表，支持缩略图按需加载、分批浏览、深色模式、卡片复制和手机底部导航。
 - **部署**：Go 单文件嵌入网页，SQLite 管理账号、作品及媒体，原图可选私有对象存储。无需 Docker、Node.js、外部数据库或服务器端 Go 环境。
 
-## v2.3.0-rc.1 · 预览版
+## v2.4.0-rc.1 · 预览版
+
+### WebDAV 异地备份
+
+保留原有登录方式，不增加注册或邀请码。WebDAV **默认关闭**，不影响现有本地快照、S3 / R2 和图库。开启后，网页「立即备份」和站内定时任务都会将同一份已检查的本地快照复制到私有目录，无需把原图存储切换到云端。命令行 `-backup` 和独立的 `backup.sh` 仍只创建本地备份。
+
+1. 先建立专用的 WebDAV 私有目录，使用可直接访问的公网 HTTPS 地址（443 端口，不跟随重定向）、Basic 认证用户名和应用密码。请勿使用公开分享链接。账号需能写入、回读和删除测试文件。
+2. 打开 **管理后台 → 用量与备份 → 存储与备份**，勾选「WebDAV 异地备份」。点「测试连接」只会写入、回读并删除一个随机小文件，不上传任何作品，也不会保存设置。首次保存或更改地址、用户名、密码时会重新测试。更换地址或账号需重填密码。
+3. 选择自动备份周期（关闭、每 6 小时、每 12 小时、每天或每周），设置本地保留份数，点击「保存设置」，再点「立即备份」。成功时会显示「WebDAV 回读校验通过」。关闭并保存将清除本站保存的 WebDAV 凭据，不删除远端文件。
+
+![WebDAV 连接设置](docs/webdav-settings.png)
+
+[手机版设置](docs/webdav-phone.png) · [最近一次快照与校验值](docs/webdav-status.png)
+
+**如何判断能否恢复**：上传使用单次 PUT，之后完整回读，逐字节计数并比对 SHA-256。写入失败和回读未通过会分开提示，保留已验证的本地文件；不要依赖未通过校验的远端副本。S3 / R2 上传状态单独报告。远端保留期由你管理，站内份数仅影响本地。请确认单文件大小、配额与带宽：例如 1 GB 的快照还需约 1 GB 的回读流量。每次远程请求有 10 分钟时限。
+
+快照包含账号密码哈希、提示词、历史、收藏及全部原图，**文件本身未加密**。只使用可信的非公开目录。WebDAV 密码保存在服务器的 `data/storage.json`，不返回网页、不写入快照。请另行安全保管该配置和 AI 配置。服务密钥、登录会话和分享授权不会随快照恢复。
+
+恢复前请将文件名和对应的 SHA-256 另存到可信位置。下载对应 `.db` 后，在 VPS 上用 `sha256sum` 比对，再运行 `/opt/prompt/prompt -check /绝对路径/快照.db`。两项都通过后，如确需替换整库，请先保留当前快照，再按文末「更新和备份」的恢复步骤操作。恢复会停服，需重新登录并配置远端服务。
+
+验证使用本地模拟 WebDAV 和独立测试库，覆盖升级、定时与手动备份、异常回读和从远端副本恢复后重新登录。不同服务商的权限与兼容性可能不同，请在自己的环境中先试一次手动备份。
+
+## v2.3 功能
 
 ### 翻图看预览，放大才读原图
 
@@ -189,12 +211,13 @@ v2.2 只分批显示卡片和加载图片。作品文字和筛选信息仍一次
 
 1. **S3 / R2**：使用支持路径式访问、SigV4 的公网 HTTPS 端点（不含桶名和路径）、区域（R2 填 `auto`）、私有桶及专用密钥。授予 `prompt/v1/` 前缀内读写删除权限，禁止公开访问。新增凭据会用随机小文件检查读、写、删除，失败不保存。当前只将启用后上传的原图存到桶中，旧图不会自动迁移。缩略图保留在本地，取原图先验证账号归属，再从服务端读取并校验内容。已存在云端原图时请保留访问凭据；关闭新上传不会迁回原图。有云端原图或待清理对象时不能直接切换桶。永久删除后的云端清理由后台延迟至少 24 小时执行，历史备份不受影响。
 2. **本地快照**：选择每 6、12、24 或 168 小时，保留 1–30 份；保存后可点「立即备份」。服务运行时每分钟检查到期任务。网页创建的快照保存在 `/opt/prompt/data/snapshots/`，独立于原来的 `/opt/prompt/backup.sh`。无需额外添加 1Panel 定时任务，已有同类任务时注意避免重复。
-3. **异地副本**：勾选后网页手动及自动备份还会上传到 `prompt/v1/backups/`。上传失败保留本地副本并显示状态。远端使用单次 PUT，请确认服务商的单对象限制并单独设置备份前缀的保留策略。不要为原图目录设置自动过期。
-4. **恢复与安全**：完整快照包含账号密码哈希、作品、提示词库、历史和全部原图；会从云端下载原图，需预留带宽和本地空间。缺失或损坏的原图会中止备份。快照不含会话、分享授权、AI 或存储凭据；按文末恢复流程还原后原图在本地，需重新配置服务。**快照未加密**，请限制访问。`/opt/prompt/data/ai.json`、`/opt/prompt/data/storage.json` 含明文密钥，请单独安全备份，勿放在网站公开目录或提交仓库。
+3. **S3 / R2 异地副本**：勾选后网页手动及自动备份还会上传到 `prompt/v1/backups/`。上传失败保留本地副本并显示状态。远端使用单次 PUT，请确认服务商的单对象限制并单独设置备份前缀的保留策略。不要为原图目录设置自动过期。
+4. **WebDAV 异地副本**：无需私有桶，也可与私有桶同时启用。目录设置、回读验证和失败处理见上方「WebDAV 异地备份」。
+5. **恢复与安全**：完整快照包含账号密码哈希、作品、提示词库、历史和全部原图；会从云端下载原图，需预留带宽和本地空间。缺失或损坏的原图会中止备份。快照不含会话、分享授权、AI 或存储凭据；按文末恢复流程还原后原图在本地，需重新配置服务。**快照未加密**，请限制访问。`/opt/prompt/data/ai.json`、`/opt/prompt/data/storage.json` 含明文密钥，请单独安全备份，勿放在网站公开目录或提交仓库。
 
 [存储设置](docs/storage-provider.png) · [备份状态](docs/backups.png)
 
-本版用模拟绘图与 S3 响应验证了流程，未使用真实付费模型或云存储账号。首次启用前请先在自己的环境中测试兼容性。
+本版用模拟绘图、S3 和 WebDAV 响应验证了流程，未使用真实付费模型或云存储账号。首次启用前请先在自己的环境中测试兼容性。
 
 ## v1.4 功能
 
@@ -260,26 +283,26 @@ v2.2 只分批显示卡片和加载图片。作品文字和筛选信息仍一次
 
 [图片排序与封面](docs/editor.png) · [手机端对比](docs/compare-mobile.png)
 
-**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1、v1.4.0-rc.1、v1.5.0-rc.1、v1.6.0-rc.1、v1.7.0-rc.1、v1.8.0-rc.1、v1.9.0-rc.1、v2.0.0-rc.1、v2.1.0-rc.1 或 v2.2.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
+**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1、v1.4.0-rc.1、v1.5.0-rc.1、v1.6.0-rc.1、v1.7.0-rc.1、v1.8.0-rc.1、v1.9.0-rc.1、v2.0.0-rc.1、v2.1.0-rc.1、v2.2.0-rc.1 或 v2.3.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
 
 ## 一键安装
 
 适用于使用 systemd 的 Debian / Ubuntu（Linux x86_64、ARM64）。在 **VPS 的 root 终端**（例如 1Panel 终端）执行：
 
 ```bash
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.3.0-rc.1/install.sh | bash
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.4.0-rc.1/install.sh | bash
 ```
 
 脚本会识别 CPU、下载固定版本的安装包、校验 SHA256、创建专用系统用户和开机自启服务。请按提示设置管理员账号和密码，**无默认密码**。已有安装不会被覆盖。管理端口只监听 `127.0.0.1:8899`，不要在防火墙放行 8899。若不想直接执行网络脚本，可以先下载到空目录，阅读后再运行：
 
 ```bash
-curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.3.0-rc.1/install.sh -o install.sh
+curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.4.0-rc.1/install.sh -o install.sh
 less install.sh
 bash install.sh --check  # 只下载、校验，不安装
 bash install.sh
 ```
 
-**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v2.3.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
+**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v2.4.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
 
 ```bash
 curl -fsS http://127.0.0.1:8899/healthz   # 正常返回 prompt-ready
@@ -296,8 +319,8 @@ journalctl -u prompt -n 50 --no-pager
 ## 更新和备份
 
 ```bash
-# 升级到 v2.3.0-rc.1 预览版，更新前会先备份
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.3.0-rc.1/install.sh | bash -s -- --update
+# 升级到 v2.4.0-rc.1 预览版，更新前会先备份
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.4.0-rc.1/install.sh | bash -s -- --update
 # 在线快照：也可在 1Panel 计划任务中以 root 每天运行
 bash /opt/prompt/backup.sh
 # 恢复会停服并替换整库，务必换成自己可信的快照名

@@ -42,17 +42,18 @@ var keyRE = regexp.MustCompile(`^prompt/v1/(media/[0-9a-f]{32}|check/[0-9a-f]{32
 var errStorage = errors.New("object storage unavailable")
 
 type storageConfig struct {
-	Endpoint  string `json:"endpoint"`
-	Region    string `json:"region"`
-	Bucket    string `json:"bucket"`
-	Access    string `json:"access"`
-	Secret    string `json:"secret,omitempty"`
-	Originals bool   `json:"originals"`
-	Remote    bool   `json:"remote"`
-	Hours     int    `json:"hours"`
-	Keep      int    `json:"keep"`
-	Rev       int    `json:"rev"`
-	Since     int64  `json:"since"`
+	WebDAV    *webDAVConfig `json:"webdav,omitempty"`
+	Endpoint  string        `json:"endpoint"`
+	Region    string        `json:"region"`
+	Bucket    string        `json:"bucket"`
+	Access    string        `json:"access"`
+	Secret    string        `json:"secret,omitempty"`
+	Originals bool          `json:"originals"`
+	Remote    bool          `json:"remote"`
+	Hours     int           `json:"hours"`
+	Keep      int           `json:"keep"`
+	Rev       int           `json:"rev"`
+	Since     int64         `json:"since"`
 }
 
 func savePrivate(name string, v any) error {
@@ -176,7 +177,7 @@ func storageAdmin(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Method == "POST" {
 		var next storageConfig
-		if !parse(w, r, &next, 4096) {
+		if !parse(w, r, &next, 16384) {
 			return
 		}
 		if c.Rev != next.Rev {
@@ -187,6 +188,12 @@ func storageAdmin(w http.ResponseWriter, r *http.Request) {
 			fail(w, 400, "请检查备份频率与保留份数")
 			return
 		}
+		dav, probeDAV, de := prepareDAV(next.WebDAV, c.WebDAV)
+		if de != nil {
+			fail(w, 400, de.Error())
+			return
+		}
+		next.WebDAV = dav
 		next.Endpoint = strings.TrimRight(strings.TrimSpace(next.Endpoint), "/")
 		next.Region = strings.TrimSpace(next.Region)
 		next.Bucket = strings.TrimSpace(next.Bucket)
@@ -219,6 +226,12 @@ func storageAdmin(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 		}
+		if probeDAV {
+			if de = dav.probe(r.Context()); de != nil {
+				fail(w, 502, de.Error()+"，未更改设置")
+				return
+			}
+		}
 		next.Rev++
 		next.Since = c.Since
 		if next.Hours != c.Hours || next.Since == 0 {
@@ -232,7 +245,11 @@ func storageAdmin(w http.ResponseWriter, r *http.Request) {
 	}
 	has := c.Secret != ""
 	c.Secret = ""
-	reply(w, map[string]any{"config": c, "hasKey": has, "objects": n, "backup": backupStatus(c)})
+	hasDAV := c.WebDAV != nil && c.WebDAV.Password != ""
+	if c.WebDAV != nil {
+		c.WebDAV.Password = ""
+	}
+	reply(w, map[string]any{"config": c, "hasKey": has, "hasDAVPassword": hasDAV, "objects": n, "backup": backupStatus(c)})
 }
 
 const mediaPrefix = "prompt/v1/media/"
