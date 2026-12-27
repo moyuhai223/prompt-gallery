@@ -39,3 +39,28 @@ body[data-page] input::placeholder,body[data-page] textarea::placeholder{color:v
   *,*::after,*::before{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important;animation-iteration-count:1!important}
   button:active,.art:hover img{transform:none!important}
 }
+
+/* Installation follows the same palette in the login and library shells. */
+body[data-page=login] #pwaOpen{display:flex;align-items:center;gap:6px;margin:4px auto 0;padding:0 12px;min-height:42px;background:none;border:0;font-size:14px;color:var(--muted)}
+body[data-page=login] #pwaOpen:hover{color:var(--tone)}
+#pwaPanel,#pwaLock{box-sizing:border-box;max-height:90vh;max-height:90dvh;overflow:auto;border:0;border-radius:24px;padding:0;width:min(424px,calc(100vw - 32px));overscroll-behavior:contain}
+.pwaBox{position:relative;display:flex;align-items:center;flex-direction:column;padding:30px clamp(20px,6vw,32px) 19px;font-size:14px;line-height:1.65;text-align:center}
+.pwaBox img{border-radius:17px;box-shadow:0 6px 16px #08766024}
+.pwaBox h2{font-size:23px;letter-spacing:-.03em;line-height:1.4;margin:18px 0 7px;font-weight:700}
+.pwaBox button{cursor:pointer;border:0;background:none;padding:0;color:var(--tone);font:inherit;font-weight:600;min-height:40px}
+.pwaBox button[hidden],#pwaGuide[hidden]{display:none!important}
+.pwaBox button:disabled{cursor:progress;opacity:.6}
+.pwaBox #pwaClose{position:absolute;right:12px;top:12px;width:40px;color:var(--muted);display:grid;place-items:center;border-radius:50%}
+.pwaBox #pwaClose:hover{background:var(--soft)}
+#pwaIntro,#pwaLockInfo,#pwaResult{font-size:14px;color:var(--secondary);line-height:1.65}
+#pwaGuide{background:var(--soft);margin-top:21px;width:100%;border-radius:14px;padding:16px 18px;text-align:left;font-size:14px;line-height:1.6}
+#pwaGuide ol{margin:8px 0 0;padding:0 0 0 20px;color:var(--secondary)}#pwaGuide li+li{margin-top:6px}
+.pwaBox button.primary{width:100%;min-height:46px;margin-top:21px;font-size:15px}
+.pwaNote{display:flex;align-items:flex-start;gap:7px;text-align:left;font-size:13px;color:var(--muted);margin:20px 0;line-height:1.65}
+.pwaNote svg{flex:none;color:var(--tone);margin-top:2px}
+.pwaFoot{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px;width:100%;font-size:13px;color:var(--muted)}
+#pwaResult:not(:empty){font-size:13px;padding:8px 0 4px}
+body[data-pwa-locked]>:not(#pwaLock),body[data-pwa-locked]>:not(#pwaLock) *{visibility:hidden!important}
+body[data-pwa-locked] dialog:not(#pwaLock)::backdrop{background:transparent;backdrop-filter:none}
+#pwaLock{animation:none;box-shadow:none}body[data-page] #pwaLock::backdrop{background:var(--bg);backdrop-filter:none}
+.pwaOfflineMark{color:var(--tone)}

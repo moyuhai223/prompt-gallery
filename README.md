@@ -11,7 +11,27 @@
 - **浏览**：瀑布流、网格、列表，支持缩略图按需加载、自动续载、虚拟列表、深色模式、卡片复制和手机底部导航。
 - **部署**：Go 单文件嵌入网页，SQLite 管理账号、作品及媒体，原图可选私有对象存储。无需 Docker、Node.js、外部数据库或服务器端 Go 环境。
 
-## v2.5.0-rc.1 · 预览版
+## v2.6.0-rc.1 · 预览版
+
+### 安装到设备与离线隐私保护
+
+从登录页或作品库的 **侧栏 → 更多设置 → 安装到设备** 打开安装面板。安装后可以从桌面图标启动，在独立窗口中使用原有账号。仍可直接通过浏览器访问，不增加注册、邀请码或新的服务器依赖。
+
+- **电脑和 Android**：出现「安装应用」时点击并确认；没有按钮时按面板里的浏览器菜单说明操作。是否提供安装由设备和浏览器决定。
+- **iPhone / iPad**：用 Safari 打开本站，轻点「分享」→「添加到主屏幕」。如有「作为网页 App 打开」选项，请开启并确认添加。
+- **更新**：安装面板里的「检查应用更新」检查当前页面是否与自己部署的服务器一致。服务器更新后，先保存编辑，再主动刷新。不会静默刷新编辑器或升级 VPS。查看 GitHub 发行版仍用管理后台的「版本」。
+
+![安装作品库到设备](docs/install-action.png)
+
+[手机安装指引](docs/install-phone.png) · [断网启动](docs/offline-phone.png) · [正在浏览时断网](docs/offline-lock.png)
+
+**离线保护，不是离线图库。** 通知断网时，已打开的私人作品库会隐藏内容。恢复网络或切回窗口时，服务端先检查登录与账号，再恢复原界面；会话失效或账号变化时重新进入网站。同账号在原页面内可继续编辑未提交的草稿；刷新、关闭、退出或会话失效可能丢失草稿，请及时保存。断网期间不会排队提交或自动重发写操作。
+
+首次联网打开并启用 Service Worker 后，断网从图标启动只展示通用重连页。该页内置在程序中，不保存作品库页面、提示词、原图或缩略图，不用 Cache Storage 或 IndexedDB 保存私密内容。登录仍使用原来的 HttpOnly 会话 Cookie，手动下载的图片和导出的备份由用户自己保管。卸载前建议退出登录；如需移除本机站点设置，可在浏览器中清除此站点的数据，之后需要重新登录。
+
+**1Panel 部署**：使用独立域名的 HTTPS 根路径，反向代理覆盖 `/`、`/sw.js`、`/manifest.webmanifest` 和 `/pwa/`，不要强制缓存站点响应或改写脚本。如果已代理全部路径，通常无需调整。此版本无需迁移数据库。测试使用独立 Chrome 配置和临时数据库，已验证安装资格、断网重启、恢复连接、跨标签退出与账号切换。手机截图为浏览器模拟，不代表已在每种真机安装。
+
+## v2.5 功能
 
 ### 大图库自动续载与虚拟列表
 
@@ -299,26 +319,26 @@ v2.2 只分批显示卡片和加载图片。作品文字和筛选信息仍一次
 
 [图片排序与封面](docs/editor.png) · [手机端对比](docs/compare-mobile.png)
 
-**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1、v1.4.0-rc.1、v1.5.0-rc.1、v1.6.0-rc.1、v1.7.0-rc.1、v1.8.0-rc.1、v1.9.0-rc.1、v2.0.0-rc.1、v2.1.0-rc.1、v2.2.0-rc.1、v2.3.0-rc.1 或 v2.4.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
+**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1、v1.4.0-rc.1、v1.5.0-rc.1、v1.6.0-rc.1、v1.7.0-rc.1、v1.8.0-rc.1、v1.9.0-rc.1、v2.0.0-rc.1、v2.1.0-rc.1、v2.2.0-rc.1、v2.3.0-rc.1、v2.4.0-rc.1 或 v2.5.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
 
 ## 一键安装
 
 适用于使用 systemd 的 Debian / Ubuntu（Linux x86_64、ARM64）。在 **VPS 的 root 终端**（例如 1Panel 终端）执行：
 
 ```bash
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.5.0-rc.1/install.sh | bash
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.6.0-rc.1/install.sh | bash
 ```
 
 脚本会识别 CPU、下载固定版本的安装包、校验 SHA256、创建专用系统用户和开机自启服务。请按提示设置管理员账号和密码，**无默认密码**。已有安装不会被覆盖。管理端口只监听 `127.0.0.1:8899`，不要在防火墙放行 8899。若不想直接执行网络脚本，可以先下载到空目录，阅读后再运行：
 
 ```bash
-curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.5.0-rc.1/install.sh -o install.sh
+curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.6.0-rc.1/install.sh -o install.sh
 less install.sh
 bash install.sh --check  # 只下载、校验，不安装
 bash install.sh
 ```
 
-**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v2.5.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
+**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v2.6.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
 
 ```bash
 curl -fsS http://127.0.0.1:8899/healthz   # 正常返回 prompt-ready
@@ -335,8 +355,8 @@ journalctl -u prompt -n 50 --no-pager
 ## 更新和备份
 
 ```bash
-# 升级到 v2.5.0-rc.1 预览版，更新前会先备份
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.5.0-rc.1/install.sh | bash -s -- --update
+# 升级到 v2.6.0-rc.1 预览版，更新前会先备份
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.6.0-rc.1/install.sh | bash -s -- --update
 # 在线快照：也可在 1Panel 计划任务中以 root 每天运行
 bash /opt/prompt/backup.sh
 # 恢复会停服并替换整库，务必换成自己可信的快照名
@@ -355,8 +375,8 @@ bash /opt/prompt/restore.sh /opt/prompt/backups/实际快照名.db
 go mod verify
 go test ./...
 go vet ./...
-# 可选：仅运行 PNG 解析、首页统计、模板和图库布局测试需要 Node 22+
-node --test metadata.test.cjs dashboard.test.cjs templates.test.cjs gallery-window.test.cjs
+# 可选：仅运行 PNG 解析、首页统计、模板、图库布局和离线策略测试需要 Node 22+
+node --test metadata.test.cjs dashboard.test.cjs templates.test.cjs gallery-window.test.cjs pwa.test.cjs
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags='-s -w' -o prompt .
 # 首次运行交互读取密码，不要把真实密码写进命令行
 read -rsp '管理员密码（至少 12 个字符）：' pw; echo

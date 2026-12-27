@@ -222,7 +222,7 @@ func serve(w http.ResponseWriter, r *http.Request) {
 	h.Set("X-Content-Type-Options", "nosniff")
 	h.Set("Referrer-Policy", "no-referrer")
 	h.Set("X-Frame-Options", "DENY")
-	h.Set("Content-Security-Policy", "default-src 'none'; img-src 'self' data: blob:; connect-src 'self' blob: data:; style-src 'unsafe-inline'; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+	h.Set("Content-Security-Policy", "default-src 'none'; img-src 'self' data: blob:; connect-src 'self' blob: data:; style-src 'unsafe-inline'; script-src 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
 	post := r.Method == "POST"
 	path := r.URL.Path
 	if r.Method != "GET" && !post {
@@ -231,6 +231,9 @@ func serve(w http.ResponseWriter, r *http.Request) {
 	}
 	if post && (r.Header.Get("X-Prompt") != "1" || r.Header.Get("Sec-Fetch-Site") == "cross-site") {
 		fail(w, 403, "请求被拒绝")
+		return
+	}
+	if !post && servePWA(w, path) {
 		return
 	}
 	if !post && (path == "/explore/" || path == "/explore.js") {
@@ -257,6 +260,7 @@ func serve(w http.ResponseWriter, r *http.Request) {
 			fail(w, 503, "database unavailable")
 			return
 		}
+		h.Set("X-Prompt-Version", versionTag)
 		io.WriteString(w, "prompt-ready")
 		return
 	}
@@ -313,9 +317,12 @@ func serve(w http.ResponseWriter, r *http.Request) {
 				io.WriteString(w, "\n;")
 				w.Write(imagesJS)
 			}
+			io.WriteString(w, "\n;")
+			w.Write(pwaClient)
 		} else {
 			h.Set("Content-Type", "text/html; charset=utf-8")
 			io.WriteString(w, branded(body[:start]))
+			io.WriteString(w, strings.Replace(pwaPanel, "{{version}}", versionTag, 1))
 			io.WriteString(w, `<script src="/app.js"></script>`)
 			w.Write(body[end+9:])
 		}
@@ -330,6 +337,13 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch {
+	case !post && path == "/api/session":
+		// Restore a suspended window only for the same signed-in owner.
+		if r.Header.Get("X-Owner") != fmt.Sprint(u.ID) {
+			fail(w, 409, "账号已切换")
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
 	case !post && strings.HasPrefix(path, "/samples/"):
 		// This filesystem contains only the bundled, credited example photos.
 		data, err := samplePhotos.ReadFile(strings.TrimPrefix(path, "/"))
