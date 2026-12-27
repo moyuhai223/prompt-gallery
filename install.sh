@@ -3,7 +3,7 @@
 set -euo pipefail
 umask 077
 repo=moyuhai223/prompt-gallery
-version=v2.8.0-rc.1
+version=v2.8.0
 helper=/opt/prompt/manage.sh
 helper_digest=5d9e0908f95c9a8b851d29f6f6a5c23f7e736edd724747490d364b5012367d93
 offline=no
@@ -81,8 +81,8 @@ case "$mode" in
   *) usage >&2; exit 2 ;;
 esac
 case "${2:-$(uname -m)}" in
-  x86_64|amd64) arch=amd64; digest=ea93b83e6a4f29049ec34b27086a0f35d43f90323707ca724d284e9a7e4e99c6 ;;
-  aarch64|arm64) arch=arm64; digest=ad2dbcf4a9fbbd1bc2c5665b248a014dc0a513d98720107c81b712856bbc8351 ;;
+  x86_64|amd64) arch=amd64; digest=0bca9c8d61a0026b5affcc91a8a232d34105ffabc3e7bbbe6094393f0e1b4eab ;;
+  aarch64|arm64) arch=arm64; digest=50fc9b229d7901a140ecd948c6af6a3f14c18dfdb3b24131922c14ae46068184 ;;
   *) die '不支持此 CPU；仅支持 Linux x86_64 / aarch64' ;;
 esac
 for cmd in sha256sum tar gzip mktemp; do command -v "$cmd" >/dev/null || die "缺少 $cmd"; done

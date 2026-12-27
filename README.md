@@ -11,24 +11,24 @@
 - **浏览**：瀑布流、网格、列表，支持缩略图按需加载、自动续载、虚拟列表、深色模式、卡片复制和手机底部导航。
 - **部署**：Go 单文件嵌入网页，SQLite 管理账号、作品及媒体，原图可选私有对象存储。无需 Docker、Node.js、外部数据库或服务器端 Go 环境。
 
-## v2.8.0-rc.1 · 预览版
+## v2.8.0 · 正式版
 
 ### 一键更新到最新版本
 
-在 **1Panel → 终端** 以 root 执行。已装 v2.8 或更高版本时，只需一条命令，不用再改版本号：
+在 **1Panel → 终端** 以 root 执行。已装 v2.8.0-rc.1 或更高版本时，只需一条命令，不用再改版本号：
 
 ```bash
 bash /opt/prompt/manage.sh --update latest
 ```
 
-如果已装 **v2.7 或更早的预览版**，旧脚本不识别新参数。先用下面这条命令更新一次，以后使用上面的本机命令：
+如果已装 **v1.0.0 稳定版或 v2.7 及更早的预览版**，旧脚本不识别新参数。先用下面这条命令更新一次，以后使用上面的本机命令：
 
 ```bash
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.8.0-rc.1/install.sh -o /root/prompt-update.sh && bash /root/prompt-update.sh --update latest
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/latest/download/install.sh -o /root/prompt-update.sh && bash /root/prompt-update.sh --update latest
 ```
 
 - `--update latest`：跟随已装版本。稳定版只取稳定版，预览版在稳定版和预览版中选最高版本。同一版本号下，正式版高于预览版。也可以在新版在线脚本的 `--menu` 中选 **11**。
-- `--update stable`：只取稳定版。`--update preview`：明确允许预览版。稳定版用户如需体验本预览版，请把上面第二条命令末尾的 `latest` 换成 `preview`。渠道按每次执行时的已装版本判定，不保存额外设置。
+- `--update stable`：只取稳定版。`--update preview`：明确允许预览版。使用稳定版的用户日常更新用 `latest` 即可。渠道按每次执行时的已装版本判定，不保存额外设置。
 - `bash /root/prompt-update.sh --update`（不加渠道）仍安装脚本对应的固定版本；离线包只支持固定版本升级。`--check` 仍只校验安装包。
 
 自动更新会读取 GitHub Releases，排除草稿，不降级。没有更高版本时不备份、不重启。旧安装第一次可能先下载脚本内指定的校验包，以取得版本选择工具。后续升级会校验目标脚本 SHA-256 及版本、安装包与包内文件，先备份再替换程序。服务重启后若健康检查失败，会尝试恢复旧程序和管理脚本，不会自动回退数据库。若版本查询或校验失败，请检查 GitHub 连通性及发布附件后重试，不要跳过校验。
@@ -40,8 +40,8 @@ curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.8.0
 在 **1Panel → 终端** 用 root 运行。建议先把脚本保存到 `/root/`，不要放进安装目录。只打开菜单不会停服、下载程序或更改数据。每次执行一个操作，然后退出；下次直接运行第二行。
 
 ```bash
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.8.0-rc.1/install.sh -o /root/prompt-rc.sh &&
-bash /root/prompt-rc.sh --menu
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/latest/download/install.sh -o /root/prompt-menu.sh &&
+bash /root/prompt-menu.sh --menu
 ```
 
 | 选项 | 用途 |
@@ -373,26 +373,26 @@ v2.2 只分批显示卡片和加载图片。作品文字和筛选信息仍一次
 
 [图片排序与封面](docs/editor.png) · [手机端对比](docs/compare-mobile.png)
 
-**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1、v1.4.0-rc.1、v1.5.0-rc.1、v1.6.0-rc.1、v1.7.0-rc.1、v1.8.0-rc.1、v1.9.0-rc.1、v2.0.0-rc.1、v2.1.0-rc.1、v2.2.0-rc.1、v2.3.0-rc.1、v2.4.0-rc.1、v2.5.0-rc.1、v2.6.0-rc.1 或 v2.7.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
+**已有安装请使用上方的一键更新，不要重复安装。** 升级前先验证数据库快照、备份配置文件和云端原图。无需重建账号或更改原有反向代理。
 
 ## 一键安装
 
 适用于使用 systemd 的 Debian / Ubuntu（Linux x86_64、ARM64）。在 **VPS 的 root 终端**（例如 1Panel 终端）执行：
 
 ```bash
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.8.0-rc.1/install.sh | bash
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/latest/download/install.sh | bash
 ```
 
 脚本会识别 CPU、下载固定版本的安装包、校验 SHA256、创建专用系统用户和开机自启服务。请按提示设置管理员账号和密码，**无默认密码**。已有安装不会被覆盖。管理端口只监听 `127.0.0.1:8899`，不要在防火墙放行 8899。若不想直接执行网络脚本，可以先下载到空目录，阅读后再运行：
 
 ```bash
-curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.8.0-rc.1/install.sh -o install.sh
+curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/latest/download/install.sh -o install.sh
 less install.sh
 bash install.sh --check  # 只下载、校验，不安装
 bash install.sh
 ```
 
-**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v2.8.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、findutils、awk、useradd、userdel 和 nologin。
+**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v2.8.0) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、findutils、awk、useradd、userdel 和 nologin。
 
 ```bash
 curl -fsS http://127.0.0.1:8899/healthz   # 正常返回 prompt-ready
@@ -411,15 +411,15 @@ journalctl -u prompt -n 50 --no-pager
 日常升级请用[一键更新](#一键更新到最新版本)。下面是固定版本升级和备份操作。
 
 ```bash
-# 升级到 v2.8.0-rc.1 预览版，更新前会先备份
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.8.0-rc.1/install.sh | bash -s -- --update
+# 固定升级到 v2.8.0 正式版，更新前会先备份
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.8.0/install.sh | bash -s -- --update
 # 在线快照：也可在 1Panel 计划任务中以 root 每天运行
 bash /opt/prompt/backup.sh
 # 恢复会停服并替换整库，务必换成自己可信的快照名
 bash /opt/prompt/restore.sh /opt/prompt/backups/实际快照名.db
 ```
 
-数据库位于 `/opt/prompt/data/prompt.db`。不要仅拷贝运行中的数据库主文件。备份含原图、作品、账号和密码哈希，清空登录会话，**不加密**；请限制访问并异地加密备份。脚本生成的计划快照保留约 7 天，预留足够磁盘空间。恢复要求输入 `RESTORE`，旧目录会保留。安装脚本不自动创建 1Panel 任务。
+数据库位于 `/opt/prompt/data/prompt.db`。不要仅拷贝运行中的数据库主文件。备份含数据库中的本地原图、作品、账号和密码哈希，不包含对象存储中的原图文件。快照清除会话和分享授权，恢复后需要重新登录和创建分享。备份**不加密**；请限制访问并异地加密备份。脚本生成的计划快照保留约 7 天，预留足够磁盘空间。恢复要求输入 `RESTORE`，旧目录会保留。安装脚本不自动创建 1Panel 任务。
 
 从单机版迁移：在原浏览器中导出 JSON，登录后从「… → 导入作品备份」导入。重复编号跳过，示例和界面设置不迁移。若旧数据含 AVIF，请先转为支持的格式。确认原图和作品数量后再处理旧备份。
 
