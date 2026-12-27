@@ -106,7 +106,25 @@ func main() {
 	backup := flag.String("backup", "", "new snapshot filename")
 	check := flag.String("check", "", "validate snapshot")
 	version := flag.Bool("version", false, "show release")
+	reset := flag.String("reset-admin", "", "reset an existing administrator, new password on stdin (stop service first)")
+	checkUpdates := flag.Bool("check-updates", false, "list public stable and preview releases")
+	from := flag.String("upgrade-from", "", "validate an installed version before upgrading or reattaching")
 	flag.Parse()
+	if *checkUpdates {
+		must(printReleases())
+		return
+	}
+	if *from != "" {
+		if *from != versionTag && !newer(versionTag, *from) {
+			log.Fatal("无法识别已安装版本或目标版本过旧，已中止")
+		}
+		return
+	}
+	if *reset != "" {
+		must(resetLocalAdmin(*reset, os.Stdin))
+		fmt.Println("管理员密码已重置，该账号的旧登录已失效。")
+		return
+	}
 	if *version {
 		fmt.Println("Prompt " + strings.TrimPrefix(versionTag, "v"))
 		return

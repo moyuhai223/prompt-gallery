@@ -3,10 +3,44 @@
 set -euo pipefail
 umask 077
 repo=moyuhai223/prompt-gallery
-version=v2.6.0-rc.1
+version=v2.7.0-rc.1
 mode=${1:-install}
 die() { printf 'Prompt: %s\n' "$*" >&2; exit 1; }
-usage() { printf '%s\n' 'bash install.sh [install | --update | --check [amd64|arm64] | --help]'; }
+usage() { printf '%s\n' 'bash install.sh [install | --menu | --update | --check [amd64|arm64] | --help]'; }
+# A single selection per invocation: never keep a stale menu after an upgrade.
+if [[ $mode == --menu ]]; then
+  (( $# == 1 )) || die '参数错误'
+  [[ -f ${BASH_SOURCE[0]:-} ]] || die '请先将脚本保存到 /root，再用 bash /root/prompt-rc.sh --menu 打开。'
+  printf '\nPrompt Gallery 管理工具 · 安装/升级目标 %s\n' "$version"
+  cat <<'MENU'
+  1. 安装程序 / 重新接入保留的数据
+  2. 检查更新（只读）
+  3. 升级程序（先备份）
+  4. 查看运行状态
+  5. 重启服务
+  6. 备份数据
+  7. 恢复数据
+  8. 重置管理员密码
+  9. 卸载程序（预览，默认保留数据）
+ 10. 彻底卸载（预览，二次确认清除本机数据）
+  0. 退出
+MENU
+  read -rp '请选择 [0]：' action || exit 0
+  action=${action%$'\r'}
+  case $action in
+    0|'') exit 0 ;;
+    1) mode=install ;;
+    3) mode=--update ;;
+    2|[4-9]|10)
+      [[ $(uname -s) == Linux && -d /run/systemd/system && $EUID == 0 ]] || die '请在使用 systemd 的 Linux 主机上以 root 运行'
+      helper=/opt/prompt/manage.sh
+      helper_digest=5ba12ec3f50ff115c855ca36077874005794bcd8ab61376c7ff411b12e60c189
+      [[ -f $helper && ! -L $helper && $(realpath -e "$helper") == "$helper" && $(stat -c %u:%a /opt/prompt) == 0:755 ]] || die '未找到对应的管理组件。新装或接回数据选 1，旧版升级选 3。'
+      printf '%s  %s\n' "$helper_digest" "$helper" | sha256sum --check --status || die '管理组件校验不符，请使用与已安装版本匹配的官方脚本。'
+      exec bash "$helper" "$action" ;;
+    *) die '选项无效，未执行任何操作' ;;
+  esac
+fi
 case "$mode" in
   --help|-h) usage; exit 0 ;;
   --check) (( $# <= 2 )) || die '参数错误' ;;
@@ -14,15 +48,15 @@ case "$mode" in
     (( $# <= 1 )) || die '参数错误'
     [[ $(uname -s) == Linux && -d /run/systemd/system && $EUID == 0 ]] || die '请在使用 systemd 的 Linux 主机上以 root 运行'
     if [[ $mode == install ]]; then
-      [[ ! -e /opt/prompt && ! -L /opt/prompt && ! -e /etc/systemd/system/prompt.service ]] || die '发现已有安装，不会覆盖。升级请使用 --update。'
+      [[ ! -L /opt/prompt && ( ! -e /opt/prompt || -f /opt/prompt/.prompt-retained ) && ! -e /etc/systemd/system/prompt.service && ! -L /etc/systemd/system/prompt.service ]] || die '发现已有安装，不会覆盖。升级请使用 --update。'
     else
-      [[ -x /opt/prompt/prompt && -f /etc/systemd/system/prompt.service ]] || die '没有检测到已安装的 Prompt'
+      [[ ! -L /opt/prompt && -x /opt/prompt/prompt && -f /etc/systemd/system/prompt.service ]] || die '没有检测到已安装的 Prompt'
     fi ;;
   *) usage >&2; exit 2 ;;
 esac
 case "${2:-$(uname -m)}" in
-  x86_64|amd64) arch=amd64; digest=f33e452e90b3b210e22e6a55e522de75d81cfd79e5bcfe91ffc4863faa69f43d ;;
-  aarch64|arm64) arch=arm64; digest=fe3146c28811405ed666a15dc6d12cf45fd5497cf38886f1697acf6a70b975c9 ;;
+  x86_64|amd64) arch=amd64; digest=b71ad6f64720ebab823c07436cefadf82e69ac1b404d0a4fe849a7cd98339153 ;;
+  aarch64|arm64) arch=arm64; digest=6f800b141b3a9675ebfdf4f7e2ce5048ceae0915a08f300f4f29463c563ae9e8 ;;
   *) die '不支持此 CPU；仅支持 Linux x86_64 / aarch64' ;;
 esac
 for cmd in sha256sum tar gzip mktemp; do command -v "$cmd" >/dev/null || die "缺少 $cmd"; done

@@ -1,0 +1,216 @@
+#!/usr/bin/env bash
+# Shared helpers; the only entry point for menu choices is install.sh --menu.
+set -euo pipefail
+umask 077
+readonly app=/opt/prompt unit=/etc/systemd/system/prompt.service
+readonly marker=$app/.prompt-retained
+readonly unit_sha=74c8329d1cbcf16a882bc3b7015e009c6a2cb04c3372d13cce571e5fa5d90990
+fail() { printf 'Prompt: %s\n' "$*" >&2; exit 1; }
+absent() { [[ ! -e $1 && ! -L $1 ]]; }
+lock_management() {
+  [[ $EUID == 0 && -d /run/systemd/system ]] || fail '请在 systemd 主机以 root 操作'
+  exec 8>/run/prompt-gallery.manage.lock
+  flock -n 8 || fail '已有管理操作正在执行'
+}
+healthy() {
+  local i
+  for i in {1..20}; do
+    if systemctl is-active --quiet prompt.service && [[ $(curl -q -fsS --noproxy '*' --max-time 3 http://127.0.0.1:8899/healthz 2>/dev/null || :) == prompt-ready ]]; then return 0; fi
+    sleep 1
+  done
+  return 1
+}
+check_data() {
+  local dir
+  [[ $(realpath -e -- "$app") == "$app" && $(stat -c %u:%a "$app") == 0:755 ]] || fail '安装目录异常，已中止'
+  getent passwd promptgallery | awk -F: -v home="$app" '$1=="promptgallery" && $3>0 && $6==home && $7~/\/nologin$/ {ok=1} END{exit !ok}' || fail '服务账号不匹配'
+  for dir in "$app/data" "$app/backups"; do
+    [[ -d $dir && ! -L $dir && $(stat -c %U "$dir") == promptgallery ]] || fail "目录异常：$dir"
+  done
+  [[ -f $app/data/prompt.db && -s $app/data/prompt.db && ! -L $app/data/prompt.db ]] || fail '当前数据库缺失或不是普通文件'
+}
+check_install() {
+  local file fragment overrides
+  check_data
+  absent "$marker" || fail '目录含保留标记，不能作为正常安装操作'
+  for file in "$app/prompt" "$app/backup.sh" "$app/restore.sh" "$unit"; do
+    [[ -f $file && ! -L $file && $(stat -c %u "$file") == 0 && $(stat -c %a "$file") =~ ^(755|644)$ ]] || fail "程序或服务文件异常：$file"
+  done
+  [[ -x $app/prompt && $(realpath -e "$unit") == "$unit" ]] || fail '程序或服务路径异常'
+  printf '%s  %s\n' "$unit_sha" "$unit" | sha256sum --check --status || fail '非官方服务配置，请人工核对'
+  fragment=$(systemctl show -p FragmentPath --value prompt.service)
+  overrides=$(systemctl show -p DropInPaths --value prompt.service)
+  [[ $fragment == "$unit" && -z $overrides ]] || fail '服务含覆盖配置，已中止'
+}
+installed_version() {
+  local text
+  text=$(runuser -u promptgallery -- "$app/prompt" -version) || fail '无法读取已装版本'
+  [[ $text =~ ^Prompt\ ([0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?)$ ]] || fail '未知程序版本'
+  printf 'v%s\n' "${BASH_REMATCH[1]}"
+}
+# Never follow links, managed volumes, bind mounts or unknown installations.
+check_tree() {
+  local path name link mounts
+  mounts=$(findmnt -rn -o TARGET) || fail '无法检查挂载点'
+  [[ -n $mounts ]] || fail '无法读取挂载信息'
+  while IFS= read -r path; do
+    [[ $path != "$app" && $path != "$app/"* ]] || fail '安装目录含挂载点，已中止'
+  done <<< "$mounts"
+  link=$(find "$app" -xdev -type l -print -quit) || fail '无法检查目录'
+  [[ -z $link ]] || fail '安装目录含符号链接，已中止'
+  shopt -s dotglob nullglob
+  for path in "$app"/*; do
+    name=${path##*/}
+    case $name in
+      data|backups) ;;
+      .prompt-retained) [[ $1 == retained && -f $path && $(stat -c %u:%a "$path") == 0:600 ]] || fail '保留标记异常' ;;
+      prompt|prompt.previous|backup.sh|restore.sh|manage.sh)
+        [[ $1 == installed && -f $path && $(stat -c %u "$path") == 0 ]] || fail "非预期文件：$path" ;;
+      *) [[ -d $path && $name =~ ^before-restore-[0-9]{8}T[0-9]{6}Z-[0-9]+$ ]] || fail "存在未知文件或目录：$path，请人工核对" ;;
+    esac
+  done
+  shopt -u dotglob nullglob
+}
+reset_admin() (
+  local admin pass check active=no
+  read -rp '已启用的管理员账号：' admin
+  [[ $admin =~ ^[a-zA-Z0-9_.-]{3,40}$ ]] || fail '账号格式错误'
+  read -rsp '新密码（至少 12 个字符、最多 256 字节）：' pass; echo
+  read -rsp '再次输入：' check; echo
+  [[ -n $pass && $pass == "$check" ]] || fail '密码为空或不一致'
+  if systemctl is-active --quiet prompt.service; then active=yes; fi
+  trap 'if [[ $active == yes ]]; then systemctl start prompt.service && healthy || fail "请检查服务启动状态"; fi' EXIT
+  systemctl stop prompt.service
+  printf '%s\n' "$pass" | runuser -u promptgallery -- ./prompt -reset-admin "$admin"
+  unset pass check
+)
+confirm() {
+  local answer
+  if ! read -rp "$1" answer || [[ $answer != "$2" ]]; then echo '已取消，未卸载。'; exit 0; fi
+}
+# Construct an explicit list, not a recursive delete. Unknown files even inside
+# the backup folders must be moved aside manually before requesting a purge.
+purge_inventory() {
+  local dir path name
+  files=(); folders=()
+  shopt -s dotglob nullglob
+  for dir in "$app/data" "$app"/before-restore-*; do
+    for path in "$dir"/*; do
+      name=${path##*/}
+      case $name in
+        prompt.db|prompt.db-wal|prompt.db-shm|ai.json|storage.json|snapshot-status.json)
+          [[ -f $path && ! -L $path ]] || fail "数据文件异常：$path"
+          files+=("${path#"$app/"}") ;;
+        snapshots)
+          [[ -d $path && ! -L $path ]] || fail '本机快照目录异常'
+          folders+=("${path#"$app/"}")
+          for path in "$dir/snapshots"/*; do
+            [[ -f $path && ! -L $path && ${path##*/} =~ ^auto-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{16}\.db$ ]] || fail "未知快照：$path"
+            files+=("${path#"$app/"}")
+          done ;;
+        *) fail "未知数据文件：$path，请先人工核对" ;;
+      esac
+    done
+    folders+=("${dir#"$app/"}")
+  done
+  for path in "$app/backups"/*; do
+    [[ -f $path && ! -L $path && ( ${path##*/} == .lock || ${path##*/} =~ ^prompt-[0-9]{8}T[0-9]{6}Z-[0-9]+\.db$ ) ]] || fail "未知备份：$path"
+    files+=("${path#"$app/"}")
+  done
+  folders+=(backups)
+  shopt -u dotglob nullglob
+}
+remove_install() (
+  local choice=$1 was_active=no was_enabled=no stage file version
+  local -a files folders programs=(prompt prompt.previous backup.sh restore.sh manage.sh)
+  check_tree installed
+  version=$(installed_version)
+  echo "卸载预览：Prompt $version，停止并移除 $unit 和 $app 下的程序、管理脚本及旧程序。"
+  echo '不处理 1Panel 反向代理、证书、计划任务、WebDAV、S3 或 R2 远端文件。'
+  if [[ $choice == 9 ]]; then
+    echo "原地保留 $app/data（数据库、媒体、配置）、$app/backups、before-restore-* 和专用账号。"
+    echo '用同版或新版安装脚本选择 1 重新接入，无需重建管理员。'
+    confirm '输入 REMOVE 仅卸载程序，其他输入取消：' REMOVE
+  else
+    [[ $choice == 10 ]] || fail '无效选项'
+    purge_inventory
+    echo "永久清除 $app：数据库、媒体、密钥配置、本地备份和旧恢复目录（当前共 ${#files[@]} 个数据文件），并移除 promptgallery 系统账号。"
+    echo '无法撤销！请先将快照和密钥配置另存到安全位置。'
+    confirm '第一次确认，输入 PURGE：' PURGE
+    confirm "再次确认，输入 DELETE $app：" "DELETE $app"
+  fi
+  check_install
+  check_tree installed
+  if systemctl is-active --quiet prompt.service; then was_active=yes; fi
+  if systemctl is-enabled --quiet prompt.service; then was_enabled=yes; fi
+  cd /opt
+  stage=$(mktemp -d /opt/.prompt-remove.XXXXXXXX)
+  [[ $stage == /opt/.prompt-remove.???????? && $(realpath -e "$stage") == "$stage" ]] || fail '暂存目录异常'
+  rollback_detach() {
+    set +e
+    if [[ -d $stage/home ]] && absent "$app"; then mv -T -- "$stage/home" "$app"; fi
+    for file in "${programs[@]}"; do
+      if [[ -f $stage/$file ]]; then mv -T -- "$stage/$file" "$app/$file"; fi
+    done
+    if [[ -f $stage/prompt.service ]]; then mv -T -- "$stage/prompt.service" "$unit"; fi
+    if [[ -f $marker ]]; then unlink "$marker"; fi
+    systemctl daemon-reload
+    if [[ $was_enabled == yes ]]; then systemctl enable prompt.service; fi
+    if [[ $was_active == yes ]]; then systemctl start prompt.service; fi
+    rmdir -- "$stage" || echo "暂存目录保留在 $stage" >&2
+    echo '卸载失败，已尝试恢复原状态，请检查服务。' >&2
+  }
+  trap rollback_detach EXIT
+  trap 'exit 130' INT TERM
+  systemctl stop prompt.service
+  systemctl disable prompt.service
+  check_tree installed
+  if [[ $choice == 10 ]]; then purge_inventory; fi
+  mv -T -- "$unit" "$stage/prompt.service"
+  for file in "${programs[@]}"; do
+    if [[ -f $app/$file ]]; then mv -T -- "$app/$file" "$stage/$file"; fi
+  done
+  if [[ $choice == 9 ]]; then
+    printf '%s\n' "$version" > "$marker"
+  else
+    mv -T -- "$app" "$stage/home"
+  fi
+  systemctl daemon-reload
+  if [[ $choice == 10 ]]; then userdel promptgallery; fi
+  trap - EXIT INT TERM
+  trap 'echo "清理不完整，请人工检查 $stage" >&2' ERR
+  if [[ $choice == 10 ]]; then
+    for file in "${files[@]}"; do unlink "$stage/home/$file"; done
+    for file in "${folders[@]}"; do rmdir -- "$stage/home/$file"; done
+    rmdir -- "$stage/home"
+  fi
+  for file in "${programs[@]}" prompt.service; do
+    if [[ -f $stage/$file ]]; then unlink "$stage/$file"; fi
+  done
+  rmdir -- "$stage"
+  if [[ $choice == 9 ]]; then echo "程序已卸载，数据仍在 $app。"; else echo '程序、服务和安装目录内的本机数据已移除。'; fi
+)
+manage() {
+  [[ $# == 1 && $EUID == 0 ]] || fail '请通过官方安装脚本 --menu 操作'
+  cd "$app"
+  case $1 in
+    6|7) check_install ;;
+  esac
+  case $1 in
+    6) exec bash ./backup.sh ;;
+    7) read -rp '可信快照的绝对路径：' snapshot
+       [[ $snapshot == /* && -f $snapshot ]] || fail '请填写快照的绝对路径'
+       exec bash ./restore.sh "$snapshot" ;;
+  esac
+  lock_management
+  check_install
+  case $1 in
+    2) runuser -u promptgallery -- ./prompt -check-updates ;;
+    4) installed_version; systemctl status --no-pager --lines=0 prompt.service ;;
+    5) systemctl restart prompt.service; healthy || fail '重启后健康检查失败'; echo '服务运行正常。' ;;
+    8) reset_admin ;;
+    9|10) remove_install "$1" ;;
+    *) fail '无效操作' ;;
+  esac
+}
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then manage "$@"; fi

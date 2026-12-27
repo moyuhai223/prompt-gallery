@@ -2,18 +2,44 @@
 set -euo pipefail
 umask 077
 cd -- "$(dirname -- "$0")"
-[[ $EUID == 0 && -x /opt/prompt/prompt && -f /etc/systemd/system/prompt.service ]] || exit 1
 sha256sum -c SHA256SUMS
+source ./manage.sh
+lock_management
+check_install
+check_tree installed
+old=$(installed_version)
+./prompt -upgrade-from "$old"
 ./prompt -version
-# Refuse to start a fresh database if the expected data path is absent.
-[[ -s /opt/prompt/data/prompt.db ]] || { echo '未找到当前数据库，已中止更新';exit 1; }
-/opt/prompt/backup.sh
-install -m 755 prompt /opt/prompt/prompt.next
-cp -p -- /opt/prompt/prompt /opt/prompt/prompt.previous
-mv -f -- /opt/prompt/prompt.next /opt/prompt/prompt
-if systemctl restart prompt.service;then
- for i in {1..15};do if [[ $(curl -fsS --max-time 3 http://127.0.0.1:8899/healthz 2>/dev/null || :) == prompt-ready ]];then install -m 755 backup.sh restore.sh /opt/prompt/;echo '更新完成';exit 0;fi;sleep 1;done
-fi
-mv -f -- /opt/prompt/prompt.previous /opt/prompt/prompt
+# Hold the root management lock; run the snapshot under the service account.
+runuser -u promptgallery -- "$app/backup.sh"
+stage=$(mktemp -d "$app/.update.XXXXXXXX")
+files=(prompt backup.sh restore.sh manage.sh)
+cleanup() {
+  local f
+  for f in "${files[@]}"; do
+    if [[ -f $stage/$f ]]; then unlink "$stage/$f"; fi
+    if [[ -f $stage/$f.old ]]; then unlink "$stage/$f.old"; fi
+  done
+  rmdir -- "$stage"
+}
+trap cleanup EXIT
+for f in "${files[@]}"; do
+  install -m 755 "$f" "$stage/$f"
+  if [[ -f $app/$f ]]; then cp -p -- "$app/$f" "$stage/$f.old"; fi
+done
+undo_update() {
+  echo '更新未完成，尝试恢复旧程序和管理脚本。若数据库版本不兼容，请使用更新前快照。' >&2
+  for f in "${files[@]}"; do
+    if [[ -f $stage/$f.old ]]; then mv -fT -- "$stage/$f.old" "$app/$f"
+    elif [[ $f == manage.sh && -f $app/$f ]]; then unlink "$app/$f"; fi
+  done
+  systemctl restart prompt.service || echo '请检查服务启动状态。' >&2
+  cleanup
+}
+trap undo_update EXIT
+for f in "${files[@]}"; do mv -fT -- "$stage/$f" "$app/$f"; done
 systemctl restart prompt.service
-echo '新版本未通过健康检查，已恢复旧程序。若数据库版本不兼容，请使用更新前快照。';exit 1
+healthy || fail '新版本未通过健康检查'
+mv -fT -- "$stage/prompt.old" "$app/prompt.previous"
+trap cleanup EXIT
+echo '更新完成。管理入口：使用本版安装脚本并加 --menu。'

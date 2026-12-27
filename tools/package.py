@@ -8,11 +8,17 @@ root = Path(__file__).resolve().parents[1]
 out = Path(sys.argv[1]).resolve()
 out.mkdir(exist_ok=True, parents=True)
 script = (root / 'install.sh').read_text(encoding='utf-8')
-files = ['scripts/install.sh','scripts/backup.sh','scripts/restore.sh','scripts/update.sh',
+files = ['scripts/manage.sh','scripts/install.sh','scripts/backup.sh','scripts/restore.sh','scripts/update.sh',
          'prompt.service','LICENSE','NOTICES.txt','PHOTOS.md','README.md']
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+
+# The bootstrap may run management commands without downloading a release again.
+helper = (root / 'scripts/manage.sh').read_bytes()
+assert sha((root / 'prompt.service').read_bytes()).encode() in helper, 'check the service fingerprint in manage.sh'
+script, count = re.subn(r'helper_digest=[0-9a-f]{64}', 'helper_digest=' + sha(helper), script)
+assert count == 1
 
 for arch in ('amd64','arm64'):
     prefix = 'prompt-linux-' + arch
