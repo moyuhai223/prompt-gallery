@@ -13,22 +13,28 @@ import (
 	"strings"
 )
 
-// The private filter uses thumbnail geometry, including for cloud-backed media.
-func shapes(tx *sql.Tx, owner int64) (map[string]string, error) {
+// Use the same small thumbnail header for filtering and reserving card space.
+// Never read an original (including cloud-backed media) to lay out the gallery.
+func coverGeometry(tx *sql.Tx, owner int64) (map[string]string, map[string][2]int, error) {
 	rows, e := tx.Query(`SELECT m.id,substr(m.thumb,1,4096) FROM works w JOIN media m ON m.owner=w.owner AND m.id=substr(json_extract(w.doc,'$.images[0]'),8) WHERE w.owner=?`, owner)
 	if e != nil {
-		return nil, e
+		return nil, nil, e
 	}
 	defer rows.Close()
-	out := map[string]string{}
+	shapes := map[string]string{}
+	sizes := map[string][2]int{}
 	for rows.Next() {
 		var id string
 		var b []byte
 		if e = rows.Scan(&id, &b); e != nil {
-			return nil, e
+			return nil, nil, e
+		}
+		key := "/media/" + id
+		if _, seen := sizes[key]; seen {
+			continue
 		}
 		cfg, _, err := image.DecodeConfig(bytes.NewReader(b))
-		if err != nil {
+		if err != nil || cfg.Width < 1 || cfg.Height < 1 {
 			continue
 		}
 		k := "square"
@@ -37,9 +43,10 @@ func shapes(tx *sql.Tx, owner int64) (map[string]string, error) {
 		} else if cfg.Width < cfg.Height {
 			k = "tall"
 		}
-		out["/media/"+id] = k
+		shapes[key] = k
+		sizes[key] = [2]int{cfg.Width, cfg.Height}
 	}
-	return out, rows.Err()
+	return shapes, sizes, rows.Err()
 }
 
 var zipSlot = make(chan struct{}, 1)

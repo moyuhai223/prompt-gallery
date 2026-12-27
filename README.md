@@ -8,10 +8,24 @@
 
 - **记录**：多图、正向与反向提示词、模型、参数、备注。支持拖入图片和粘贴截图。
 - **整理**：分类、标签、收藏、评分、以图搜图、相似查重、文件夹导入和 JSON 备份。
-- **浏览**：瀑布流、网格、列表，支持深色模式、卡片复制和手机底部导航。
+- **浏览**：瀑布流、网格、列表，支持缩略图按需加载、分批浏览、深色模式、卡片复制和手机底部导航。
 - **部署**：Go 单文件嵌入网页，SQLite 管理账号、作品及媒体，原图可选私有对象存储。无需 Docker、Node.js、外部数据库或服务器端 Go 环境。
 
-## v2.1.0-rc.1 · 预览版
+## v2.2.0-rc.1 · 预览版
+
+打开大图库时，先显示前 36 件作品。滚动到末尾可看到已显示件数，点 **加载更多** 继续，每次最多追加 36 件。键盘用户也可以按 Enter 继续浏览。
+
+- **按需加载图片**：靠近可视区域才请求缩略图，打开详情再读原图。浏览器不支持可视区域检测时，回退到原生图片懒加载。9 张示例照片不再随脚本下载，隐藏示例时不会请求它们。
+- **瀑布流预留位置**：按缩略图尺寸占位，追加作品时复用已有列高。缩略图读取失败会显示「预览不可用」，仍可打开详情。
+- **搜索和全选仍覆盖全部匹配作品**：可直接搜到尚未显示的作品。执行批量操作前，请核对「已选」件数。切换筛选或排序从第一批开始，收藏或切换视图保留已展开的数量。
+
+本地 Chrome 对照测试：390 × 844 视口，240 件测试作品、48 个不同的封面地址、隐藏示例，直接进入作品库。与 v2.1.0-rc.1 相比，首次创建的卡片从 240 张降至 36 张，滚动前的缩略图请求从 20 次降至 9 次；两次都显示了可见的 7 张图片，没有请求原图。登录后的 `/app.js` 解压后从 1,269,901 字节降至 171,035 字节。请求数会随浏览器、视口和图片比例变化，不代表整站加载时间或流量降幅。
+
+本次只分批显示卡片和加载图片。作品文字和筛选信息仍一次读取，接口新增封面尺寸。本版无需迁移数据库或更改 1Panel 反向代理。截图为测试账号，照片来源见 PHOTOS.md。
+
+[手机作品库](docs/perf-phone.png) · [桌面作品库](docs/perf-desktop.png)
+
+## v2.1 功能
 
 登录后先看到「创作首页」。想一进站就看瀑布流？点侧栏底部的 **… → 默认打开作品库**。此选择会保存到当前账号，随时可切回。
 
@@ -224,26 +238,26 @@
 
 [图片排序与封面](docs/editor.png) · [手机端对比](docs/compare-mobile.png)
 
-**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1、v1.4.0-rc.1、v1.5.0-rc.1、v1.6.0-rc.1、v1.7.0-rc.1、v1.8.0-rc.1、v1.9.0-rc.1 或 v2.0.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
+**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1、v1.4.0-rc.1、v1.5.0-rc.1、v1.6.0-rc.1、v1.7.0-rc.1、v1.8.0-rc.1、v1.9.0-rc.1、v2.0.0-rc.1 或 v2.1.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
 
 ## 一键安装
 
 适用于使用 systemd 的 Debian / Ubuntu（Linux x86_64、ARM64）。在 **VPS 的 root 终端**（例如 1Panel 终端）执行：
 
 ```bash
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.1.0-rc.1/install.sh | bash
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.2.0-rc.1/install.sh | bash
 ```
 
 脚本会识别 CPU、下载固定版本的安装包、校验 SHA256、创建专用系统用户和开机自启服务。请按提示设置管理员账号和密码，**无默认密码**。已有安装不会被覆盖。管理端口只监听 `127.0.0.1:8899`，不要在防火墙放行 8899。若不想直接执行网络脚本，可以先下载到空目录，阅读后再运行：
 
 ```bash
-curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.1.0-rc.1/install.sh -o install.sh
+curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.2.0-rc.1/install.sh -o install.sh
 less install.sh
 bash install.sh --check  # 只下载、校验，不安装
 bash install.sh
 ```
 
-**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v2.1.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
+**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v2.2.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
 
 ```bash
 curl -fsS http://127.0.0.1:8899/healthz   # 正常返回 prompt-ready
@@ -260,8 +274,8 @@ journalctl -u prompt -n 50 --no-pager
 ## 更新和备份
 
 ```bash
-# 升级到 v2.1.0-rc.1 预览版，更新前会先备份
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.1.0-rc.1/install.sh | bash -s -- --update
+# 升级到 v2.2.0-rc.1 预览版，更新前会先备份
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.2.0-rc.1/install.sh | bash -s -- --update
 # 在线快照：也可在 1Panel 计划任务中以 root 每天运行
 bash /opt/prompt/backup.sh
 # 恢复会停服并替换整库，务必换成自己可信的快照名
@@ -280,7 +294,7 @@ bash /opt/prompt/restore.sh /opt/prompt/backups/实际快照名.db
 go mod verify
 go test ./...
 go vet ./...
-# 可选：仅开发测试 PNG 解析器需要 Node 22+
+# 可选：仅运行 PNG 解析和首页统计测试需要 Node 22+
 node --test metadata.test.cjs dashboard.test.cjs
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags='-s -w' -o prompt .
 # 首次运行交互读取密码，不要把真实密码写进命令行

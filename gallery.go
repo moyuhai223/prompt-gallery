@@ -77,7 +77,7 @@ func state(w http.ResponseWriter, u user) {
 		docs = append(docs, json.RawMessage(s))
 	}
 	rs.Close()
-	geometry, ge := shapes(tx, u.ID)
+	shapes, sizes, ge := coverGeometry(tx, u.ID)
 	if ge != nil {
 		fail(w, 500, "读取画幅失败")
 		return
@@ -87,7 +87,7 @@ func state(w http.ResponseWriter, u user) {
 		fail(w, 500, "读取失败")
 		return
 	}
-	reply(w, map[string]any{"owner": u.ID, "name": u.Name, "admin": u.Admin, "rev": rev, "prefs": json.RawMessage(prefs), "shapes": geometry, "items": docs, "trash": bin})
+	reply(w, map[string]any{"owner": u.ID, "name": u.Name, "admin": u.Admin, "rev": rev, "prefs": json.RawMessage(prefs), "shapes": shapes, "sizes": sizes, "items": docs, "trash": bin})
 }
 func save(w http.ResponseWriter, r *http.Request, u user) {
 	var c change

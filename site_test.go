@@ -82,3 +82,77 @@ func TestDashboardRequiresLogin(t *testing.T) {
 		}
 	}
 }
+
+func TestSamplePhotosAreSeparateAndPrivate(t *testing.T) {
+	archiveSetup(t)
+	const token = "local-example-test"
+	if _, err := db.Exec(`INSERT INTO sessions VALUES(?,1,5000000000)`, digest(token)); err != nil {
+		t.Fatal(err)
+	}
+	get := func(path string, loggedIn bool, want int) *httptest.ResponseRecorder {
+		t.Helper()
+		req := httptest.NewRequest("GET", path, nil)
+		if loggedIn {
+			req.Header.Set("Cookie", "__Host-prompt="+token)
+		}
+		w := httptest.NewRecorder()
+		serve(w, req)
+		if w.Code != want {
+			t.Fatalf("GET %s: got %d, want %d", path, w.Code, want)
+		}
+		return w
+	}
+	script := get("/app.js", true, 200).Body.Bytes()
+	if bytes.Contains(script, []byte("data:image/webp;base64,UklGR")) || len(script) > 300<<10 {
+		t.Fatalf("unexpected embedded photos or large script: %d bytes", len(script))
+	}
+	files, err := samplePhotos.ReadDir("samples")
+	if err != nil || len(files) != 9 {
+		t.Fatalf("example photos: %d, %v", len(files), err)
+	}
+	for _, f := range files {
+		path := "/samples/" + f.Name()
+		if !bytes.Contains(script, []byte(path)) {
+			t.Errorf("missing reference to %s", path)
+		}
+		get(path, false, 401)
+		w := get(path, true, 200)
+		_, kind, err := image.DecodeConfig(w.Body)
+		if err != nil || kind != "webp" || w.Header().Get("Content-Type") != "image/webp" || w.Header().Get("Cross-Origin-Resource-Policy") != "same-origin" {
+			t.Errorf("invalid photo at %s: %s, %v", path, kind, err)
+		}
+	}
+	get("/samples/missing.webp", true, 404)
+	get("/samples/../index.html", true, 404)
+}
+
+func TestCoverGeometryUsesOnlyOwnerThumbnails(t *testing.T) {
+	v := archiveSetup(t)
+	for _, id := range []int64{1, 2} {
+		saveTest(t, id, change{Rows: []work{v}}, 200)
+	}
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, image.NewNRGBA(image.Rect(0, 0, 35, 19))); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`UPDATE media SET thumb=?,original=x'' WHERE owner=1`, buf.Bytes()); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []int64{1, 2} {
+		w := httptest.NewRecorder()
+		state(w, user{ID: id})
+		var result struct {
+			Shapes map[string]string
+			Sizes  map[string][2]int
+		}
+		if err := json.Unmarshal(w.Body.Bytes(), &result); err != nil || w.Code != 200 {
+			t.Fatalf("state: %v (%d)", err, w.Code)
+		}
+		if id == 1 && (result.Shapes[v.Images[0]] != "wide" || result.Sizes[v.Images[0]] != [2]int{35, 19}) {
+			t.Fatalf("wrong geometry: %+v", result)
+		}
+		if id == 2 && (len(result.Shapes) != 0 || len(result.Sizes) != 0) {
+			t.Fatalf("unexpected size for an invalid thumbnail: %+v", result)
+		}
+	}
+}

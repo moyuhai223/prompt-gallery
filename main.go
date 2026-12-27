@@ -7,7 +7,7 @@ import (
 	"crypto/sha256"
 	"crypto/subtle"
 	"database/sql"
-	_ "embed"
+	"embed"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -46,6 +46,9 @@ var sharedUI string
 
 //go:embed index.html
 var home []byte
+
+//go:embed samples/*.webp
+var samplePhotos embed.FS
 
 //go:embed cover.webp
 var cover []byte
@@ -317,6 +320,16 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch {
+	case !post && strings.HasPrefix(path, "/samples/"):
+		// This filesystem contains only the bundled, credited example photos.
+		data, err := samplePhotos.ReadFile(strings.TrimPrefix(path, "/"))
+		if err != nil {
+			fail(w, 404, "示例不存在")
+			return
+		}
+		h.Set("Content-Type", "image/webp")
+		h.Set("Cross-Origin-Resource-Policy", "same-origin")
+		w.Write(data)
 	case path == "/api/usage" && !post:
 		usageReport(w, r, u, false)
 	case path == "/api/admin/usage" && u.Admin:
