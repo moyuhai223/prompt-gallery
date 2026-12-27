@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared helpers; the only entry point for menu choices is install.sh --menu.
+# Shared helpers for install.sh --menu and the installed one-command updater.
 set -euo pipefail
 umask 077
 readonly app=/opt/prompt unit=/etc/systemd/system/prompt.service
@@ -190,7 +190,50 @@ remove_install() (
   rmdir -- "$stage"
   if [[ $choice == 9 ]]; then echo "程序已卸载，数据仍在 $app。"; else echo '程序、服务和安装目录内的本机数据已移除。'; fi
 )
+# The planner returns only a validated tag and SHA-256, never a URL or shell code.
+# Use the same pinned --update path for the actual backup, lock and health check.
+update_channel() (
+  local channel=$1 tool old work page plan tag digest
+  case $channel in latest|stable|preview) ;; *) fail '升级参数应为 latest、stable 或 preview' ;; esac
+  [[ $(uname -s) == Linux && -d /run/systemd/system && $EUID == 0 ]] || fail '请在使用 systemd 的 Linux 主机上以 root 运行'
+  tool=$(cd -- "$(dirname -- "$0")" && pwd -P)
+  cd "$tool"
+  check_install
+  check_tree installed
+  old=$(installed_version)
+  echo "已装 $old，正在检查 GitHub 发布版本（$channel）…"
+  work=$(mktemp -d "${TMPDIR:-/tmp}/prompt-update.XXXXXXXX")
+  trap 'for f in releases.json install.sh; do if [[ -f $work/$f ]]; then unlink "$work/$f"; fi; done; rmdir -- "$work"' EXIT
+  local -a planner=(./prompt -plan-update "$channel" "$old")
+  if [[ $tool == "$app" ]]; then planner=(runuser -u promptgallery -- "${planner[@]}"); fi
+  for page in {1..10}; do
+    curl -q --proto '=https' -fsS --retry 2 --connect-timeout 10 --max-time 45 --max-filesize 8388608 \
+      "https://api.github.com/repos/moyuhai223/prompt-gallery/releases?per_page=100&page=$page" >> "$work/releases.json" || fail '无法读取 GitHub 发布信息，未更改服务。'
+    plan=$("${planner[@]}" < "$work/releases.json") || fail '发布信息不完整，未更改服务。'
+    [[ $plan == more ]] || break
+  done
+  [[ $plan != more ]] || fail '发布列表过长，无法确认最新版本。'
+  if [[ $plan == current ]]; then echo "已是最新版本或高于所选渠道（$old），未备份、未重启。"; return 0; fi
+  read -r tag digest <<< "$plan"
+  [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ && $digest =~ ^[0-9a-f]{64}$ ]] || fail '更新计划无效'
+  echo "准备升级：$old → $tag"
+  export PROMPT_UPDATE_TARGET=$tag
+  if [[ $tool != "$app" && -f SHA256SUMS && $(./prompt -version) == "Prompt ${tag#v}" ]]; then
+    bash ./update.sh
+    return
+  fi
+  curl -q --proto '=https' --proto-redir '=https' -fsSL --retry 2 --connect-timeout 15 --max-time 90 --max-filesize 1048576 \
+    "https://github.com/moyuhai223/prompt-gallery/releases/download/$tag/install.sh" -o "$work/install.sh" || fail '下载更新脚本失败'
+  printf '%s  %s\n' "$digest" "$work/install.sh" | sha256sum --check --status || fail '更新脚本 SHA256 校验失败'
+  grep -Fxq "version=$tag" "$work/install.sh" || fail '更新脚本版本不匹配'
+  bash "$work/install.sh" --update
+)
 manage() {
+  if [[ ${1:-} == --update ]]; then
+    [[ $# == 2 ]] || fail '用法：bash /opt/prompt/manage.sh --update latest|stable|preview'
+    update_channel "$2"
+    return
+  fi
   [[ $# == 1 && $EUID == 0 ]] || fail '请通过官方安装脚本 --menu 操作'
   cd "$app"
   case $1 in

@@ -732,7 +732,7 @@ body[data-page=library]{--rail:234px}
 <p class="tiny">仅支持公网 HTTPS。密钥保存在服务器本地，不回显；更换地址须重新输入。使用时会向所选服务商发送文字或预览图，可能产生费用。</p>
 <div class="between"><button type="button" class="danger" id="clearAI">删除此配置</button><button class="primary" id="saveAI">保存 AI 设置</button></div>
 </form>
-<div id="updatePane" hidden><div class="between"><div><h3>版本更新</h3><p class="tiny">当前版本 v2.7.0-rc.1</p></div><button class="primary" id="checkUpdate">检查更新</button></div>
+<div id="updatePane" hidden><div class="between"><div><h3>版本更新</h3><p class="tiny">当前版本 v2.8.0-rc.1</p></div><button class="primary" id="checkUpdate">检查更新</button></div>
 <div id="releaseResult" role="status" class="tiny">点击后从 GitHub 查询稳定版与预览版，不会自动安装。</div>
 <p class="tiny">升级前请保留整站快照，并单独保管 AI 密钥。命令需在 VPS 的 root 终端手动执行，不要降级覆盖现有数据。</p><a href="https://github.com/moyuhai223/prompt-gallery/releases" target="_blank" rel="noopener noreferrer">查看 GitHub 发布记录 ↗</a></div>
 <form id="siteForm" hidden>
@@ -1764,9 +1764,9 @@ $('checkUpdate').onclick=async()=>{
  try{const data=await api('admin/updates',{});box.replaceChildren();
   for(const [field,title] of [['stable','稳定版'],['preview','预览版']]){
    const tag=data[field],url=data[field+'URL'],row=el('div','releaseRow');row.append(el('b','',title+' · '+(tag||'暂无记录')));
-   if(url){const link=el('a','','查看更新说明 ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';const code=el('code','',`curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/${tag}/install.sh -o /root/prompt-update.sh && bash /root/prompt-update.sh --update`);
+   if(url){const link=el('a','','查看更新说明 ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';const code=el('code','',`bash /opt/prompt/manage.sh --update ${field}`);
     const copy=el('button','ghost','复制升级命令');copy.onclick=async()=>{try{await navigator.clipboard.writeText(code.textContent);toast('已复制，请在 VPS 终端执行')}catch{getSelection().selectAllChildren(code)}};
-    row.append(el('p','tiny','发现新版本，升级前请先阅读说明。'),link,code,copy)
+    row.append(el('p','tiny','执行时会重新检查版本，升级前请先阅读说明。'),link,code,copy)
    }else if(tag)row.append(el('p','tiny',tag===data.current?'当前已是此版本':'此版本低于当前安装版本，不建议降级'));
    box.append(row)
   }

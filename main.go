@@ -109,7 +109,17 @@ func main() {
 	reset := flag.String("reset-admin", "", "reset an existing administrator, new password on stdin (stop service first)")
 	checkUpdates := flag.Bool("check-updates", false, "list public stable and preview releases")
 	from := flag.String("upgrade-from", "", "validate an installed version before upgrading or reattaching")
+	plan := flag.String("plan-update", "", "select an upgrade from GitHub release JSON on stdin")
 	flag.Parse()
+	if *plan != "" {
+		if flag.NArg() != 1 {
+			log.Fatal("需要提供已装版本")
+		}
+		result, err := planUpdate(*plan, flag.Arg(0), os.Stdin)
+		must(err)
+		fmt.Println(result)
+		return
+	}
 	if *checkUpdates {
 		must(printReleases())
 		return

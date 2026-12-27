@@ -2,7 +2,7 @@
 
 用效果图找回提示词，把不同模型的生成结果和创作笔记留在自己的服务器上。**作品默认私密。** 不开放注册，管理员在站内创建账号，原图和作品库都需要登录并验证归属，只有主动创建分享链接或提交广场并通过审核后，访客才能查看相应预览。
 
-[一键安装](#一键安装) · [统一管理菜单](#统一管理菜单) · [版本下载](https://github.com/moyuhai223/prompt-gallery/releases) · [登录页](docs/ui-login.png) · [手机首页](docs/home-phone.png) · [作品库](docs/ui-gallery.png) · [MIT](LICENSE)
+[一键安装](#一键安装) · [一键更新](#一键更新到最新版本) · [统一管理菜单](#统一管理菜单) · [版本下载](https://github.com/moyuhai223/prompt-gallery/releases) · [登录页](docs/ui-login.png) · [手机首页](docs/home-phone.png) · [作品库](docs/ui-gallery.png) · [MIT](LICENSE)
 
 ![创作首页：最近创作、趋势、模型和收藏](docs/home-desktop.png)
 
@@ -11,14 +11,36 @@
 - **浏览**：瀑布流、网格、列表，支持缩略图按需加载、自动续载、虚拟列表、深色模式、卡片复制和手机底部导航。
 - **部署**：Go 单文件嵌入网页，SQLite 管理账号、作品及媒体，原图可选私有对象存储。无需 Docker、Node.js、外部数据库或服务器端 Go 环境。
 
-## v2.7.0-rc.1 · 预览版
+## v2.8.0-rc.1 · 预览版
+
+### 一键更新到最新版本
+
+在 **1Panel → 终端** 以 root 执行。已装 v2.8 或更高版本时，只需一条命令，不用再改版本号：
+
+```bash
+bash /opt/prompt/manage.sh --update latest
+```
+
+如果已装 **v2.7 或更早的预览版**，旧脚本不识别新参数。先用下面这条命令更新一次，以后使用上面的本机命令：
+
+```bash
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.8.0-rc.1/install.sh -o /root/prompt-update.sh && bash /root/prompt-update.sh --update latest
+```
+
+- `--update latest`：跟随已装版本。稳定版只取稳定版，预览版在稳定版和预览版中选最高版本。同一版本号下，正式版高于预览版。也可以在新版在线脚本的 `--menu` 中选 **11**。
+- `--update stable`：只取稳定版。`--update preview`：明确允许预览版。稳定版用户如需体验本预览版，请把上面第二条命令末尾的 `latest` 换成 `preview`。渠道按每次执行时的已装版本判定，不保存额外设置。
+- `bash /root/prompt-update.sh --update`（不加渠道）仍安装脚本对应的固定版本；离线包只支持固定版本升级。`--check` 仍只校验安装包。
+
+自动更新会读取 GitHub Releases，排除草稿，不降级。没有更高版本时不备份、不重启。旧安装第一次可能先下载脚本内指定的校验包，以取得版本选择工具。后续升级会校验目标脚本 SHA-256 及版本、安装包与包内文件，先备份再替换程序。服务重启后若健康检查失败，会尝试恢复旧程序和管理脚本，不会自动回退数据库。若版本查询或校验失败，请检查 GitHub 连通性及发布附件后重试，不要跳过校验。
+
+升级前请将快照和存在的 `data/ai.json`、`data/storage.json` 安全另存到 `/opt/prompt` 之外。配置可能包含密钥，不在数据库快照中。仅适用于官方脚本安装的 Linux amd64 / arm64 主机。
 
 ### 统一管理菜单
 
 在 **1Panel → 终端** 用 root 运行。建议先把脚本保存到 `/root/`，不要放进安装目录。只打开菜单不会停服、下载程序或更改数据。每次执行一个操作，然后退出；下次直接运行第二行。
 
 ```bash
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.7.0-rc.1/install.sh -o /root/prompt-rc.sh &&
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.8.0-rc.1/install.sh -o /root/prompt-rc.sh &&
 bash /root/prompt-rc.sh --menu
 ```
 
@@ -32,9 +54,10 @@ bash /root/prompt-rc.sh --menu
 | 8 重置管理员密码 | 输入已启用的管理员名和两次隐藏的新密码。短暂停服，撤销该账号的旧会话。不会新建账户、启用停用账号或开放注册。 |
 | 9 卸载程序 | 先预览，输入 `REMOVE` 才卸载，默认保留数据。不确定就直接回车取消。 |
 | 10 彻底卸载 | 仅适用于仍在安装状态的标准目录。列明范围后须两次输入确认，永久删除本机数据，无法撤销。 |
+| 11 一键更新 | 仅限在线版，跟随已有渠道升级到最新版本，等同 `--update latest`。 |
 | 0 退出 | 不执行任何操作。 |
 
-**旧版本请先选 3**，升级前把可靠快照和 `/opt/prompt/data/ai.json`、`/opt/prompt/data/storage.json`（如有）安全另存到安装目录以外。密钥配置不在数据库快照中。管理组件随安装、升级写入，选 2、4–10 会先核对本机组件的 SHA-256。以后升级请下载目标版本的脚本，旧脚本不会自动跟随新版。离线脚本 `prompt-install.sh` 同样支持 `--menu`；查询 GitHub 和读取私有云原图仍需对应网络。原有不带参数的安装、`--check` 和 `--update` 继续可用。
+**旧版本可选 11 自动更新，或选 3 升到指定版本**，升级前把可靠快照和 `/opt/prompt/data/ai.json`、`/opt/prompt/data/storage.json`（如有）安全另存到安装目录以外。密钥配置不在数据库快照中。管理组件随安装、升级写入，选 2、4–10 会先核对本机组件的 SHA-256。选 2、4–10 请使用与当前已装版本匹配的脚本；升级可直接用本机管理命令。离线脚本 `prompt-install.sh` 同样支持 `--menu`；查询 GitHub 和读取私有云原图仍需对应网络。原有不带参数的安装、`--check` 和 `--update` 继续可用。
 
 **保留后重装**：选 9 只移除 `/etc/systemd/system/prompt.service`、程序和配套脚本。`/opt/prompt/data/`（含账号、作品、本地媒体、配置、自动快照）、`/opt/prompt/backups/`、旧恢复目录、`.prompt-retained` 和无登录权限的 `promptgallery` 系统账号原地保留。保留数据并不等于异地备份。用同版或更高版本的脚本选 1；数据库校验、启动或健康检查失败时保留原库等待排查。重新接入不会清除原会话，建议卸载前退出登录。
 
@@ -350,26 +373,26 @@ v2.2 只分批显示卡片和加载图片。作品文字和筛选信息仍一次
 
 [图片排序与封面](docs/editor.png) · [手机端对比](docs/compare-mobile.png)
 
-**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1、v1.4.0-rc.1、v1.5.0-rc.1、v1.6.0-rc.1、v1.7.0-rc.1、v1.8.0-rc.1、v1.9.0-rc.1、v2.0.0-rc.1、v2.1.0-rc.1、v2.2.0-rc.1、v2.3.0-rc.1、v2.4.0-rc.1、v2.5.0-rc.1 或 v2.6.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
+**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1、v1.4.0-rc.1、v1.5.0-rc.1、v1.6.0-rc.1、v1.7.0-rc.1、v1.8.0-rc.1、v1.9.0-rc.1、v2.0.0-rc.1、v2.1.0-rc.1、v2.2.0-rc.1、v2.3.0-rc.1、v2.4.0-rc.1、v2.5.0-rc.1、v2.6.0-rc.1 或 v2.7.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
 
 ## 一键安装
 
 适用于使用 systemd 的 Debian / Ubuntu（Linux x86_64、ARM64）。在 **VPS 的 root 终端**（例如 1Panel 终端）执行：
 
 ```bash
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.7.0-rc.1/install.sh | bash
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.8.0-rc.1/install.sh | bash
 ```
 
 脚本会识别 CPU、下载固定版本的安装包、校验 SHA256、创建专用系统用户和开机自启服务。请按提示设置管理员账号和密码，**无默认密码**。已有安装不会被覆盖。管理端口只监听 `127.0.0.1:8899`，不要在防火墙放行 8899。若不想直接执行网络脚本，可以先下载到空目录，阅读后再运行：
 
 ```bash
-curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.7.0-rc.1/install.sh -o install.sh
+curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.8.0-rc.1/install.sh -o install.sh
 less install.sh
 bash install.sh --check  # 只下载、校验，不安装
 bash install.sh
 ```
 
-**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v2.7.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、findutils、awk、useradd、userdel 和 nologin。
+**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v2.8.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、findutils、awk、useradd、userdel 和 nologin。
 
 ```bash
 curl -fsS http://127.0.0.1:8899/healthz   # 正常返回 prompt-ready
@@ -385,9 +408,11 @@ journalctl -u prompt -n 50 --no-pager
 
 ## 更新和备份
 
+日常升级请用[一键更新](#一键更新到最新版本)。下面是固定版本升级和备份操作。
+
 ```bash
-# 升级到 v2.7.0-rc.1 预览版，更新前会先备份
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.7.0-rc.1/install.sh | bash -s -- --update
+# 升级到 v2.8.0-rc.1 预览版，更新前会先备份
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.8.0-rc.1/install.sh | bash -s -- --update
 # 在线快照：也可在 1Panel 计划任务中以 root 每天运行
 bash /opt/prompt/backup.sh
 # 恢复会停服并替换整库，务必换成自己可信的快照名

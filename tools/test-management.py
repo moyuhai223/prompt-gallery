@@ -2,7 +2,7 @@
 Usage from repo root: go build -o ../test-server . && python3 tools/test-management.py ../test-server
 The host systemd, accounts, download and ownership commands are NOT used.
 """
-import hashlib, io, os, re, sqlite3, subprocess, sys, tarfile, tempfile
+import hashlib, io, json, os, re, sqlite3, subprocess, sys, tarfile, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,7 +40,17 @@ ss() { :; }
 flock() { [[ $TEST_FAIL != locked ]]; }
 sleep() { :; }
 findmnt() { echo /; if [[ $TEST_FAIL == mount ]]; then echo "$FIXTURE/opt/prompt/data/external"; fi; }
-curl() { [[ ${!#} == http://127.0.0.1:8899/healthz && $TEST_FAIL != health ]] && echo prompt-ready; }
+curl() {
+  case "$*" in
+    *'https://api.github.com/repos/moyuhai223/prompt-gallery/releases?per_page=100&page=1')
+      [[ $TEST_FAIL != network ]] || return 22
+      cat "$FIXTURE/releases.json" ;;
+    *'https://github.com/moyuhai223/prompt-gallery/releases/download/v99.0.0/install.sh -o '*)
+      cp "$FIXTURE/download.sh" "${!#}" ;;
+    *'http://127.0.0.1:8899/healthz') [[ $TEST_FAIL != health ]] && echo prompt-ready ;;
+    *) exit 99 ;;
+  esac
+}
 install() {
   local dir=no
   local -a args=()
@@ -114,8 +124,8 @@ exec "$TEST_CLI" "$@"
     boot = boot[:boot.index('# BEGIN download')] + 'fetch_package() { cp -- "$FIXTURE/fixture.tar.gz" "$archive"; }\n' + boot[boot.index('# END download'):]
     write(tmp/'install.sh', boot)
     pw = 'fixture-only-local-4567'
-    def action(name, answers, fail='', ok=True, expect=''):
-        p = subprocess.run([BASH, 'install.sh', '--menu'], cwd=tmp, env=dict(env, TEST_FAIL=fail), input=(answers+'\n').encode(), capture_output=True, timeout=65)
+    def action(name, answers, fail='', ok=True, expect='', args=('--menu',)):
+        p = subprocess.run([BASH, 'install.sh', *args], cwd=tmp, env=dict(env, TEST_FAIL=fail), input=(answers+'\n').encode(), capture_output=True, timeout=65)
         p.stdout=p.stdout.decode('utf-8', errors='replace').replace('\r\n','\n')
         p.stderr=p.stderr.decode('utf-8', errors='replace').replace('\r\n','\n')
         assert pw not in p.stdout+p.stderr
@@ -179,7 +189,33 @@ exec "$TEST_CLI" "$@"
     action('backup failure prevents update','3','backup',False)
     action('failed upgrade restores binary + scripts','3','health',False,'尝试恢复旧程序')
     assert not (app/'manage.sh').exists() and (app/'prompt').read_bytes()==previous and (app/'backup.sh').read_text()==old_backup
-    action('upgrade older layout','3',expect='更新完成')
+    def release(tag, digest):
+        asset = dict(name='install.sh', state='uploaded', digest='sha256:'+digest)
+        write(tmp/'releases.json', json.dumps([dict(tag_name=tag, prerelease='-rc.' in tag, draft=False, assets=[asset])]))
+    tag = re.search(r'^version=(v[^\n]+)', boot, re.M)[1]
+    release(tag, sha(boot.encode()))
+    auto = ('--update', 'latest')
+    action('upgrade older layout', '', expect='更新完成', args=auto)
+    def current_state():
+        return ((tmp/'events').read_text().count('restart prompt.service'), sorted((app/'backups').glob('*.db')), (app/'prompt').read_bytes())
+    before = current_state()
+    action('already current from menu', '11', expect='未备份、未重启')
+    action('already current from saved script', '', expect='未备份、未重启', args=auto)
+    action('reject bad channel', '', ok=False, expect='升级参数', args=('--update', 'nightly'))
+    action('fail closed on network error', '', 'network', False, '无法读取 GitHub', auto)
+    write(tmp/'releases.json', '[{')
+    action('reject malformed response', '', ok=False, expect='发布信息不完整', args=auto)
+    release('v99.0.0', '1'*64)
+    download = tmp/'download.sh'
+    write(download, 'version=v98.0.0\nexit 90\n')
+    action('reject wrong script hash', '', ok=False, expect='SHA256 校验失败', args=auto)
+    release('v99.0.0', sha(download.read_bytes()))
+    action('reject wrong script version', '', ok=False, expect='更新脚本版本不匹配', args=auto)
+    write(download, 'version=v99.0.0\n[[ $# == 1 && $1 == --update && $PROMPT_UPDATE_TARGET == v99.0.0 ]] && echo pinned-only\n')
+    release('v99.0.0', sha(download.read_bytes()))
+    action('verified future installer invoked exactly once in pinned mode', '', expect='pinned-only', args=auto)
+    assert before == current_state() and not list((tmp/'scratch').glob('prompt-update.*'))
+    print('PASS no repeat restart, snapshot, program change or leftover download',flush=True)
     assert (app/'prompt.previous').read_bytes()==previous
     live(); preserved()
     helper = app/'manage.sh'

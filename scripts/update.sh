@@ -9,6 +9,10 @@ check_install
 check_tree installed
 old=$(installed_version)
 ./prompt -upgrade-from "$old"
+if [[ -n ${PROMPT_UPDATE_TARGET:-} ]]; then
+  [[ $(./prompt -version) == "Prompt ${PROMPT_UPDATE_TARGET#v}" ]] || fail '安装包与选定版本不一致'
+  if [[ $old == "$PROMPT_UPDATE_TARGET" ]]; then echo "已是最新版本（$old），未备份、未重启。"; exit 0; fi
+fi
 ./prompt -version
 # Hold the root management lock; run the snapshot under the service account.
 runuser -u promptgallery -- "$app/backup.sh"
@@ -42,4 +46,4 @@ systemctl restart prompt.service
 healthy || fail '新版本未通过健康检查'
 mv -fT -- "$stage/prompt.old" "$app/prompt.previous"
 trap cleanup EXIT
-echo '更新完成。管理入口：使用本版安装脚本并加 --menu。'
+echo '更新完成。下次一键更新：bash /opt/prompt/manage.sh --update latest'
