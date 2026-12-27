@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-const versionTag = "v2.4.0-rc.1"
+const versionTag = "v2.5.0-rc.1"
 const projectURL = "https://github.com/moyuhai223/prompt-gallery"
 
 var versionRE = regexp.MustCompile(`^v(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})(?:-rc\.([1-9][0-9]{0,5}))?$`)

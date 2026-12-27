@@ -1,0 +1,45 @@
+'use strict';
+// Store only geometry for the loaded prefix. Positions within each lane are
+// monotone, including the case of a very tall cover spanning several screens.
+const galleryWindow = (() => {
+  function create({mode, columns, width, gap, rowGap, measure}) {
+    const count = mode === 'list' ? 1 : columns;
+    const step = (width + gap) / count;
+    const lanes = Array.from({length: count}, () => []);
+    const ends = Array(count).fill(0), boxes = [];
+    let rowTop = 0;
+
+    function extend(end) {
+      for (let i = boxes.length; i < end; i++) {
+        const masonry = mode === 'masonry';
+        const col = masonry ? ends.indexOf(Math.min(...ends)) : i % count;
+        if (!masonry && col === 0) rowTop = Math.max(...ends);
+        const top = masonry ? ends[col] : rowTop;
+        const {height, art} = measure(i, step - gap);
+        const box = {index: i, left: col * step, top, bottom: top + height, art};
+        lanes[col].push(box);
+        boxes.push(box);
+        ends[col] = box.bottom + rowGap;
+      }
+    }
+
+    // A scroll never scans all previously loaded works. Return logical order
+    // rather than column order so the DOM and the keyboard follow the sort.
+    function between(start, end) {
+      const hits = [];
+      for (const lane of lanes) {
+        let lo = 0, hi = lane.length;
+        while (lo < hi) {
+          const mid = (lo + hi) >>> 1;
+          if (lane[mid].bottom <= start) lo = mid + 1;
+          else hi = mid;
+        }
+        for (let i = lo; i < lane.length && lane[i].top < end; i++) hits.push(lane[i].index);
+      }
+      return hits.sort((a, b) => a - b);
+    }
+    return {boxes, extend, between, get height() { return boxes.length ? Math.max(...ends) - rowGap : 0; }};
+  }
+  return {create};
+})();
+if (typeof module !== 'undefined') module.exports = galleryWindow;

@@ -8,10 +8,26 @@
 
 - **记录**：多图、正向与反向提示词、模型、参数、备注。支持拖入图片和粘贴截图。
 - **整理**：分类、标签、收藏、评分、以图搜图、相似查重、文件夹导入和 JSON 备份。
-- **浏览**：瀑布流、网格、列表，支持缩略图按需加载、分批浏览、深色模式、卡片复制和手机底部导航。
+- **浏览**：瀑布流、网格、列表，支持缩略图按需加载、自动续载、虚拟列表、深色模式、卡片复制和手机底部导航。
 - **部署**：Go 单文件嵌入网页，SQLite 管理账号、作品及媒体，原图可选私有对象存储。无需 Docker、Node.js、外部数据库或服务器端 Go 环境。
 
-## v2.4.0-rc.1 · 预览版
+## v2.5.0-rc.1 · 预览版
+
+### 大图库自动续载与虚拟列表
+
+打开作品库时先显示 36 件作品，接近末尾自动追加下一批，每批最多 36 件。瀑布流、网格和列表都支持。**不开放注册，不需要迁移数据库或修改 1Panel 配置。**
+
+- **暂停自动加载**：向下滚动后，点击右下角的「自动」切换到「手动」。在底部按「加载更多」或用 Enter 继续。浏览器会按账号记住选择。点击旁边的进度数字可回到顶部。
+- **从详情返回**：关闭详情时回到刚才打开的作品。收藏、切换视图和批量选择时仍可接着浏览。搜索、排序或切换分类会从新的结果开头显示，「全选」覆盖所有匹配作品，包含未滚动到的部分。
+- **按需显示卡片**：加载超过一批后，只保留当前屏幕附近及拥有键盘焦点的卡片。作品文字与筛选信息仍一次读取，并非服务端分页。详情和左右切换继续使用缩略图，点击放大才读取当前原图；缩略图失败时不会自动下载原图。
+
+![桌面端大图库与浏览进度](docs/gallery-desktop.png)
+
+[手机瀑布流](docs/gallery-phone.png) · [网格](docs/gallery-grid.png) · [列表](docs/gallery-list.png)
+
+本地 Chrome 对照：1,013 件测试作品，复用 12 个封面，390 × 844 视口。首次滚到末尾，v2.4 停在 36 件，本版自动追加至 72 件。同样加载到 216 件时，两版页面实际保留的卡片分别为 216 张和 23 张，本版返回顶部后为 14 张。三种布局分别滚动遍历了全部 1,013 件，放大前原图请求为 0。卡片数随视口和图片比例变化，不等同于整体内存或流量降幅。截图使用测试数据。
+
+## v2.4 功能
 
 ### WebDAV 异地备份
 
@@ -57,7 +73,7 @@
 
 ## v2.2 功能
 
-打开大图库时，先显示前 36 件作品。滚动到末尾可看到已显示件数，点 **加载更多** 继续，每次最多追加 36 件。键盘用户也可以按 Enter 继续浏览。
+v2.2 打开大图库时，先显示前 36 件作品。滚动到末尾可看到已显示件数，点 **加载更多** 继续，每次最多追加 36 件。键盘用户也可以按 Enter 继续浏览。
 
 - **按需加载图片**：靠近可视区域才请求缩略图。自 v2.3 起，打开详情也使用缩略图，放大才读原图。浏览器不支持可视区域检测时，回退到原生图片懒加载。9 张示例照片不再随脚本下载，隐藏示例时不会请求它们。
 - **瀑布流预留位置**：按缩略图尺寸占位，追加作品时复用已有列高。缩略图读取失败会显示「预览不可用」，仍可打开详情。
@@ -283,26 +299,26 @@ v2.2 只分批显示卡片和加载图片。作品文字和筛选信息仍一次
 
 [图片排序与封面](docs/editor.png) · [手机端对比](docs/compare-mobile.png)
 
-**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1、v1.4.0-rc.1、v1.5.0-rc.1、v1.6.0-rc.1、v1.7.0-rc.1、v1.8.0-rc.1、v1.9.0-rc.1、v2.0.0-rc.1、v2.1.0-rc.1、v2.2.0-rc.1 或 v2.3.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
+**此分支使用预览版固定地址，不替换默认稳定版。** 已安装 v1.0.0、v1.1.0-rc.1、v1.2.0-rc.1、v1.3.0-rc.1、v1.4.0-rc.1、v1.5.0-rc.1、v1.6.0-rc.1、v1.7.0-rc.1、v1.8.0-rc.1、v1.9.0-rc.1、v2.0.0-rc.1、v2.1.0-rc.1、v2.2.0-rc.1、v2.3.0-rc.1 或 v2.4.0-rc.1 的用户若要试用，先确保有足够的备份空间，在 VPS 执行文末的 `--update` 命令；不需要重新安装、重建账号或更改反向代理。
 
 ## 一键安装
 
 适用于使用 systemd 的 Debian / Ubuntu（Linux x86_64、ARM64）。在 **VPS 的 root 终端**（例如 1Panel 终端）执行：
 
 ```bash
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.4.0-rc.1/install.sh | bash
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.5.0-rc.1/install.sh | bash
 ```
 
 脚本会识别 CPU、下载固定版本的安装包、校验 SHA256、创建专用系统用户和开机自启服务。请按提示设置管理员账号和密码，**无默认密码**。已有安装不会被覆盖。管理端口只监听 `127.0.0.1:8899`，不要在防火墙放行 8899。若不想直接执行网络脚本，可以先下载到空目录，阅读后再运行：
 
 ```bash
-curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.4.0-rc.1/install.sh -o install.sh
+curl -fSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.5.0-rc.1/install.sh -o install.sh
 less install.sh
 bash install.sh --check  # 只下载、校验，不安装
 bash install.sh
 ```
 
-**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v2.4.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
+**离线安装**：在 [Releases](https://github.com/moyuhai223/prompt-gallery/releases/tag/v2.5.0-rc.1) 下载 `prompt-install.sh`（含两种架构），核对 SHA256SUMS.txt，上传到 `/root/`，执行 `bash /root/prompt-install.sh`。需预装 Bash、coreutils、util-linux、iproute2、curl、tar、gzip、useradd 和 nologin。
 
 ```bash
 curl -fsS http://127.0.0.1:8899/healthz   # 正常返回 prompt-ready
@@ -319,8 +335,8 @@ journalctl -u prompt -n 50 --no-pager
 ## 更新和备份
 
 ```bash
-# 升级到 v2.4.0-rc.1 预览版，更新前会先备份
-curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.4.0-rc.1/install.sh | bash -s -- --update
+# 升级到 v2.5.0-rc.1 预览版，更新前会先备份
+curl -fsSL https://github.com/moyuhai223/prompt-gallery/releases/download/v2.5.0-rc.1/install.sh | bash -s -- --update
 # 在线快照：也可在 1Panel 计划任务中以 root 每天运行
 bash /opt/prompt/backup.sh
 # 恢复会停服并替换整库，务必换成自己可信的快照名
@@ -339,8 +355,8 @@ bash /opt/prompt/restore.sh /opt/prompt/backups/实际快照名.db
 go mod verify
 go test ./...
 go vet ./...
-# 可选：仅运行 PNG 解析、首页统计和模板测试需要 Node 22+
-node --test metadata.test.cjs dashboard.test.cjs templates.test.cjs
+# 可选：仅运行 PNG 解析、首页统计、模板和图库布局测试需要 Node 22+
+node --test metadata.test.cjs dashboard.test.cjs templates.test.cjs gallery-window.test.cjs
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags='-s -w' -o prompt .
 # 首次运行交互读取密码，不要把真实密码写进命令行
 read -rsp '管理员密码（至少 12 个字符）：' pw; echo

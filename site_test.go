@@ -80,7 +80,7 @@ func TestDashboardAndTemplatesRequireLogin(t *testing.T) {
 	for _, path := range []string{"/", "/app.js", "/explore/", "/explore.js", "/share/", "/share.js"} {
 		w := httptest.NewRecorder()
 		serve(w, httptest.NewRequest("GET", path, nil))
-		if w.Code != 200 || strings.Contains(w.Body.String(), "dashboardHome") || bytes.Contains(w.Body.Bytes(), dashboardJS) || strings.Contains(w.Body.String(), "tplSelectAll") || bytes.Contains(w.Body.Bytes(), templatesJS) {
+		if w.Code != 200 || strings.Contains(w.Body.String(), "dashboardHome") || bytes.Contains(w.Body.Bytes(), galleryWindowJS) || bytes.Contains(w.Body.Bytes(), dashboardJS) || strings.Contains(w.Body.String(), "tplSelectAll") || bytes.Contains(w.Body.Bytes(), templatesJS) {
 			t.Errorf("unexpected response or private interface at %s: %d", path, w.Code)
 		}
 	}
@@ -106,6 +106,9 @@ func TestSamplePhotosAreSeparateAndPrivate(t *testing.T) {
 		return w
 	}
 	script := get("/app.js", true, 200).Body.Bytes()
+	if !bytes.Contains(script, galleryWindowJS) || !bytes.Contains(script, []byte("gallerySentinel")) {
+		t.Fatal("signed-in script lacks the gallery window")
+	}
 	if !bytes.Contains(script, templatesJS) || !bytes.Contains(script, []byte(`tplSelectAll`)) {
 		t.Fatal("signed-in script lacks template controls")
 	}
