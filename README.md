@@ -11,6 +11,13 @@
 - **浏览**：瀑布流、网格、列表，支持缩略图按需加载、自动续载、虚拟列表、深色模式、卡片复制和手机底部导航。
 - **部署**：Go 单文件嵌入网页，SQLite 管理账号、作品及媒体，原图可选私有对象存储。无需 Docker、Node.js、外部数据库或服务器端 Go 环境。
 
+## v3.0.0-rc.3 · 图片浏览体验增强（测试版）
+
+- **切图不跳动**：预览区不再随右栏「相似作品」消失、加载而伸缩。桌面右栏独立滚动，手机仍可上下滚动查看提示词，按住预览不再缩小画面。
+- **沉浸浏览**：点「查看原图」保持适屏；点按或双击图片在 100% 适屏与 200% 之间切换。滚轮以指针为中心放大缩小，拖动查看细节；可用 `+`、`-` 或 `0`，也可点底部百分比复位。范围为适屏的 1–5 倍。
+- **手机**：沉浸时可双指缩放；适屏时单指横划切图，放大后单指拖动。切图或按 `J` / `K` 换作品，会回到适屏预览。`Esc` 逐层退出。
+- **按需加载**：预先解码前后相邻的缩略图，不预取原图。只有点详情大图、明确查看原图或放大时才请求当前原图。加载时保留预览；有总长度时显示下载百分比，否则显示接收量。失败可重试，切图或退出会中止旧请求并释放临时图片地址。
+
 ## v3.0.0-rc.2 · 图库显示与更新提醒（测试版）
 
 - **作品库 / 我的收藏 → 显示设置**：保留瀑布流、网格和列表的快捷切换，可选紧凑、标准或宽松。纯图片模式隐藏文字与快捷操作；列表下改成单列看图，网格下使用方形预览。点击图片照常进入详情，多选和键盘浏览仍可用。
@@ -537,8 +544,8 @@ bash /opt/prompt/restore.sh /opt/prompt/backups/实际快照名.db
 go mod verify
 go test ./...
 go vet ./...
-# 可选：仅运行 PNG 解析、首页统计、模板、图库布局和离线策略测试需要 Node 22+
-node --test metadata.test.cjs dashboard.test.cjs templates.test.cjs gallery-window.test.cjs pwa.test.cjs
+# 可选：仅运行 PNG 解析、首页统计、模板、图库布局、看图手势和离线策略测试需要 Node 22+
+node --test metadata.test.cjs dashboard.test.cjs templates.test.cjs gallery-window.test.cjs viewer.test.cjs pwa.test.cjs
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags='-s -w' -o prompt .
 # 首次运行交互读取密码，不要把真实密码写进命令行
 read -rsp '管理员密码（至少 12 个字符）：' pw; echo

@@ -198,3 +198,39 @@ func TestMenuVersionAndAdminUpdates(t *testing.T) {
 		t.Fatal("missing admin release checker")
 	}
 }
+
+func TestPrivateViewerAndMediaProgress(t *testing.T) {
+	archiveSetup(t)
+	const token = "test-viewer"
+	if _, err := db.Exec(`INSERT INTO sessions VALUES(?,1,5000000000)`, digest(token)); err != nil {
+		t.Fatal(err)
+	}
+	const id = "deadbeef000000000000000000000001"
+	if _, err := db.Exec(`INSERT INTO media(owner,id,mime,original,thumb,created) VALUES(1,?,'image/png',?,?,1)`, id, []byte("original"), []byte("sm")); err != nil {
+		t.Fatal(err)
+	}
+	get := func(path string, loggedIn bool) *httptest.ResponseRecorder {
+		r := httptest.NewRequest("GET", path, nil)
+		if loggedIn {
+			r.Header.Set("Cookie", "__Host-prompt="+token)
+		}
+		w := httptest.NewRecorder()
+		serve(w, r)
+		return w
+	}
+	for _, private := range []bool{true, false} {
+		if bytes.Contains(get("/app.js", private).Body.Bytes(), viewerJS) != private {
+			t.Fatal("viewer should be bundled only for authenticated users")
+		}
+	}
+	for suffix, length := range map[string]string{"": "8", "?thumb=1": "2"} {
+		path := "/media/" + id + suffix
+		if got := get(path, false); got.Code != 401 {
+			t.Fatalf("anonymous media request: %d", got.Code)
+		}
+		got := get(path, true)
+		if got.Code != 200 || got.Header().Get("Content-Length") != length || got.Header().Get("Cache-Control") != "private, no-store" {
+			t.Fatalf("bad content length or cache policy for %s: %d %v", suffix, got.Code, got.Header())
+		}
+	}
+}

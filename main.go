@@ -32,6 +32,9 @@ var templatesJS []byte
 //go:embed gallery-window.cjs
 var galleryWindowJS []byte
 
+//go:embed viewer.cjs
+var viewerJS []byte
+
 //go:embed dashboard.cjs
 var dashboardJS []byte
 
@@ -374,6 +377,8 @@ func serve(w http.ResponseWriter, r *http.Request) {
 				w.Write(templatesJS)
 				io.WriteString(w, "\n;")
 				w.Write(galleryWindowJS)
+				io.WriteString(w, "\n;")
+				w.Write(viewerJS)
 				io.WriteString(w, "\n;")
 				w.Write(dashboardJS)
 				io.WriteString(w, "\n;")

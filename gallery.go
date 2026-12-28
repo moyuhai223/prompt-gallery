@@ -13,6 +13,7 @@ import (
 	"io"
 	"net/http"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -268,6 +269,7 @@ func media(w http.ResponseWriter, r *http.Request, u user) {
 		}
 	}
 	w.Header().Set("Content-Type", mime)
+	w.Header().Set("Content-Length", strconv.Itoa(len(data)))
 	w.Header().Set("Cross-Origin-Resource-Policy", "same-origin")
 	w.Write(data)
 }

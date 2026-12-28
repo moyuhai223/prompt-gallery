@@ -483,6 +483,40 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
  #detail :is(.workNav,.frameSteps) button,#zoom .workNav button{width:32px}
  #zoom .workNav{font-size:12px;left:8px}
 }
+/* Make the frame independent of the related-results request and image proportions. */
+#detail .detailGrid{height:86dvh;grid-template-rows:minmax(0,1fr)}
+#detail .stage,#detail .side{min-height:0}
+#detail .side{scrollbar-gutter:stable}
+#detail :is(#viewerBar,#pages){flex:none}
+#detail #magnify{transform:none;transition:none;overflow:hidden}
+#detail :is(#pages,#viewerBar) button,#zoom button{touch-action:manipulation;transform:none}
+#detail #photo{transition:none}
+#zoom #big{position:absolute;inset:0;display:block;transform-origin:50% 50%;transition:none;-webkit-touch-callout:none}
+#zoom #lightTitle{padding:5px 13px;border-radius:16px;top:max(19px,env(safe-area-inset-top));background:#101b1b9c;line-height:1.5}
+#zoom #lightboxTools,#zoom .workNav{box-shadow:0 3px 18px #0002}
+#zoom #lightboxTools{background:#101b1bdd;bottom:max(18px,env(safe-area-inset-bottom));gap:5px}
+#zoom #lightboxTools button{border-radius:22px;min-width:38px;height:38px}
+#zoom #lightboxTools #lightReset{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+#zoom #lightNext{margin-right:5px}
+#zoom #lightPage{font-size:13px}
+#lightState{position:absolute;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 65px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:94%;font-size:13px;line-height:20px;padding:6px 13px;color:white;white-space:nowrap;border-radius:24px;background:#101b1bd9;backdrop-filter:blur(12px);font-variant-numeric:tabular-nums}
+#zoom #lightFetch{position:static;min-height:32px;background:#ddf3ed;color:#07574a;font-size:13px;font-weight:600;padding:0 12px;margin:-1px -8px -1px 0}
+#zoom #lightFetch:hover{background:white}
+#lightProgress{width:76px;height:6px;border:0;border-radius:8px;overflow:hidden;accent-color:#8ce1c8;background:#ffffff40}
+#lightProgress::-webkit-progress-bar{background:#ffffff40}
+#lightProgress::-webkit-progress-value{background:#8ce1c8}
+@media(max-width:760px){
+ #detail{height:91dvh;scrollbar-gutter:stable}
+ #detail .detailGrid{height:auto}
+ #detail .side{scrollbar-gutter:auto}
+ #zoom #lightTitle{display:none}
+ #zoom #lightboxTools{gap:2px}
+}
+@media(max-width:350px){
+ #zoom #lightboxTools button{min-width:33px}
+ #zoom #lightboxTools{gap:1px}
+ #zoom #lightPage{min-width:36px}
+}
 /* Gallery display preferences */
 #displayOpen{display:flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:10px;font-size:13px;color:var(--secondary);border:1px solid var(--line)}
 #displayOpen svg{width:17px;height:17px}#displayOpen:is(:hover,[data-custom]){background:var(--wash);color:var(--tone);border-color:transparent}
@@ -656,14 +690,15 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
   <p class="tiny">作品和历史版本保留 30 天。恢复后会保留原有收藏状态。</p>
   <div id="trashList"></div>
 </dialog>
-<dialog id="zoom" aria-label="全屏预览"><img id="big" alt="全屏图片">
+<dialog id="zoom" aria-label="全屏预览"><img id="big" draggable="false" alt="全屏图片">
+<div id="lightState" hidden><span id="lightStatus" role="status"></span><progress id="lightProgress" max="100" aria-label="原图加载进度" hidden></progress><button id="lightFetch" hidden>查看原图</button></div>
 <div class="workNav" role="group" aria-label="切换作品" hidden>
 <button class="ico" data-step="prev" aria-label="上一件作品" aria-keyshortcuts="K" title="上一件作品 (K)" data-i="left"></button>
 <span aria-live="polite" aria-atomic="true"></span>
 <button class="ico" data-step="next" aria-label="下一件作品" aria-keyshortcuts="J" title="下一件作品 (J)" data-i="right"></button>
 </div>
 <button class="ico heart" id="lightLove" data-i="heart" aria-label="收藏"></button>
-<span id="lightTitle" aria-live="polite"></span><div id="lightboxTools"><button id="lightPrev" aria-label="上一张" data-i="left"></button><span id="lightPage"></span><button id="lightNext" aria-label="下一张" data-i="right"></button><button id="lightMinus" aria-label="缩小">−</button><button id="lightReset" aria-label="重置缩放">100%</button><button id="lightPlus" aria-label="放大">＋</button></div><button class="ico" data-i="close" aria-label="退出全屏" data-close></button></dialog>
+<span id="lightTitle" aria-live="polite"></span><div id="lightboxTools"><button id="lightPrev" aria-label="上一张" data-i="left"></button><span id="lightPage"></span><button id="lightNext" aria-label="下一张" data-i="right"></button><button id="lightMinus" aria-label="缩小">−</button><button id="lightReset" aria-label="重置缩放" title="恢复适屏 (0)">100%</button><button id="lightPlus" aria-label="放大">＋</button></div><button class="ico" data-i="close" aria-label="退出全屏" data-close></button></dialog>
 <dialog id="editor" aria-label="作品编辑器"><form id="form"><div class="between"><h2 id="formTitle">新建作品</h2><button class="ico" type="button" aria-label="关闭编辑器" data-i="close" data-close></button></div><div class="fields"><div class="full"><button type="button" class="drop" id="drop" data-i="upload">选择或拖入效果图片<span class="tiny">第一张为封面，可拖动排序 · 最多 20 张，单张不超过 30 MB</span></button><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden id="files"><div id="strip" class="strip"></div>
 <section class="inset" id="metaInfo" hidden><div class="flow"><select id="metaSelect" aria-label="识别来源"></select><button type="button" id="metaApply">填入识别结果</button></div><div id="metaText" class="tiny"></div></section></div><label>作品名称<input id="name" placeholder="给作品起个名字" required maxlength="90"></label><label>分类<select id="cat"></select></label><div class="full"><div class="between"><div class="flow"><label for="prompt">提示词</label><button type="button" id="pickNote">提示词库</button></div><div class="flow"><button type="button" id="openTemplates">提示词模板</button><button type="button" id="helpAI">✦ AI 助手</button></div></div><label><textarea required id="prompt" rows="4" placeholder="输入生成图片时使用的提示词…" aria-label="提示词"></textarea></label></div><div class="full between"><span class="tiny">用当前提示词生成新图</span><button type="button" id="useStudio">✦ 在线生图</button></div><label class="full">使用模型（选填）<input id="engine" placeholder="输入模型名称或版本"></label><label class="full">标签（选填）<input id="tags" maxlength="180" placeholder="多个标签用逗号分隔，例如：清晨，海边"></label><details class="full" id="opts"><summary>反向提示词、参数与备注</summary><label>反向提示词<textarea id="negative" rows="2"></textarea></label><label>生成参数<input id="params" placeholder="尺寸、Seed、采样步数等"></label><label>创作备注<textarea id="memo" rows="2"></textarea></label></details></div><div class="between"><span class="tiny">仅当前账号可见</span><div class="row"><button type="button" class="ghost" data-close>取消</button><button class="primary" type="submit" id="save">保存作品</button></div></div></form></dialog>
 <dialog class="mini studio" id="statsDialog" aria-label="创作统计">
@@ -1723,9 +1758,15 @@ function syncFrames(images){
  if(images.length<2)return;
  const selected=filmstrip.children[index];
  for(const b of filmstrip.children)press(b,b===selected);
+ // Reuse strip images: decode the two neighbours, wrapping just like page().
+ for(const i of new Set([(index+images.length-1)%images.length,(index+1)%images.length])){
+  const pic=filmstrip.children[i].querySelector('img');
+  if(!pic||pic.loading==='eager')continue;
+  pic.fetchPriority='low';pic.loading='eager';pic.decode?.().catch(()=>{});
+ }
  // Scroll just the filmstrip; scrollIntoView would also move the mobile dialog.
  requestAnimationFrame(()=>{
-  if(!filmstrip.contains(selected))return;
+  if(!filmstrip.contains(selected)||selected!==filmstrip.children[index])return;
   const image=selected.getBoundingClientRect(),bar=filmstrip.getBoundingClientRect();
   if(image.left<bar.left||image.right>bar.right)filmstrip.scrollLeft+=image.left-bar.left-(bar.width-image.width)/2;
  });
@@ -1733,9 +1774,13 @@ function syncFrames(images){
 $('detail').addEventListener('close',()=>{
  if(!$('detail').open){filmImages=null;filmstrip.replaceChildren()}
 });
-function openLight(original){
+const light=pictureViewer.mount($,page);
+function lightFrame(){
  const src=current.images[index];
- $('big').src=original?src:previewSrc(src);$('zoom').showModal();lightSet();
+ return {src,thumb:previewSrc(src),title:current.name,number:index+1,count:current.images.length};
+}
+function openLight(original){
+ $('zoom').showModal();light.show(lightFrame(),original);
 }
 $('immerse').onclick=()=>openLight(false);
 // A horizontal touch gesture must never synthesize a request for the original.
@@ -1766,7 +1811,7 @@ function page(delta){
  photoTools.related();$('page').textContent=`${index+1} / ${imgs.length}`;$('pages').hidden=imgs.length<2;
  syncFrames(imgs);
  // Turning a page, even in the lightbox, is not a request for another original.
- if($('zoom').open){lightDrag=null;$('big').src=preview;lightSet()}
+ if($('zoom').open)light.show(lightFrame());
 }
 $('photo').onerror=()=>{$('photo').hidden=true;$('previewError').hidden=false};
 function openDetail(r,start=0){current=r;index=Math.max(0,start);galleryLoader.syncWork();page(0);$('info').textContent=r.cat+'　·　'+date(r.time);$('title').textContent=r.name;$('model').textContent=r.demo?'示例照片 · Unsplash（提示词为描述示范）':r.engine;$('positive').textContent=r.prompt;$('extra').replaceChildren();for(let [title,v] of [['标签',r.tags],['反向提示词',r.negative],['生成参数',r.params],['创作备注',r.memo]])if(v){let p=el('p','tiny',v);p.style.marginBottom='14px';$('extra').append(el('h3','',title),p)}$('detailActions').hidden=$('shareWork').hidden=$('history').hidden=$('del').hidden=!!r.demo;$('edit').textContent=r.demo?'用作模板':'编辑';syncFavorite();photoTools.showMark();if(!$('detail').open)$('detail').showModal();$('detail').scrollTop=document.querySelector('.side').scrollTop=0}
@@ -2410,32 +2455,6 @@ async function rewriteTags(target){
 }
 $('tagForm').onsubmit=e=>{e.preventDefault();if(val('tagTarget'))rewriteTags(val('tagTarget'));else toast('请输入目标标签')};$('tagRemove').onclick=()=>rewriteTags('');
 
-// Lightbox: contain at 100%, clamp pan, support keys, wheel, drag and swipes.
-let lightScale=1,panX=0,panY=0,lightDrag=null;
-function paintLight(){
- const el=$('big'),dx=el.clientWidth*(lightScale-1)/2,dy=el.clientHeight*(lightScale-1)/2;
- panX=Math.max(-dx,Math.min(dx,panX));panY=Math.max(-dy,Math.min(dy,panY));el.style.transform=`translate(${panX}px,${panY}px) scale(${lightScale})`;el.style.cursor=lightScale>1?'grab':'zoom-in';
- $('lightReset').textContent=Math.round(lightScale*100)+'%';$('lightTitle').textContent=(isLightPreview()?'预览 · 点击图片查看原图　':'')+current.name;$('lightPage').textContent=`${index+1} / ${current.images.length}`;$('lightPrev').hidden=$('lightNext').hidden=current.images.length===1;
-}
-function isLightPreview(){return $('big').getAttribute('src')!==current.images[index]}
-function lightSet(n=1){
- if(n>1&&isLightPreview())$('big').src=current.images[index];
- lightScale=Math.max(1,Math.min(5,n));if(lightScale===1)panX=panY=0;paintLight();
-}
-$('big').onerror=()=>{
- if(!$('zoom').open)return;
- const src=current.images[index];
- if(!isLightPreview()&&src!==previewSrc(src)){
-  $('big').src=previewSrc(src);lightSet();toast('原图加载失败，请点击图片重试');
- }else $('lightTitle').textContent='预览不可用，点击图片查看原图';
-};
-$('lightPrev').onclick=()=>page(-1);$('lightNext').onclick=()=>page(1);$('lightPlus').onclick=()=>lightSet(lightScale+.5);$('lightMinus').onclick=()=>lightSet(lightScale-.5);$('lightReset').onclick=()=>lightSet();
-$('big').ondragstart=()=>false;$('big').onwheel=e=>{e.preventDefault();lightSet(lightScale+(e.deltaY<0?.25:-.25))};
-$('big').onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;lightDrag={x:e.clientX,y:e.clientY,a:panX,b:panY};$('big').setPointerCapture(e.pointerId)};
-$('big').onpointermove=e=>{if(lightDrag&&e.isPrimary&&lightScale>1){panX=lightDrag.a+e.clientX-lightDrag.x;panY=lightDrag.b+e.clientY-lightDrag.y;paintLight()}};
-$('big').onpointerup=e=>{if(!lightDrag||!e.isPrimary)return;const x=e.clientX-lightDrag.x,y=e.clientY-lightDrag.y;lightDrag=null;if(Math.abs(x)+Math.abs(y)<6)lightSet(lightScale>1?1:2);else if(lightScale===1&&Math.abs(x)>50&&Math.abs(x)>Math.abs(y))page(x>0?-1:1)};
-$('big').onpointercancel=()=>lightDrag=null;$('zoom').addEventListener('close',()=>{if(!$('zoom').open){lightDrag=null;$('big').removeAttribute('src')}});
-$('zoom').onkeydown=e=>{if(['+','=','-','0'].includes(e.key)){e.preventDefault();lightSet(e.key==='0'?1:lightScale+(e.key==='-'?-.5:.5))}};
 
 // Local, opt-in reference. A change never sends a network request.
 let referenceJPEG='',referenceSerial=0,referenceBusy=false;
