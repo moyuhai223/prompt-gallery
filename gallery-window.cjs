@@ -49,6 +49,15 @@ const galleryWindow = (() => {
     const slot = index < 0 ? Math.min(mark.index, rows.length) : index;
     return {index, prev: slot - 1, next: index < 0 ? slot : slot + 1};
   }
-  return {create, cursor};
+  // Validate only known fields; old accounts have no display settings.
+  const fields = ['title', 'category', 'date', 'tags', 'rating', 'model', 'excerpt'];
+  function displayOptions(value) {
+    return {
+      density: ['dense', 'airy'].includes(value?.density) ? value.density : 'normal',
+      pure: value?.pure === true,
+      fields: Array.isArray(value?.fields) ? fields.filter(k => value.fields.includes(k)) : fields.slice()
+    };
+  }
+  return {create, cursor, displayOptions};
 })();
 if (typeof module !== 'undefined') module.exports = galleryWindow;

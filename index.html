@@ -483,6 +483,68 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
  #detail :is(.workNav,.frameSteps) button,#zoom .workNav button{width:32px}
  #zoom .workNav{font-size:12px;left:8px}
 }
+/* Gallery display preferences */
+#displayOpen{display:flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:10px;font-size:13px;color:var(--secondary);border:1px solid var(--line)}
+#displayOpen svg{width:17px;height:17px}#displayOpen:is(:hover,[data-custom]){background:var(--wash);color:var(--tone);border-color:transparent}
+#galleryDisplay{width:min(92vw,464px);border-radius:22px}
+#galleryDisplay{scroll-padding-bottom:88px}#displayForm{padding:0 clamp(17px,4vw,26px);gap:21px}
+#displayForm .displayHead{padding:21px 0 0}#displayTitle{font-size:21px;letter-spacing:-.03em}
+#displayForm fieldset{border:0;padding:0;margin:0;min-inline-size:0}
+#displayForm legend,.displayPure>span{font-size:14px;font-weight:630;color:var(--ink)}
+#displayForm legend{margin-bottom:10px;padding:0}
+.displayChoices,.fieldChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#displayForm label{cursor:pointer;position:relative;font-size:13px;font-weight:500;color:var(--secondary);margin:0}
+.displayChoices input{position:absolute;opacity:0;width:1px;height:1px;padding:0;margin:0}
+.displayChoices span{min-height:37px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-weight:550}
+.displayChoices input:focus-visible+span{outline:2px solid var(--tone);outline-offset:2px}
+.displayLayout span{flex-direction:column;gap:8px;height:79px;border:1px solid var(--line);border-radius:13px}
+.displayLayout svg{width:23px;height:23px;stroke-width:1.6}
+.displayLayout input:checked+span{color:var(--tone);background:var(--wash);border-color:var(--tone)}
+.densityOptions{padding:4px;background:var(--soft);gap:3px;border-radius:12px}
+.densityOptions input:checked+span{color:var(--tone);background:var(--bg);box-shadow:0 1px 5px #163f3c14}
+.displayChoices label:hover span{color:var(--tone)}
+#displayForm .displayPure{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:17px 0;border-block:1px solid var(--line)}
+.displayPure small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:4px;line-height:1.5}
+#pureImages{appearance:none;flex:none;width:40px;height:24px;border:0;border-radius:18px;background:var(--muted);cursor:pointer;margin:0;padding:3px;display:flex;align-items:center}
+#pureImages:checked{background:var(--solid);justify-content:flex-end}#pureImages:after{content:'';display:block;width:18px;height:18px;border-radius:50%;background:white;box-shadow:0 1px 3px #0002}
+#displayForm input:focus-visible{outline:2px solid var(--tone);outline-offset:3px}
+#displayForm .fieldChoices label{display:flex;align-items:center;gap:8px;min-height:29px;white-space:nowrap}
+.fieldChoices label:last-child{grid-column:span 2}.fieldChoices input{width:16px;height:16px;margin:0;accent-color:var(--solid);cursor:inherit}
+#displayFields:disabled{opacity:.52}#displayFields:disabled label{cursor:default}
+.displayFooter{position:sticky;bottom:0;padding:17px 0 max(21px,env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);gap:10px}
+#displayReset{color:var(--secondary);font-size:13px;padding:0 8px}#displayApply{min-width:113px;min-height:41px;font-size:14px}
+#gallery[data-density=dense]{--columns:4;--gap:13px;row-gap:21px}
+#gallery[data-density=airy]{--columns:2;--gap:27px;row-gap:35px}
+#gallery[data-view=list][data-density=dense] .card{padding-block:9px;gap:15px}
+#gallery[data-view=list][data-density=dense] .art{width:92px}
+#gallery[data-view=list][data-density=airy] .card{padding-block:23px}
+#gallery[data-view=list][data-density=airy] .art{width:148px}
+#gallery[data-pure]{--gap:9px;row-gap:var(--gap)}#gallery[data-pure][data-density=dense]{--gap:5px}#gallery[data-pure][data-density=airy]{--gap:16px}
+#gallery[data-pure] .art{border-radius:10px}
+#gallery[data-pure][data-view=compact] .art{aspect-ratio:1}
+#gallery[data-feed]{--columns:1;max-width:680px;margin-inline:auto}
+#gallery[data-feed][data-density=dense]{max-width:510px}#gallery[data-feed][data-density=airy]{max-width:880px}
+#gallery .meta>div>:first-child{margin-top:0}
+#gallery .sub span:only-child{max-width:100%;flex-shrink:1}
+#prefs{width:206px;max-width:calc(100vw - 38px)}
+@media(min-width:821px) and (max-width:1110px){#prefs{right:-21px}}
+#menuVersion{white-space:normal;overflow-wrap:anywhere}
+.menuVersion{position:sticky;bottom:0;background:var(--bg);box-shadow:0 6px var(--bg);display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:36px;padding:4px 7px 4px 12px;white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums}
+#menuUpdate{flex:none;display:inline-flex;width:auto;align-items:center;justify-content:center;gap:3px;min-height:27px;padding:4px 8px;font-size:12px;font-weight:650;color:var(--tone);background:var(--wash);border-radius:20px}
+#menuUpdate:hover,#menuUpdate:focus-visible{color:var(--on-solid);background:var(--solid)}#menuUpdate svg{width:12px;height:12px;stroke-width:2.2}
+@media(min-width:1620px){#gallery[data-density=dense]{--columns:5}#gallery[data-density=airy]{--columns:3}}
+@media(max-width:1080px){#displayOpen{padding:0;width:36px;justify-content:center}#displayOpen span{display:none}}
+@media(max-width:1000px){#gallery[data-density=dense]:not([data-pure]):not([data-view=list]) .card .meta{flex-direction:column;gap:6px}#gallery[data-density=dense]:not([data-view=list]) .meta>div{max-width:100%;flex:none}}
+@media(max-width:680px){
+ #displayOpen{width:32px;height:32px;border:0}#gallery[data-density=dense]{--columns:3;--gap:9px;row-gap:15px}#gallery[data-density=airy]{--columns:1;--gap:16px;row-gap:27px}
+ #gallery[data-view=list][data-density=dense] .art{width:63px}#gallery[data-view=list][data-density=airy] .art{width:98px}
+ #gallery[data-view=list][data-density=dense] .card{gap:9px}#gallery[data-pure] .art{border-radius:7px}
+ #gallery[data-pure][data-feed]{max-width:100%}#gallery[data-pure][data-feed][data-density=airy]{row-gap:23px}
+ #galleryDisplay{margin:auto auto 0;width:100%;border-radius:22px 22px 0 0;max-height:94dvh}
+ #displayForm{gap:17px}#displayForm .displayHead{padding-top:16px}.displayLayout span{height:71px}
+}
+@media(max-width:395px){.fieldChoices{grid-template-columns:repeat(2,minmax(0,1fr))}#displayForm .fieldChoices label{min-height:30px}}
+@media(max-height:690px){#displayForm{gap:12px}#displayForm .displayHead{padding-top:12px}.displayLayout span{height:62px;gap:4px}#displayForm .displayPure{padding-block:10px}#displayForm legend{margin-bottom:6px}.fieldChoices{row-gap:2px}.displayFooter{padding-block:11px max(12px,env(safe-area-inset-bottom))}}
 </style><!--shared-ui--></head><body data-page="library">
 <aside id="rail" aria-label="作品导航">
 <div class="between railtop"><div class="brand"><!--site-logo--><svg viewBox="0 0 36 36" aria-hidden="true" fill="currentColor"><rect width="36" height="36" rx="10" fill="#087660"/><path fill="#a0edce" d="m6 21 12 6 12-6v4L18 31 6 25z"/><path fill="#dcfaec" d="m6 15 12 6 12-6v4L18 25 6 19z"/><path fill="white" d="m18 5 13 6.5L18 18 5 11.5z"/></svg><span>Prompt.</span></div><button id="fold" class="ico" aria-label="收起侧栏" title="收起侧栏" data-i="panel"></button></div>
@@ -497,7 +559,7 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
 <button id="tagOpen" data-i="label">标签管理</button><button id="statsOpen" data-i="chart">创作统计</button><button id="trash" data-i="trash">回收站<small id="nTrash"></small></button>
 </nav>
 <div class="catlabel between">作品分类<button class="ico" title="管理分类" aria-label="管理分类" id="manageCat" data-i="plus"></button></div><div id="filters"></div></div>
-<div class="railend"><div class="identity"><span id="avatarLetter" aria-hidden="true"></span><span><b id="who">个人账号</b><span id="accountRole"></span></span></div><div class="pos"><button class="ico" aria-label="更多设置" data-i="more" id="settings" aria-controls="prefs" aria-expanded="false"></button><div class="menu" id="prefs" hidden><button id="accounts" hidden>管理后台</button><button id="profileOpen">创作者资料</button><button id="socialSaves">广场收藏 ↗</button><button id="pwaOpen" aria-haspopup="dialog">安装到设备</button><button id="openLoginSecurity" aria-haspopup="dialog">登录安全</button><button id="openDevices" aria-haspopup="dialog">登录设备</button><button id="security">修改密码</button><button id="theme">深色模式</button><button id="startPage">默认打开作品库</button><button id="examples">隐藏示例作品</button><hr><button id="backup">导出作品备份</button><button id="restore">导入作品备份</button><hr><button id="logout">退出登录</button><div class="tiny" style="padding:6px 14px">Prompt · 2.9.2</div></div></div></div></aside>
+<div class="railend"><div class="identity"><span id="avatarLetter" aria-hidden="true"></span><span><b id="who">个人账号</b><span id="accountRole"></span></span></div><div class="pos"><button class="ico" aria-label="更多设置" data-i="more" id="settings" aria-controls="prefs" aria-expanded="false"></button><div class="menu" id="prefs" hidden><button id="accounts" hidden>管理后台</button><button id="profileOpen">创作者资料</button><button id="socialSaves">广场收藏 ↗</button><button id="pwaOpen" aria-haspopup="dialog">安装到设备</button><button id="openLoginSecurity" aria-haspopup="dialog">登录安全</button><button id="openDevices" aria-haspopup="dialog">登录设备</button><button id="security">修改密码</button><button id="theme">深色模式</button><button id="startPage">默认打开作品库</button><button id="examples">隐藏示例作品</button><hr><button id="backup">导出作品备份</button><button id="restore">导入作品备份</button><hr><button id="logout">退出登录</button><div class="tiny menuVersion"><span id="menuVersion">Prompt · <!--prompt-version--></span><button type="button" id="menuUpdate" hidden aria-haspopup="dialog" aria-controls="updatePane">有更新<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div></div></div></div></aside>
 <div id="veil" hidden></div>
 <main id="workspace">
 <div class="toolbar"><button id="unfold" class="ico" aria-controls="rail" aria-expanded="false" aria-label="展开侧栏" title="展开侧栏" data-i="panel"></button>
@@ -548,7 +610,8 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
 <div class="tools" id="viewHero"><div class="row"><h1 id="heading">我的作品</h1><span id="matches" aria-live="polite"></span></div><div class="row"><button id="batchToggle" hidden>多选</button><div class="pos"><button class="sort" id="sortBy" aria-expanded="false" aria-controls="sortMenu" aria-label="排序方式"><span id="sortName">最新创建</span><span data-i="down" style="display:flex"></span></button><div class="menu" hidden id="sortMenu"><button>最新创建</button><button>最早创建</button><button>最近修改</button><button>按名称排序</button><button>评分优先</button></div></div><div class="split"></div><div class="modes" role="group" aria-label="作品视图">
 <button class="ico" id="masonry" title="瀑布流视图" aria-label="瀑布流视图" data-i="masonry"></button>
 <button class="ico" id="compact" title="网格视图" aria-label="网格视图" data-i="large"></button>
-<button class="ico" id="list" title="列表视图" aria-label="列表视图" data-i="list"></button></div></div></div>
+<button class="ico" id="list" title="列表视图" aria-label="列表视图" data-i="list"></button></div>
+<button id="displayOpen" title="显示设置" aria-label="显示设置" data-i="tune" aria-controls="galleryDisplay" aria-haspopup="dialog"><span>显示设置</span></button></div></div>
 <div class="browseTools"><button id="imageSearch" data-i="picture">以图搜图</button><button id="similarReview" data-i="copy" aria-label="相似查重"><span><span class="wideText">相似</span>查重</span></button><button id="folderOpen" data-i="folder" aria-label="导入文件夹"><span><span class="wideText">导入</span>文件夹</span></button><button id="advancedOpen" data-i="funnel" aria-label="高级筛选"><span><span class="wideText">高级</span>筛选</span></button><button id="clearAdvanced" hidden>清除筛选</button><span id="quickModels"></span></div>
 <section id="batchBar" hidden aria-label="批量管理">
  <div class="between"><div class="flow"><b id="pickedCount" aria-live="polite"></b><button id="pickAll">全选当前结果</button></div><button id="batchEnd">退出多选</button></div>
@@ -628,6 +691,32 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
  <div class="studioHd between"><div class="row"><span class="spark" data-i="folder"></span><h2>提示词库</h2></div><button data-close class="ico" data-i="close" aria-label="关闭提示词库"></button></div>
  <div class="shelf"><section class="treePane"><div class="between"><b>文件夹</b><button class="ico" id="newFolder" data-i="plus" title="新建子文件夹" aria-label="新建子文件夹"></button></div><div id="tree"></div><p class="tiny">拖动提示词或文件夹到目标目录，也可在编辑时移动。</p></section>
  <section class="notePane"><div class="between"><input type="search" id="noteSearch" aria-label="搜索提示词库" placeholder="搜索标题或正文"><button id="newNote" class="primary" data-i="plus">写提示词</button></div><div class="between"><b id="folderTitle"></b><button id="editFolder">编辑文件夹</button></div><div id="notes"></div></section></div>
+</dialog>
+<dialog id="galleryDisplay" class="mini" aria-labelledby="displayTitle">
+ <form id="displayForm">
+  <div class="between displayHead"><h2 id="displayTitle">图库显示</h2><button type="button" class="ico" data-i="close" data-close aria-label="关闭显示设置"></button></div>
+  <fieldset class="displayLayout"><legend>布局</legend><div class="displayChoices">
+   <label><input type="radio" name="layout" value="masonry"><span data-i="masonry">瀑布流</span></label>
+   <label><input type="radio" name="layout" value="compact"><span data-i="large">网格</span></label>
+   <label><input type="radio" name="layout" value="list"><span data-i="list">列表</span></label>
+  </div></fieldset>
+  <fieldset><legend>显示密度</legend><div class="displayChoices densityOptions">
+   <label><input type="radio" name="density" value="dense"><span>紧凑</span></label>
+   <label><input type="radio" name="density" value="normal"><span>标准</span></label>
+   <label><input type="radio" name="density" value="airy"><span>宽松</span></label>
+  </div></fieldset>
+  <label class="displayPure"><span>纯图片模式<small>隐藏卡片文字和操作，点图片查看详情</small></span><input id="pureImages" type="checkbox" role="switch" aria-label="纯图片模式"></label>
+  <fieldset id="displayFields"><legend>卡片信息</legend><div class="fieldChoices">
+   <label><input type="checkbox" name="field" value="title">标题</label>
+   <label><input type="checkbox" name="field" value="category">分类</label>
+   <label><input type="checkbox" name="field" value="date">日期</label>
+   <label><input type="checkbox" name="field" value="tags">标签</label>
+   <label><input type="checkbox" name="field" value="rating">评分与标记</label>
+   <label><input type="checkbox" name="field" value="model">模型</label>
+   <label><input type="checkbox" name="field" value="excerpt">提示词摘要（列表）</label>
+  </div></fieldset>
+  <div class="between displayFooter"><button type="button" id="displayReset" class="ghost">恢复默认</button><button type="submit" id="displayApply" class="primary">应用设置</button></div>
+ </form>
 </dialog>
 <dialog id="entryDialog" class="mini" aria-label="编辑提示词库"><form id="entryForm"><div class="between"><h2 id="entryTitle"></h2><button type="button" data-close class="ico" data-i="close" aria-label="关闭编辑"></button></div><label>名称<input id="entryName" maxlength="90" required></label><label>所在文件夹<select id="entryParent"></select></label><div class="tplField" id="entryBodyWrap"><div class="between"><label for="entryBody">提示词</label><button id="entryTemplates" type="button" class="tplEntry">提示词模板</button></div><textarea rows="7" id="entryBody" placeholder="无需上传图片即可收藏提示词"></textarea></div><label class="check" id="entryFavWrap"><input type="checkbox" id="entryFav">加入收藏</label><div class="between"><button type="button" class="danger" id="entryDelete">删除</button><button class="primary" id="entrySave">保存</button></div></form></dialog>
 <dialog id="tagDialog" class="mini" aria-label="标签管理"><form id="tagForm"><div class="between"><h2>标签管理</h2><button type="button" data-close class="ico" data-i="close" aria-label="关闭标签管理"></button></div>
@@ -907,7 +996,7 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
 <p class="tiny">仅支持公网 HTTPS。密钥保存在服务器本地，不回显；更换地址须重新输入。使用时会向所选服务商发送文字或预览图，可能产生费用。</p>
 <div class="between"><button type="button" class="danger" id="clearAI">删除此配置</button><button class="primary" id="saveAI">保存 AI 设置</button></div>
 </form>
-<div id="updatePane" hidden><div class="between"><div><h3>版本更新</h3><p class="tiny">当前版本 <span id="runningVersion">v3.0.0-rc.1</span></p></div><button class="primary" id="checkUpdate">检查更新</button></div>
+<div id="updatePane" hidden><div class="between"><div><h3>版本更新</h3><p class="tiny">当前版本 <span id="runningVersion">v<!--prompt-version--></span></p></div><button class="primary" id="checkUpdate">检查更新</button></div>
 <section id="upgradeHealth" aria-label="升级概况">
  <div class="upgradeInfo"><span>网页升级服务</span><strong id="workerStatus" role="status">正在检测…</strong></div>
  <div class="upgradeInfo"><span>最近检查</span><time id="releaseChecked">尚未检查</time></div>
@@ -1026,6 +1115,7 @@ icons.devicePhone='<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M
 icons.deviceTablet='<rect x="3.5" y="2" width="17" height="20" rx="2.5"/><path d="M11 18.5h2"/>';
 icons.deviceRefresh='<path d="M20 10a8 8 0 1 0-1.4 7M20 4v6h-6"/>';
 icons.immerse='<path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/>';
+icons.tune='<path d="M5 3v9m0 5v4M12 3v4m0 5v9M19 3v11m0 5v2"/><circle cx="5" cy="14.5" r="2.3"/><circle cx="12" cy="9.5" r="2.3"/><circle cx="19" cy="16.5" r="2.3"/>';
 const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${icons[k]}</svg>`;document.querySelectorAll('[data-i]').forEach(n=>n.insertAdjacentHTML('afterbegin',icon(n.dataset.i)));
 const samples=[
  {
@@ -1202,7 +1292,8 @@ async function dbStart(){
  privateOnly=s.private!==false;document.documentElement.toggleAttribute('data-private',privateOnly);
  owner=s.owner;rev=s.rev;items=s.items;coverShapes=s.shapes||{};coverSizes=s.sizes||{};bin=s.trash||[];
  for(let k of ['folded','dark','hidden'])if(typeof s.prefs[k]==='boolean')prefs[k]=s.prefs[k];
- if(views.includes(s.prefs.view))prefs.view=s.prefs.view;
+ prefs.view=views.includes(s.prefs.view)?s.prefs.view:'masonry';
+ prefs.display=galleryWindow.displayOptions(s.prefs.display);
  if(Array.isArray(s.prefs.favs))prefs.favs=s.prefs.favs.filter(x=>typeof x==='string');
  prefs.custom=Array.isArray(s.prefs.custom)?s.prefs.custom.filter(x=>typeof x==='string'):[];
  prefs.drawPresets=Array.isArray(s.prefs.drawPresets)?s.prefs.drawPresets.filter(p=>typeof p?.name==='string'&&Array.isArray(p.slots)).slice(0,20):[];
@@ -1246,6 +1337,29 @@ $('veil').onclick=()=>drawer(false);
 $('fold').onclick=()=>mobile.matches?drawer(false):update({folded:true}).then(()=>$('unfold').focus());
 $('unfold').onclick=()=>mobile.matches?drawer(true):update({folded:false}).then(()=>$('fold').focus());
 for(const mode of views)$(mode).onclick=()=>update({view:mode});
+// The same account preference applies to the library and favorites. Keep
+// edits local to the form until Apply, including when pure mode disables it.
+const displayForm=$('displayForm');
+function fillDisplay(view,options){
+ displayForm.elements.layout.value=view;
+ displayForm.elements.density.value=options.density;
+ $('displayFields').disabled=$('pureImages').checked=options.pure;
+ for(const field of displayForm.elements.field)field.checked=options.fields.includes(field.value);
+}
+$('displayOpen').onclick=()=>{
+ fillDisplay(prefs.view,prefs.display);showDialog('galleryDisplay');$('galleryDisplay').scrollTop=0;
+};
+$('pureImages').onchange=e=>{$('displayFields').disabled=e.target.checked};
+$('displayReset').onclick=()=>fillDisplay('masonry',galleryWindow.displayOptions());
+displayForm.onsubmit=async e=>{
+ e.preventDefault();
+ const fields=Array.from(displayForm.elements.field).filter(f=>f.checked).map(f=>f.value);
+ const display=galleryWindow.displayOptions({density:displayForm.elements.density.value,pure:$('pureImages').checked,fields});
+ $('displayApply').disabled=true;
+ try{
+  if(await update({view:displayForm.elements.layout.value,display}))$('galleryDisplay').close();
+ }finally{$('displayApply').disabled=false}
+};
 const gallery=$('gallery');
 const galleryLoader=(()=>{
  const batch=36,more=$('loadMoreWorks'),progress=$('galleryProgress');
@@ -1281,20 +1395,33 @@ const galleryLoader=(()=>{
  }
  function cardFor(r,probe=false){
   const card=el('article','card'),art=el('button','art');if(!probe)cover(r,art);
-  if(r.engine&&!r.demo&&!selecting)art.append(el('span','modelPill',r.engine));
+  card.append(art);art.onclick=e=>detail(r,e.currentTarget);
+  const {pure,fields}=prefs.display;
+  if(pure){
+   art.setAttribute('aria-label',r.name+(r.images.length>1?'，共 '+r.images.length+' 张':''));
+   if(selecting)bindSelection(r,art);
+   return card;
+  }
+  if(fields.includes('model')&&r.engine&&!r.demo&&!selecting)art.append(el('span','modelPill',r.engine));
   if(r.images.length>1){
    const n=el('span','multi',r.images.length);n.insertAdjacentHTML('afterbegin',icon('copy'));art.append(n);
   }
-  const meta=el('div','meta'),info=el('div',''),name=el('button','name',r.name),sub=el('div','sub');
-  sub.append(el('span','',r.cat),el('span','','·'),el('span','',date(r.time)));
+  const meta=el('div','meta'),info=el('div',''),sub=el('div','sub');
+  const name=fields.includes('title')?el('button','name',r.name):null;
+  if(name){name.onclick=art.onclick;info.append(name)}
+  if(fields.includes('category'))sub.append(el('span','',r.cat));
+  if(fields.includes('date')){
+   if(sub.childElementCount)sub.append(el('span','','·'));
+   sub.append(el('span','',date(r.time)));
+  }
+  if(sub.childElementCount)info.append(sub);
+  if(fields.includes('rating')&&(r.rating||r.color))info.append(photoTools.badge(r));
+  if(fields.includes('tags')&&r.tags)info.append(el('p','tagLine',r.tags.split(/[,，]+/).map(t=>'#'+t.trim()).join('  ')));
+  if(fields.includes('excerpt')&&gallery.dataset.view==='list')info.append(el('p','excerpt',r.prompt));
   const star=el('button','heart ico');star.innerHTML=icon('heart');
-  star.setAttribute('aria-label',(liked(r)?'取消收藏':'收藏')+r.name);press(star,liked(r));
-  star.onclick=()=>like(r);name.onclick=art.onclick=e=>detail(r,e.currentTarget);info.append(name,sub);
-  if(r.rating||r.color)info.append(photoTools.badge(r));
-  if(r.tags)info.append(el('p','tagLine',r.tags.split(/[,，]+/).map(t=>'#'+t.trim()).join('  ')));
-  if(gallery.dataset.view==='list')info.append(el('p','excerpt',r.prompt));
+  star.setAttribute('aria-label',(liked(r)?'取消收藏':'收藏')+r.name);press(star,liked(r));star.onclick=()=>like(r);
   const actions=el('div','quickActions');if(!selecting)actions.append(copyFromCard(r));
-  actions.append(star);meta.append(info,actions);card.append(art,meta);
+  actions.append(star);meta.append(info,actions);card.append(meta);
   if(selecting)bindSelection(r,art,name,star);
   return card;
  }
@@ -1304,7 +1431,7 @@ const galleryLoader=(()=>{
   const mode=gallery.dataset.view,style=getComputedStyle(gallery),width=gallery.getBoundingClientRect().width;
   const columns=Number(style.getPropertyValue('--columns')),gap=parseFloat(style.columnGap);
   const rowGap=mode==='list'?0:parseFloat(style.rowGap);
-  const probes=Array.from({length:4},(_,i)=>{
+  const probes=Array.from({length:prefs.display.pure?(mode==='masonry'?0:1):4},(_,i)=>{
    const c=cardFor({images:[''],name:'作品',cat:'自然',prompt:'提示词',time:0,rating:i&1,tags:i&2?'旅行':''},true);
    c.style.visibility='hidden';c.inert=true;return c;
   });
@@ -1315,7 +1442,8 @@ const galleryLoader=(()=>{
    const r=matches[i],variant=(r.rating||r.color?1:0)+(r.tags?2:0);
    const size=(r.demo?r.size:coverSizes[r.images[0]])||[4,3];
    const art=mode==='masonry'?Math.max(1,Math.round(w*size[1]/size[0])):0;
-   return {height:heights[variant]+art,art};
+   const caption=prefs.display.pure?(heights[0]||0):heights[variant];
+   return {height:caption+art,art};
   }});
  }
  function setLimit(n){
@@ -1534,7 +1662,13 @@ function render(){
  $('dashboardHome').hidden=!atHome;$('libraryView').hidden=atHome;$('homeShortcut').hidden=atHome;
  press($('homeOpen'),atHome);press($('dockAll'),!atHome&&!saved);press($('dockFav'),!atHome&&saved);
  [...$('sortMenu').children].forEach((b,i)=>press(b,i===sort));$('sortBy').setAttribute('aria-label','排序方式：'+$('sortName').textContent);
- const mode=views.includes(prefs.view)?prefs.view:'masonry';gallery.dataset.view=mode;
+ const mode=prefs.view,{density,pure,fields}=prefs.display;
+ // Pure list is a single column of uncropped previews. Use the same natural
+ // aspect ratio calculation for its geometry as for masonry.
+ const feed=pure&&mode==='list';
+ gallery.dataset.view=feed?'masonry':mode;gallery.dataset.density=density;
+ gallery.toggleAttribute('data-pure',pure);gallery.toggleAttribute('data-feed',feed);
+ $('displayOpen').toggleAttribute('data-custom',pure||density!=='normal'||fields.length!==galleryWindow.displayOptions().fields.length);
  for(const v of views)press($(v),v===mode);
  const allRows=items.concat(prefs.hidden?[]:samples),favorites=allRows.filter(liked),scope=saved?favorites:allRows;
  $('nTrash').textContent=bin.length;$('total').textContent=allRows.length;$('nFav').textContent=favorites.length;press($('fav'),!atHome&&saved);press($('all'),!atHome&&!saved&&category==='全部');
@@ -1696,7 +1830,14 @@ $('security').onclick=()=>{ $('passForm').reset();showDialog('passDialog') };
 $('passForm').onsubmit=async e=>{e.preventDefault();try{await api('password',{old:$('oldPass').value,password:$('newPass').value});location.replace('/')}catch(e){toast(e.message)}};
 async function members(){const list=await api('users');$('members').replaceChildren();for(let u of list){let row=el('div','accountRow'),t=el('span','',u.name+(u.admin?' · 管理员':u.disabled?' · 已停用':''));row.append(t);if(!u.admin){let toggle=el('button','ghost',u.disabled?'启用':'停用'),reset=el('button','ghost','重置密码');toggle.type=reset.type='button';toggle.onclick=async()=>{try{await api('users',{action:u.disabled?'enable':'disable',id:u.id});await members()}catch(e){toast(e.message)}};reset.onclick=()=>{$('accountName').value=u.name;$('accountName').disabled=true;$('userForm').dataset.id=u.id;$('createUser').textContent='保存新密码';$('accountPass').focus()};row.append(reset,toggle)}$('members').append(row)}}
 function clearUser(){$('userForm').reset();$('accountName').disabled=false;delete $('userForm').dataset.id;$('createUser').textContent='创建账号'}
-$('cancelUser').onclick=clearUser;$('accounts').onclick=async()=>{clearUser();adminTab('usersTab');$('siteTab').disabled=$('aiTab').disabled=true;showDialog('userDialog');try{await Promise.all([members(),usage(true),api('admin/ai').then(fillConfig)])}catch(e){toast(e.message)}};
+async function openAdmin(tab){
+ if($('accounts').hidden)return;
+ closeMenus();clearUser();$('siteTab').disabled=$('aiTab').disabled=true;
+ showDialog('userDialog');adminTab(tab);$('userDialog').scrollTop=0;
+ if(tab==='updateTab')$('updateTab').focus({preventScroll:true});
+ try{await Promise.all([members(),usage(true),api('admin/ai').then(fillConfig)])}catch(e){toast(e.message)}
+}
+$('cancelUser').onclick=clearUser;$('accounts').onclick=()=>openAdmin('usersTab');
 $('userForm').onsubmit=async e=>{e.preventDefault();const id=Number($('userForm').dataset.id)||0;try{await api('users',{action:id?'reset':'create',id,name:val('accountName'),password:$('accountPass').value});clearUser();await Promise.all([members(),usage()]);toast(id?'已重置密码，原登录已失效':'账号已创建')}catch(e){toast(e.message)}};
 function customList(){const root=$('customList');root.replaceChildren();for(let c of prefs.custom){let row=el('div','accountRow'),rename=el('button','ghost','重命名'),del=el('button','ghost','删除');rename.type=del.type='button';row.append(el('span','',c),rename,del);root.append(row);rename.onclick=()=>{ $('newCat').value=c;$('catForm').dataset.from=c;$('newCat').focus()};del.onclick=async()=>{if(!confirm('删除分类「'+c+'」？其中的作品将移到「其他」。'))return;await changeCat(c,'')}}}
 async function changeCat(from,to){if(to===from)return;if(to&&(cats.includes(to)||to.length>24))return toast('分类重复或名称过长');let custom=prefs.custom.filter(c=>c!==from);if(to)custom.push(to);if(custom.length>80)return toast('最多支持 80 个自定义分类');const rows=items.filter(r=>r.cat===from).map(r=>({...r,cat:to||'其他'}));if(await commit(rows,[],{...prefs,custom})){if(category===from)category=to||'其他';render();$('catForm').reset();delete $('catForm').dataset.from;customList()}}
@@ -1996,9 +2137,9 @@ function selectionUI(){
  for(const id of ['batchApply','batchLike','batchUnlike','batchTrash','batchAlbum','batchOrganize','renameBatch','batchMark','downloadZip'])$(id).disabled=!picked.size;
 }
 function bindSelection(r,art,name,star){
- const dot=el('span','pickDot');dot.setAttribute('aria-hidden','true');art.append(dot);star.hidden=true;
+ const dot=el('span','pickDot');dot.setAttribute('aria-hidden','true');art.append(dot);if(star)star.hidden=true;
  function paint(){const on=picked.has(r.id);press(art,on);dot.textContent=on?'✓':'';art.setAttribute('aria-label',(on?'取消选择':'选择')+r.name)}
- art.onclick=name.onclick=()=>{if(picked.has(r.id))picked.delete(r.id);else picked.add(r.id);paint();selectionUI()};paint();
+ art.onclick=()=>{if(picked.has(r.id))picked.delete(r.id);else picked.add(r.id);paint();selectionUI()};if(name)name.onclick=art.onclick;paint();
 }
 function selectionMode(on){selecting=on;picked.clear();$('batchTags').value='';$('batchCat').value='';render()}
 $('batchToggle').onclick=()=>selectionMode(!selecting);$('batchEnd').onclick=()=>selectionMode(false);

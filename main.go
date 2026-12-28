@@ -403,7 +403,7 @@ func serve(w http.ResponseWriter, r *http.Request) {
 			w.Write(pwaClient)
 		} else {
 			h.Set("Content-Type", "text/html; charset=utf-8")
-			shell := branded(body[:start])
+			shell := branded(bytes.ReplaceAll(body[:start], []byte("<!--prompt-version-->"), []byte(strings.TrimPrefix(versionTag, "v"))))
 			policy, err := readPolicy(db)
 			if err != nil || policy.Private {
 				shell = strings.Replace(shell, `<html lang="zh-CN">`, `<html lang="zh-CN" data-private>`, 1)

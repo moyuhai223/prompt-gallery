@@ -48,11 +48,34 @@
   $('upgradeTitle').textContent=`确认从 ${status.current} 升级至${label(channel)} ${tag}？`;
   form.hidden=false;$('upgradeStart').disabled=true;form.scrollIntoView({block:'nearest'});$('upgradeConsent').focus({preventScroll:true});
  }
+ const menuUpdate=$('menuUpdate');
+ // The server supplies a URL only for a strictly newer, non-superseded
+ // release. Do not advertise a release until all its assets are ready.
+ function suggestedChannel(){
+  if(!release||$('accounts').hidden||!release.current||status&&status.current!==release.current)return;
+  return ['stable','preview'].find(c=>release[c]&&release[c]!==release.current&&release[c+'URL']&&
+   release[c+'Ready']==='1'&&!(c==='preview'&&release.previewSuperseded));
+ }
+ function syncBadge(){
+  const next=suggestedChannel();
+  $('updateDot').hidden=menuUpdate.hidden=!next;
+  menuUpdate.title=next?`查看${label(next)} ${release[next]}`:'';
+  const current=status?.current||release?.current;
+  if(current)$('menuVersion').textContent='Prompt · '+current.replace(/^v/,'');
+ }
+ // Only the admin bundle registers these handlers. Reuse the version page's
+ // single in-flight request and cache, not a timer on every gallery visit.
+ $('settings').addEventListener('click',()=>{
+  if(!$('prefs').hidden&&!$('accounts').hidden)check();
+ });
+ menuUpdate.onclick=()=>{
+  const next=suggestedChannel();if(!next)return;
+  openAdmin('updateTab');choose(next);
+ };
  function drawRelease(){
-  controls();if(!release)return;
+  controls();syncBadge();if(!release)return;
   const box=$('releaseResult'),rc=channel==='preview',tag=release[channel],current=status?.current||release.current;
   const available=!!release[channel+'URL']&&release.current===current&&tag!==current;
-  $('updateDot').hidden=!(release.stableURL&&release.current===current);
   $('runningVersion').textContent=current;
   if(release.checkedAt){$('releaseChecked').textContent=when(release.checkedAt);$('releaseChecked').dateTime=release.checkedAt}
   const card=el('div','releaseRow');box.replaceChildren(card);
@@ -87,7 +110,7 @@
   if(checking||locked()||(!force&&Date.now()-last<300000))return;
   checking=true;reset();controls();$('releaseResult').textContent='正在检查 GitHub…';
   try{release=await api('admin/updates',{});last=Math.min(Date.now(),Date.parse(release.checkedAt)||0)}
-  catch(e){release=null;last=0;$('updateDot').hidden=true;$('releaseResult').textContent=e.message}
+  catch(e){release=null;last=0;$('releaseResult').textContent=e.message}
   finally{checking=false;drawRelease()}
  }
  function drawStatus(){
@@ -125,7 +148,7 @@
   busy=true;const payload={...chosen,password:$('upgradePassword').value,backedUp:$('upgradeConsent').checked,previewRisk:channel==='preview'&&$('previewConsent').checked};
   reset();drawRelease();notice.textContent='正在提交升级请求…';
   try{const result=await api('admin/upgrade',payload);pending=result.id;sentAt=Date.now();notice.textContent='';last=0}
-  catch(e){notice.textContent=e.message;if(e.status===409){last=0;release=null;$('releaseResult').textContent='请重新检查更新'}}
+  catch(e){notice.textContent=e.message;if(e.status===409){last=0;release=null;syncBadge();$('releaseResult').textContent='请重新检查更新'}}
   finally{payload.password='';busy=false;controls();refresh()}
  };
  function leave(){++epoch;clearTimeout(poll);reset();notice.textContent='';reconnect=0;channel='stable';status=null;controls()}

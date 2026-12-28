@@ -165,3 +165,36 @@ func TestCoverGeometryUsesOnlyOwnerThumbnails(t *testing.T) {
 		}
 	}
 }
+
+func TestMenuVersionAndAdminUpdates(t *testing.T) {
+	archiveSetup(t)
+	const token = "menu-test"
+	if _, err := db.Exec(`INSERT INTO sessions VALUES(?,1,5000000000)`, digest(token)); err != nil {
+		t.Fatal(err)
+	}
+	get := func(path string) string {
+		t.Helper()
+		req := httptest.NewRequest("GET", path, nil)
+		req.Header.Set("Cookie", "__Host-prompt="+token)
+		w := httptest.NewRecorder()
+		serve(w, req)
+		if w.Code != 200 {
+			t.Fatalf("GET %s: %d", path, w.Code)
+		}
+		return w.Body.String()
+	}
+	shell := get("/")
+	if !strings.Contains(shell, `id="menuVersion">Prompt · `+strings.TrimPrefix(versionTag, "v")+`</span>`) ||
+		!strings.Contains(shell, `id="runningVersion">`+versionTag+`</span>`) || strings.Contains(shell, "<!--prompt-version-->") {
+		t.Fatal("menu and version pane must use the running server version")
+	}
+	if !strings.Contains(shell, `id="menuUpdate" hidden`) || strings.Contains(get("/app.js"), "admin/updates") {
+		t.Fatal("ordinary accounts must not see or check for updates")
+	}
+	if _, err := db.Exec(`UPDATE users SET admin=1 WHERE id=1`); err != nil {
+		t.Fatal(err)
+	}
+	if script := get("/app.js"); !strings.Contains(script, string(upgradeJS)) || !strings.Contains(script, "admin/updates") {
+		t.Fatal("missing admin release checker")
+	}
+}

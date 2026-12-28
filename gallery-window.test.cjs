@@ -68,3 +68,22 @@ test('a removed favorite never skips its successor or wraps at either end', () =
   }
   assert.deepEqual(cursor([], {index:0,id:'a'}, 'a'), {index:-1, prev:-1, next:0});
 });
+
+for (const value of [null, undefined, 1, {}, {density: 'wide', pure: 'true', fields: 'title'}]) {
+  test(`gallery display: safe defaults for ${JSON.stringify(value)}`, () => {
+    const {displayOptions} = require('./gallery-window.cjs');
+    const expected = {density: 'normal', pure: false,
+      fields: ['title', 'category', 'date', 'tags', 'rating', 'model', 'excerpt']};
+    assert.deepEqual(displayOptions(value), expected);
+    displayOptions(value).fields.pop();
+    assert.deepEqual(displayOptions(), expected);
+  });
+}
+
+test('gallery display: keep hidden preferences in pure mode; ignore duplicate or unknown fields', () => {
+  const {displayOptions} = require('./gallery-window.cjs');
+  const pure = displayOptions({density: 'dense', pure: true, fields: ['date', 'date', 'title', '__proto__', null]});
+  assert.deepEqual(pure, {density: 'dense', pure: true, fields: ['title', 'date']});
+  assert.deepEqual(displayOptions({...pure, pure: false}).fields, pure.fields);
+  assert.deepEqual(displayOptions({density: 'airy', fields: []}), {density: 'airy', pure: false, fields: []});
+});
