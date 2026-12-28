@@ -4,6 +4,8 @@ set -euo pipefail
 umask 077
 readonly app=/opt/prompt unit=/etc/systemd/system/prompt.service
 readonly marker=$app/.prompt-retained
+# Pinned when this package was built. Never accept a key from the update channel.
+readonly release_pub=BUILD_REQUIRED
 readonly unit_sha=74c8329d1cbcf16a882bc3b7015e009c6a2cb04c3372d13cce571e5fa5d90990
 fail() { printf 'Prompt: %s\n' "$*" >&2; exit 1; }
 absent() { [[ ! -e $1 && ! -L $1 ]]; }
@@ -98,14 +100,14 @@ purge_inventory() {
     for path in "$dir"/*; do
       name=${path##*/}
       case $name in
-        prompt.db|prompt.db-wal|prompt.db-shm|ai.json|storage.json|snapshot-status.json)
+        prompt.db|prompt.db-wal|prompt.db-shm|ai.json|storage.json|totp.key|snapshot-status.json)
           [[ -f $path && ! -L $path ]] || fail "数据文件异常：$path"
           files+=("${path#"$app/"}") ;;
         snapshots)
           [[ -d $path && ! -L $path ]] || fail '本机快照目录异常'
           folders+=("${path#"$app/"}")
           for path in "$dir/snapshots"/*; do
-            [[ -f $path && ! -L $path && ${path##*/} =~ ^auto-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{16}\.db$ ]] || fail "未知快照：$path"
+            [[ -f $path && ! -L $path && ${path##*/} =~ ^auto-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{16}\.db(\.age)?$ ]] || fail "未知快照：$path"
             files+=("${path#"$app/"}")
           done ;;
         *) fail "未知数据文件：$path，请先人工核对" ;;
@@ -114,7 +116,7 @@ purge_inventory() {
     folders+=("${dir#"$app/"}")
   done
   for path in "$app/backups"/*; do
-    [[ -f $path && ! -L $path && ( ${path##*/} == .lock || ${path##*/} =~ ^prompt-[0-9]{8}T[0-9]{6}Z-[0-9]+\.db$ ) ]] || fail "未知备份：$path"
+    [[ -f $path && ! -L $path && ( ${path##*/} == .lock || ${path##*/} =~ ^prompt-[0-9]{8}T[0-9]{6}Z-[0-9]+\.db(\.age)?$ ) ]] || fail "未知备份：$path"
     files+=("${path#"$app/"}")
   done
   folders+=(backups)
@@ -203,7 +205,7 @@ update_channel() (
   old=$(installed_version)
   echo "已装 $old，正在检查 GitHub 发布版本（$channel）…"
   work=$(mktemp -d "${TMPDIR:-/tmp}/prompt-update.XXXXXXXX")
-  trap 'for f in releases.json install.sh; do if [[ -f $work/$f ]]; then unlink "$work/$f"; fi; done; rmdir -- "$work"' EXIT
+  trap 'for f in releases.json install.sh SHA256SUMS.txt SHA256SUMS.txt.sig verify.pem; do if [[ -f $work/$f ]]; then unlink "$work/$f"; fi; done; rmdir -- "$work"' EXIT
   local -a planner=(./prompt -plan-update "$channel" "$old")
   if [[ $tool == "$app" ]]; then planner=(runuser -u promptgallery -- "${planner[@]}"); fi
   for page in {1..10}; do
@@ -226,6 +228,16 @@ update_channel() (
     "https://github.com/moyuhai223/prompt-gallery/releases/download/$tag/install.sh" -o "$work/install.sh" || fail '下载更新脚本失败'
   printf '%s  %s\n' "$digest" "$work/install.sh" | sha256sum --check --status || fail '更新脚本 SHA256 校验失败'
   grep -Fxq "version=$tag" "$work/install.sh" || fail '更新脚本版本不匹配'
+  local asset
+  command -v openssl >/dev/null && command -v base64 >/dev/null || fail '验签需要 openssl 和 base64，未启动升级'
+  printf '%s' "$release_pub" | base64 -d > "$work/verify.pem" || fail '未配置有效的发行公钥'
+  for asset in SHA256SUMS.txt SHA256SUMS.txt.sig; do
+    curl -q --proto '=https' --proto-redir '=https' -fsSL --retry 2 --connect-timeout 15 --max-time 90 --max-filesize 65536 \
+      "https://github.com/moyuhai223/prompt-gallery/releases/download/$tag/$asset" -o "$work/$asset" || fail '缺少签名或清单，未启动升级'
+  done
+  openssl dgst -sha256 -verify "$work/verify.pem" -signature "$work/SHA256SUMS.txt.sig" "$work/SHA256SUMS.txt" >/dev/null || fail '发行清单签名校验失败，未启动升级'
+  grep -Fxq "$digest  install.sh" "$work/SHA256SUMS.txt" || fail '安装脚本与签名清单不一致，未启动升级'
+  echo '发行清单签名验证通过。'
   bash "$work/install.sh" --update
 )
 manage() {
@@ -241,7 +253,7 @@ manage() {
   esac
   case $1 in
     6) exec bash ./backup.sh ;;
-    7) read -rp '可信快照的绝对路径：' snapshot
+    7) read -rp '可信快照的绝对路径（.db 或 .db.age）：' snapshot
        [[ $snapshot == /* && -f $snapshot ]] || fail '请填写快照的绝对路径'
        exec bash ./restore.sh "$snapshot" ;;
   esac

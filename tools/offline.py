@@ -4,7 +4,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 dir_ = Path(sys.argv[1]).resolve()
-script = (root / 'install.sh').read_text(encoding='utf-8')
+script = (dir_ / 'install.sh').read_text(encoding='utf-8')
 assert script.count('offline=no') == 1
 script = script.replace('offline=no', 'offline=yes', 1)
 start = script.index('# BEGIN download')

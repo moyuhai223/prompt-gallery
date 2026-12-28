@@ -2,7 +2,7 @@
 Usage from repo root: go build -o ../test-server . && python3 tools/test-management.py ../test-server
 The host systemd, accounts, download and ownership commands are NOT used.
 """
-import hashlib, io, json, os, re, sqlite3, subprocess, sys, tarfile, tempfile
+import base64, hashlib, io, json, os, re, sqlite3, subprocess, sys, tarfile, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,6 +47,10 @@ curl() {
       cat "$FIXTURE/releases.json" ;;
     *'https://github.com/moyuhai223/prompt-gallery/releases/download/v99.0.0/install.sh -o '*)
       cp "$FIXTURE/download.sh" "${!#}" ;;
+    *'/v99.0.0/SHA256SUMS.txt -o '*) cp "$FIXTURE/SHA256SUMS.txt" "${!#}" ;;
+    *'/v99.0.0/SHA256SUMS.txt.sig -o '*)
+      [[ $TEST_FAIL != unsigned ]] || return 22
+      cp "$FIXTURE/SHA256SUMS.txt.sig" "${!#}" ;;
     *'http://127.0.0.1:8899/healthz') [[ $TEST_FAIL != health ]] && echo prompt-ready ;;
     *) exit 99 ;;
   esac
@@ -103,7 +107,14 @@ def exercise(tmp, binary):
         return s
     def source(p):
         return (ROOT/p).read_text(encoding='utf-8')
+    # Disposable key, unrelated to any release or installed service.
+    key=tmp/'fixture-key.pem'
+    subprocess.run(['openssl','genpkey','-algorithm','RSA','-pkeyopt','rsa_keygen_bits:3072','-out',str(key)],check=True,stderr=subprocess.DEVNULL)
+    public=base64.b64encode(subprocess.check_output(['openssl','pkey','-in',str(key),'-pubout']))
+    def sign(path):
+        return subprocess.check_output(['openssl','dgst','-sha256','-sign',str(key),str(path)])
     payload = {p.name:fixture(source(p)).encode() for p in (ROOT/'scripts').glob('*.sh')}
+    payload['manage.sh']=payload['manage.sh'].replace(b'release_pub=BUILD_REQUIRED',b'release_pub='+public)
     payload['prompt.service'] = fixture(source('prompt.service')).encode()
     payload['manage.sh'] = payload['manage.sh'].replace(sha((ROOT/'prompt.service').read_bytes()).encode(),sha(payload['prompt.service']).encode())
     payload['prompt'] = b'''#!/usr/bin/env bash
@@ -122,6 +133,8 @@ exec "$TEST_CLI" "$@"
     boot = re.sub('helper_digest=[a-f0-9]{64}', 'helper_digest='+sha(payload['manage.sh']), boot)
     boot = re.sub('arch=amd64; digest=[a-f0-9]{64}', 'arch=amd64; digest='+sha((tmp/'fixture.tar.gz').read_bytes()), boot)
     boot = boot[:boot.index('# BEGIN download')] + 'fetch_package() { cp -- "$FIXTURE/fixture.tar.gz" "$archive"; }\n' + boot[boot.index('# END download'):]
+    boot=re.sub(r'^release_pub=.*$', 'release_pub='+public.decode(), boot, flags=re.M)
+    boot=re.sub(r'^sig_amd64=.*$', 'sig_amd64='+base64.b64encode(sign(tmp/'fixture.tar.gz')).decode(), boot, flags=re.M)
     write(tmp/'install.sh', boot)
     pw = 'fixture-only-local-4567'
     def action(name, answers, fail='', ok=True, expect='', args=('--menu',)):
@@ -213,6 +226,15 @@ exec "$TEST_CLI" "$@"
     action('reject wrong script version', '', ok=False, expect='更新脚本版本不匹配', args=auto)
     write(download, 'version=v99.0.0\n[[ $# == 1 && $1 == --update && $PROMPT_UPDATE_TARGET == v99.0.0 ]] && echo pinned-only\n')
     release('v99.0.0', sha(download.read_bytes()))
+    manifest=tmp/'SHA256SUMS.txt'; signature=tmp/'SHA256SUMS.txt.sig'
+    write(manifest,'0'*64+'  install.sh\n')
+    signature.write_bytes(sign(manifest))
+    action('reject absent detached signature', '', 'unsigned', False, '缺少签名', auto)
+    action('reject wrong signed installer digest', '', ok=False, expect='签名清单不一致', args=auto)
+    write(manifest,sha(download.read_bytes())+'  install.sh\n')
+    action('reject unsigned manifest change', '', ok=False, expect='签名校验失败', args=auto)
+    assert before == current_state()
+    signature.write_bytes(sign(manifest))
     action('verified future installer invoked exactly once in pinned mode', '', expect='pinned-only', args=auto)
     assert before == current_state() and not list((tmp/'scratch').glob('prompt-update.*'))
     print('PASS no repeat restart, snapshot, program change or leftover download',flush=True)

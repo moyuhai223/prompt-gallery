@@ -115,12 +115,54 @@ const pwaSession = (() => {
       if (ticket !== epoch) return;
       if (r.status === 401 || r.status === 409) return restart();
       if (r.status !== 204) return offline();
+      idle(r.headers.get('X-Idle-Seconds'));
       delete document.body.dataset.pwaLocked;
       if (lock.open) lock.close();
     } catch { if (ticket === epoch) offline(); }
     finally { clearTimeout(timeout); clearTimeout(waiting); }
   }
+  let idleSeconds = 0, lastSignal = 0, trailing = 0;
+  function idle(value) {
+    idleSeconds = Number(value) || 0;
+    if (!idleSeconds) { clearTimeout(trailing); trailing = lastSignal = 0; }
+  }
+  function signal() {
+    trailing = 0;
+    if (!idleSeconds || !expected || document.hidden || !navigator.onLine || document.body.hasAttribute('data-pwa-locked')) return;
+    lastSignal = performance.now();
+    fetch('/api/activity', {method:'POST', headers:{'X-Prompt':'1','X-Owner':String(expected)},
+      cache:'no-store', redirect:'error'}).then(r => {
+        if (r.status === 401 || r.status === 409) restart();
+      }).catch(() => {}); // Never extend the server clock on an unconfirmed event.
+  }
   if (library) {
+    // Only real input in a visible, unlocked tab. Send the last interaction too;
+    // gallery refreshes, media requests and automatic checks are not input.
+    for (const type of ['keydown','pointerdown','touchstart','wheel','input']) {
+      document.addEventListener(type, event => {
+        if (!event.isTrusted || !expected || !idleSeconds || document.hidden || document.body.hasAttribute('data-pwa-locked')) return;
+        const left = 10000 - (performance.now() - lastSignal);
+        if (!lastSignal || left <= 0) { clearTimeout(trailing); signal(); }
+        else if (!trailing) trailing = setTimeout(signal, left);
+      }, {capture:true, passive:true});
+    }
+    // A revoked session in a visible, otherwise idle tab must also leave the
+    // library. This read-only check never counts as activity on the server.
+    let checking = false;
+    setInterval(async () => {
+      if (!expected || checking || document.hidden || !navigator.onLine || document.body.hasAttribute('data-pwa-locked')) return;
+      const ticket = epoch, controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      checking = true;
+      try {
+        const r = await fetch('/api/session', {headers:{'X-Owner':String(expected)},
+          cache:'no-store', redirect:'error', signal:controller.signal});
+        if (ticket !== epoch) return;
+        if (r.status === 401 || r.status === 409) return restart();
+        if (r.status !== 204) offline(); else idle(r.headers.get('X-Idle-Seconds'));
+      } catch { if (ticket === epoch) offline(); }
+      finally { clearTimeout(timer); checking = false; }
+    }, 30000);
     lock.onclick = null;
     lock.oncancel = event => event.preventDefault();
     retry.onclick = resume;
@@ -140,6 +182,7 @@ const pwaSession = (() => {
     channel.onmessage = event => { if (event.data === 'changed') restart(); };
   } catch { /* unavailable in some private browser contexts */ }
   return {
+    idle,
     bind(id) {
       if (expected && id !== expected) { restart(); return false; }
       expected = id; return true;

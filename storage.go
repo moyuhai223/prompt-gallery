@@ -38,7 +38,7 @@ var objectReaders = make(chan struct{}, 3)
 var objectHTTP = &http.Client{Timeout: 10 * time.Minute, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }, Transport: &http.Transport{DialContext: dialPublic, TLSHandshakeTimeout: 10 * time.Second, ResponseHeaderTimeout: 60 * time.Second, IdleConnTimeout: 30 * time.Second, MaxResponseHeaderBytes: 32768, DisableCompression: true}}
 var bucketRE = regexp.MustCompile(`^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$`)
 var regionRE = regexp.MustCompile(`^[a-z0-9-]{1,48}$`)
-var keyRE = regexp.MustCompile(`^prompt/v1/(media/[0-9a-f]{32}|check/[0-9a-f]{32}|backups/auto-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{16}\.db)$`)
+var keyRE = regexp.MustCompile(`^prompt/v1/(media/[0-9a-f]{32}|check/[0-9a-f]{32}|backups/` + autoPattern + `)$`)
 var errStorage = errors.New("object storage unavailable")
 
 type storageConfig struct {
@@ -249,7 +249,12 @@ func storageAdmin(w http.ResponseWriter, r *http.Request) {
 	if c.WebDAV != nil {
 		c.WebDAV.Password = ""
 	}
-	reply(w, map[string]any{"config": c, "hasKey": has, "hasDAVPassword": hasDAV, "objects": n, "backup": backupStatus(c)})
+	policy, err := readPolicy(db)
+	if err != nil {
+		fail(w, 500, "无法读取安全设置")
+		return
+	}
+	reply(w, map[string]any{"encrypted": policy.Recipient != "", "config": c, "hasKey": has, "hasDAVPassword": hasDAV, "objects": n, "backup": backupStatus(c)})
 }
 
 const mediaPrefix = "prompt/v1/media/"

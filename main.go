@@ -97,14 +97,20 @@ func setup(path string) error {
 		return err
 	}
 	db.SetMaxOpenConns(1)
-	_, err = db.Exec(`PRAGMA busy_timeout=8000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON;` + schema + archiveSchema + siteSchema + shareSchema + librarySchema + usageSchema + cloudSchema + communitySchema + jobsSchema + visualSchema)
-	return err
+	_, err = db.Exec(`PRAGMA busy_timeout=8000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON;` + schema + archiveSchema + siteSchema + shareSchema + librarySchema + usageSchema + cloudSchema + communitySchema + jobsSchema + visualSchema + deviceSchema + loginSchema + auditSchema)
+	if err != nil {
+		return err
+	}
+	return initializePolicy(db)
 }
 func main() {
 	addr := flag.String("listen", "127.0.0.1:8899", "loopback address")
 	initName := flag.String("init", "", "create first administrator, password via stdin")
 	backup := flag.String("backup", "", "new snapshot filename")
-	check := flag.String("check", "", "validate snapshot")
+	check := flag.String("check", "", "validate snapshot (.age: recovery key on stdin)")
+	decrypt := flag.String("decrypt", "", "decrypt age snapshot using recovery key on stdin")
+	output := flag.String("out", "", "new file for validated decrypted snapshot")
+	stage := flag.String("prepare-restore", "", "apply active security settings to staging database")
 	version := flag.Bool("version", false, "show release")
 	reset := flag.String("reset-admin", "", "reset an existing administrator, new password on stdin (stop service first)")
 	checkUpdates := flag.Bool("check-updates", false, "list public stable and preview releases")
@@ -139,8 +145,20 @@ func main() {
 		fmt.Println("Prompt " + strings.TrimPrefix(versionTag, "v"))
 		return
 	}
+	if *stage != "" {
+		must(prepareRestore(*stage))
+		return
+	}
+	if *decrypt != "" || *output != "" {
+		if *decrypt == "" || *output == "" {
+			log.Fatal("解密需要同时指定 -decrypt 和 -out")
+		}
+		must(recoverSnapshot(*decrypt, *output, os.Stdin))
+		fmt.Println("snapshot OK")
+		return
+	}
 	if *check != "" {
-		must(checkDB(*check))
+		must(checkSnapshot(*check, os.Stdin))
 		fmt.Println("snapshot OK")
 		return
 	}
@@ -148,8 +166,14 @@ func main() {
 	must(setup("data/prompt.db"))
 	defer db.Close()
 	if *backup != "" {
-		must(writeSnapshot(*backup))
-		fmt.Println("snapshot OK")
+		name, err := makeSnapshot(*backup)
+		if err == nil {
+			writeAudit(db, 0, "cli_backup", "ok")
+		} else {
+			writeAudit(db, 0, "cli_backup", "failed")
+		}
+		must(err)
+		fmt.Println("snapshot OK", name)
 		return
 	}
 	var n int
@@ -163,6 +187,8 @@ func main() {
 			log.Fatal(e)
 		}
 		must(create(*initName, strings.TrimRight(pass, "\r\n"), true))
+		_, e = db.Exec(`UPDATE security_settings SET private=1,rev=rev+1 WHERE id=1`)
+		must(e)
 		fmt.Println("administrator created")
 		return
 	}
@@ -206,11 +232,12 @@ func checkDB(path string) error {
 func cleanup() {
 	for {
 		now := time.Now().Unix()
+		_, _ = db.Exec(`DELETE FROM security_audit WHERE at<unixepoch()-7776000`)
 		_, _ = db.Exec("DELETE FROM shares WHERE expires<=?", now)
 		if err := expireTrash(time.Unix(now, 0)); err != nil {
 			log.Print("trash cleanup: ", err)
 		}
-		_, _ = db.Exec("DELETE FROM sessions WHERE expires<=?", now)
+		_, _ = db.Exec(`DELETE FROM sessions WHERE token NOT IN (SELECT token FROM valid_sessions)`)
 		_, _ = db.Exec(`DELETE FROM media WHERE created<? AND NOT EXISTS(SELECT 1 FROM links WHERE links.owner=media.owner AND image=media.id)`, now-86400)
 		cleanObjects()
 		time.Sleep(time.Hour)
@@ -261,6 +288,17 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		fail(w, 403, "请求被拒绝")
 		return
 	}
+	if publicFeature(path) || path == "/api/community" {
+		policyLock.RLock()
+		defer policyLock.RUnlock()
+		if path != "/api/community" {
+			p, err := readPolicy(db)
+			if err != nil || p.Private {
+				fail(w, 404, "此页面未开放")
+				return
+			}
+		}
+	}
 	if !post && servePWA(w, path) {
 		return
 	}
@@ -298,15 +336,19 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if post && path == "/api/login" {
-		loginUser(w, r)
+		a := &auditResponse{ResponseWriter: w, event: "login"}
+		defer a.finish()
+		loginUser(a, r)
 		return
 	}
 	var u user
 	var token []byte
 	if c, e := r.Cookie("__Host-prompt"); e == nil {
 		token = digest(c.Value)
-		if db.QueryRow(`SELECT id,name,admin FROM users JOIN sessions ON owner=id WHERE token=? AND expires>? AND disabled=0`, token, time.Now().Unix()).Scan(&u.ID, &u.Name, &u.Admin) != nil {
-			u = user{}
+		var idle int64
+		u, idle = sessionUser(r, token)
+		if u.ID != 0 && (path == "/api/state" || path == "/api/session") {
+			h.Set("X-Idle-Seconds", fmt.Sprint(idle))
 		}
 	}
 	if !post && path == "/api/explore" {
@@ -344,12 +386,29 @@ func serve(w http.ResponseWriter, r *http.Request) {
 				w.Write(jobsJS)
 				io.WriteString(w, "\n;")
 				w.Write(imagesJS)
+				io.WriteString(w, "\n;")
+				w.Write(securityJS)
+				io.WriteString(w, "\n;")
+				w.Write(sessionsJS)
+				io.WriteString(w, "\n;")
+				w.Write(loginSecurityJS)
+				if u.Admin {
+					io.WriteString(w, "\n;")
+					w.Write(auditJS)
+				}
 			}
 			io.WriteString(w, "\n;")
 			w.Write(pwaClient)
 		} else {
 			h.Set("Content-Type", "text/html; charset=utf-8")
-			io.WriteString(w, branded(body[:start]))
+			shell := branded(body[:start])
+			policy, err := readPolicy(db)
+			if err != nil || policy.Private {
+				shell = strings.Replace(shell, `<html lang="zh-CN">`, `<html lang="zh-CN" data-private>`, 1)
+			} else if u.ID == 0 {
+				shell = strings.Replace(shell, `<!--explore-link-->`, `<a class="exploreLink" href="/explore/"><span>免登录浏览作品广场</span> ↗</a>`, 1)
+			}
+			io.WriteString(w, shell)
 			io.WriteString(w, strings.Replace(pwaPanel, "{{version}}", versionTag, 1))
 			io.WriteString(w, `<script src="/app.js"></script>`)
 			w.Write(body[end+9:])
@@ -364,7 +423,21 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		fail(w, 409, "账号已切换，请刷新页面")
 		return
 	}
+	// Record only selected mutations, after handler transactions release their DB connection.
+	if event := auditRoutes[path]; post && event != "" && (u.Admin || (!strings.HasPrefix(path, "/api/admin") && path != "/api/users")) {
+		a := &auditResponse{ResponseWriter: w, actor: u.ID, event: event}
+		defer a.finish()
+		w = a
+	}
 	switch {
+	case !post && path == "/api/admin/audit" && u.Admin:
+		listAudit(w, r, u)
+	case path == "/api/login-security":
+		loginSecurity(w, r, u, token)
+	case post && path == "/api/activity":
+		markActive(w, u, token)
+	case path == "/api/sessions":
+		manageDevices(w, r, u, token)
 	case !post && path == "/api/session":
 		// Restore a suspended window only for the same signed-in owner.
 		if r.Header.Get("X-Owner") != fmt.Sprint(u.ID) {
@@ -386,6 +459,10 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		usageReport(w, r, u, false)
 	case path == "/api/admin/usage" && u.Admin:
 		usageReport(w, r, u, true)
+	case path == "/api/admin/security" && u.Admin:
+		securityAdmin(w, r, u)
+	case post && path == "/api/admin/backup-key" && u.Admin:
+		newRecoveryFile(w)
 	case path == "/api/admin/storage" && u.Admin:
 		storageAdmin(w, r)
 	case path == "/api/admin/webdav/test" && post && u.Admin:
@@ -455,7 +532,7 @@ func cookie(w http.ResponseWriter, token string, age int) {
 	http.SetCookie(w, &http.Cookie{Name: "__Host-prompt", Value: token, Path: "/", MaxAge: age, Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode})
 }
 func loginUser(w http.ResponseWriter, r *http.Request) {
-	var c credentials
+	var c struct{ Name, Password, Code string }
 	if !parse(w, r, &c, 2048) {
 		return
 	}
@@ -493,15 +570,49 @@ func loginUser(w http.ResponseWriter, r *http.Request) {
 		fail(w, 401, "账号或密码错误")
 		return
 	}
-	delete(attempts, name)
-	token := hex.EncodeToString(random(32))
-	const age = 7 * 86400
-	_, e = db.Exec("INSERT INTO sessions VALUES(?,?,?)", digest(token), id, now.Unix()+age)
-	if e != nil {
+	tx, err := db.Begin()
+	if err != nil {
 		fail(w, 500, "登录失败")
 		return
 	}
-	cookie(w, token, age)
+	defer tx.Rollback()
+	policy, err := getLoginPolicy(tx, id)
+	if err != nil {
+		fail(w, 500, "登录失败")
+		return
+	}
+	recovered := false
+	if policy.enabled() {
+		if c.Code == "" {
+			auditLogin(w, id, "second_step")
+			reply(w, map[string]bool{"requiresOTP": true})
+			return
+		}
+		var valid bool
+		auditLogin(w, id, "otp_login")
+		valid, recovered = consumeFactor(tx, id, name, policy, c.Code, time.Now())
+		if !valid {
+			attempts[name] = append(a, now)
+			fail(w, 401, "验证码无效或已使用，请使用新验证码或恢复码")
+			return
+		}
+	}
+	token := hex.EncodeToString(random(32))
+	if insertSession(tx, r, id, digest(token), time.Now().Unix(), recovered) != nil || tx.Commit() != nil {
+		fail(w, 500, "登录失败")
+		return
+	}
+	if recovered {
+		auditLogin(w, id, "recovery_login")
+	} else if !policy.enabled() {
+		auditLogin(w, id, "login")
+	}
+	delete(attempts, name)
+	cookie(w, token, loginLifetime)
+	if recovered {
+		reply(w, map[string]bool{"recovered": true})
+		return
+	}
 	reply(w, true)
 }
 func users(w http.ResponseWriter) {
@@ -533,6 +644,12 @@ func manage(w http.ResponseWriter, r *http.Request, u user, self bool) {
 		return
 	}
 	defer passLock.Unlock()
+	if !self {
+		switch c.Action {
+		case "create", "disable", "enable", "reset":
+			auditAction(w, "user_"+c.Action)
+		}
+	}
 	if self {
 		var s, h []byte
 		if db.QueryRow("SELECT salt,hash FROM users WHERE id=?", u.ID).Scan(&s, &h) != nil || subtle.ConstantTimeCompare(key(c.Old, s), h) != 1 {

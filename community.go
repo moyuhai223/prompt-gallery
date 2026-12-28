@@ -174,6 +174,11 @@ func community(w http.ResponseWriter, r *http.Request, u user) {
 		return
 	}
 	defer tx.Rollback()
+	p, err := readPolicy(tx)
+	if err != nil || (p.Private && c.Action != "album" && c.Action != "deleteAlbum" && c.Action != "unshareAlbum") {
+		fail(w, 403, "纯私人模式已关闭公开功能")
+		return
+	}
 	if _, e = tx.Exec(`INSERT OR IGNORE INTO creators(owner,handle) VALUES(?,?)`, u.ID, opaqueID()); e != nil {
 		fail(w, 500, "创建资料失败")
 		return

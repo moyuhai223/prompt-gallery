@@ -42,7 +42,7 @@ func writeSnapshot(path string) (err error) {
 		return e
 	}
 	defer snap.Close()
-	if _, e = snap.Exec(`PRAGMA secure_delete=ON; DELETE FROM draw_jobs; DELETE FROM draw_batches; DELETE FROM sessions; DELETE FROM shares; DELETE FROM showcase; DELETE FROM reactions; DELETE FROM reports; UPDATE albums SET token=NULL; UPDATE album_works SET pin=NULL; DELETE FROM cloud_expired;`); e != nil {
+	if _, e = snap.Exec(`PRAGMA secure_delete=ON; DELETE FROM draw_jobs; DELETE FROM draw_batches; DELETE FROM sessions; DELETE FROM auth_recovery; DELETE FROM login_policy; DELETE FROM shares; DELETE FROM showcase; DELETE FROM reactions; DELETE FROM reports; UPDATE albums SET token=NULL; UPDATE album_works SET pin=NULL; DELETE FROM cloud_expired;` + clearAudit); e != nil {
 		return e
 	}
 	for {
@@ -81,14 +81,16 @@ func writeSnapshot(path string) (err error) {
 }
 
 type backupInfo struct {
-	SHA256  string `json:"sha256,omitempty"`
-	WebDAV  string `json:"webdav,omitempty"`
-	At      int64  `json:"at"`
-	File    string `json:"file"`
-	Bytes   int64  `json:"bytes"`
-	Message string `json:"message"`
-	Running bool   `json:"running"`
-	Next    int64  `json:"next"`
+	partial   bool
+	Encrypted bool   `json:"encrypted"`
+	SHA256    string `json:"sha256,omitempty"`
+	WebDAV    string `json:"webdav,omitempty"`
+	At        int64  `json:"at"`
+	File      string `json:"file"`
+	Bytes     int64  `json:"bytes"`
+	Message   string `json:"message"`
+	Running   bool   `json:"running"`
+	Next      int64  `json:"next"`
 }
 
 var backupBusy atomic.Bool
@@ -108,7 +110,9 @@ func backupStatus(c storageConfig) backupInfo {
 	return v
 }
 
-var autoName = regexp.MustCompile(`^auto-\d{8}T\d{6}Z-[a-f0-9]{16}\.db$`)
+const autoPattern = `auto-\d{8}T\d{6}Z-[a-f0-9]{16}\.db(?:\.age)?`
+
+var autoName = regexp.MustCompile(`^` + autoPattern + `$`)
 
 func pruneSnapshots(dir, current string, keep int) {
 	if keep < 1 || keep > 30 {
@@ -160,30 +164,39 @@ func sendSnapshot(c storageConfig, path string, n int64, hash string) error {
 	return e
 }
 func performBackup(c storageConfig) backupInfo {
+	policyLock.RLock()
+	defer policyLock.RUnlock()
 	dir := filepath.Join(privateDir, "snapshots")
 	v := backupInfo{Message: "备份失败，请检查存储空间及云端原图访问权限"}
 	if os.MkdirAll(dir, 0700) != nil {
 		return v
 	}
 	name := "auto-" + time.Now().UTC().Format("20060102T150405Z") + "-" + hex.EncodeToString(random(8)) + ".db"
-	path := filepath.Join(dir, name)
-	if writeSnapshot(path) != nil {
+	path, err := makeSnapshot(filepath.Join(dir, name))
+	if err != nil {
+		v.Message = "备份失败，请检查安全设置、存储空间及原图访问权限"
 		return v
 	}
+	name = filepath.Base(path)
+	v.Encrypted = strings.HasSuffix(name, ".age")
 	f, e := os.Stat(path)
 	if e != nil {
 		return v
 	}
 	v.File = name
 	v.Bytes = f.Size()
-	v.Message = "本地快照已校验"
+	v.Message = "本地快照已校验 · 未加密"
+	if v.Encrypted {
+		v.Message = "本地快照已校验 · 已加密"
+	}
 	pruneSnapshots(dir, name, c.Keep)
 	dav := c.WebDAV != nil && c.WebDAV.Enabled
-	if c.Remote || dav {
+	if c.Remote || dav || v.Encrypted {
 		v.SHA256 = snapshotHash(path, v.Bytes)
 	}
 	if c.Remote {
 		if sendSnapshot(c, path, v.Bytes, v.SHA256) != nil {
+			v.partial = true
 			v.Message += "，S3/R2 远程上传失败，已保留本地副本"
 		} else {
 			v.Message += "，已上传 S3/R2 私有桶"
@@ -191,6 +204,9 @@ func performBackup(c storageConfig) backupInfo {
 	}
 	if dav {
 		v.WebDAV = c.WebDAV.send(path, v.Bytes, v.SHA256)
+		if v.WebDAV != "verified" {
+			v.partial = true
+		}
 		switch v.WebDAV {
 		case "verified":
 			v.Message += "，WebDAV 回读校验通过"
@@ -219,9 +235,23 @@ func launchBackup(manual bool, rev int) bool {
 		defer storageLock.RUnlock()
 		v := performBackup(c)
 		v.At = time.Now().Unix()
+		event := "scheduled_backup"
+		if manual {
+			event = "manual_backup"
+		}
+		result := "ok"
+		if v.File == "" {
+			result = "failed"
+		} else if v.partial {
+			result = "partial"
+		}
 		if savePrivate(statusFile, v) != nil {
+			if result == "ok" {
+				result = "partial"
+			}
 			log.Print("backup status write failed")
 		}
+		writeAudit(db, 0, event, result)
 		log.Print("snapshot: ", strings.TrimSpace(v.Message))
 	}()
 	return true

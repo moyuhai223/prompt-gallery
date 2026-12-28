@@ -87,7 +87,12 @@ func state(w http.ResponseWriter, u user) {
 		fail(w, 500, "读取失败")
 		return
 	}
-	reply(w, map[string]any{"owner": u.ID, "name": u.Name, "admin": u.Admin, "rev": rev, "prefs": json.RawMessage(prefs), "shapes": shapes, "sizes": sizes, "items": docs, "trash": bin})
+	policy, err := readPolicy(db)
+	if err != nil {
+		fail(w, 500, "无法读取安全设置")
+		return
+	}
+	reply(w, map[string]any{"private": policy.Private, "owner": u.ID, "name": u.Name, "admin": u.Admin, "rev": rev, "prefs": json.RawMessage(prefs), "shapes": shapes, "sizes": sizes, "items": docs, "trash": bin})
 }
 func save(w http.ResponseWriter, r *http.Request, u user) {
 	var c change

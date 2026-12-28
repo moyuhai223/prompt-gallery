@@ -62,5 +62,12 @@ func resetLocalAdmin(name string, input io.Reader) error {
 	if _, err = tx.Exec("DELETE FROM sessions WHERE owner=?", id); err != nil {
 		return err
 	}
+	var hasAudit int
+	if err = tx.QueryRow(`SELECT count(*) FROM sqlite_master WHERE type='table' AND name='security_audit'`).Scan(&hasAudit); err != nil {
+		return err
+	}
+	if hasAudit == 1 {
+		writeAudit(tx, id, "local_reset", "ok")
+	}
 	return tx.Commit()
 }
