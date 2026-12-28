@@ -3,14 +3,14 @@
 set -euo pipefail
 umask 077
 repo=moyuhai223/prompt-gallery
-version=v3.0.0-rc.3
+version=v3.0.0
 helper=/opt/prompt/manage.sh
 helper_digest=b2decc6b3a4c3bfb5a37b309ce064ac79bf0e76df44be44dfcfde04ae8a57c9d
 # Public material is generated at release time. Verify this installer using the
 # independently pinned key and signed SHA256SUMS.txt BEFORE its first execution.
 release_pub=LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUlJQm9qQU5CZ2txaGtpRzl3MEJBUUVGQUFPQ0FZOEFNSUlCaWdLQ0FZRUFvTFN4bVRkYnduNDlvVzNuV1pqcAprOUdGSGhZc1hiMEF6SDVMY25TUTVjSGxNZHArMkU2ZkI4clh5b205Q2xvL2xiOTFiZWQ2b25TaVdneS81b1ZwCmpHUzBFNjJvOWFWMWhKKzdHUzVLUm53bTlwc0pEUm5leU52clAzQTBMNWdHbTR5YlVTUkZIUGN2c2t6cVFkaFUKS2YvRlY1VGVGdDVDbzNyS0FQdUtLZVcxWFpjc0YzaVBPWDhWcWk5bEI2T1d0N3dubTdyMzFYRWgvSktHbTFSbwptRFUwQVFmekdKM3lHVzIvTHBTYXFjeHZRZHVOSmFnR3lQa3Q3SFQvVVlQM1JZcWxWZGw0TzhvMVlxWmQ1LzM1CnBrZUh4cDM2b3BNbHRVV05qdUloWWZMR0JnM0tWWk50clluQ2VQQ2ZONVc2S2JJSitZWUNwSVFaNXdaTlozVGIKT2MvelozWE1qQVdiM0JEQXh5b2pSNlpRQmlFdWtHM3pGOVcwb2hJV0pFRW14ZHVIdWFJM3RtanpiNnNVeVFYLwp4cHB4cGpkVlFsV3ZiNGtGbFVGbFNnckN1dHNqV1VnSkI4bDZiRCs0eW9EMUFVeXJSOVdQc1NsbkIwNi9kc1VaCjRyejZRa0JGbklZUVNCazJJdUZ4OHVTR2dVS1k5WVlOY0lYS2x1dVRxTzhQQWdNQkFBRT0KLS0tLS1FTkQgUFVCTElDIEtFWS0tLS0tCg==
-sig_amd64=T80vAYJPHj22lUNaq1mimk6hEZutXRubdRqWnVZXYwQ259NGbpugUzzLyntRRHj5HnT6I3V0KUJcpu+uBEv+vJmXrF/fESOX+tGFctD0yUqG167pjbcg5zI9Pcr6OBsvaie1cuVUh+HkLlkJzIvN0cOGRvo5gh8hqg7kTWI/3mLr58tlfD3pTMwVkMVfH8T4G66Nwhru/SpsKqjG7FGjIqS0+uZqSKgX6YoEozToOZsp+BzhKR+qGppD8vc9cTMtdVUuLrUb/4QRD0KjA6wDM85zV9y+4bwmfCFw7sKWACi7wUifO4LwvM9/toxfmGxSef3U+mH6a8u4keZFBPUD9CZeK+o6zFABys8qG79dla6+Kf1LqSInRZ3tEFP6CMGE5W0sOCKtxxB7zRbs9wPGHKbm1s0l1iPbS884KWf0WmWiVu210y6BowMM6oEewoR/10tCKlXSAmq9fic+s4xH1ouiTrtW49qd2EW1DhsGxw4zn0SJP190M0iipDG5ACXN
-sig_arm64=GZveyTDXpw6WfcQalrs3dAD5H5+XvUuJpSFyVpmVz9gAj39UFg7+C+XiAJthq2j2toDoQ3gbOTJ5yYDd+EsM1esr5RhdIVTuY3JljdYp2HRK+0aPy8V+HsyVF5lPKN6I52jIznHt3aMHKd0ZOX3Mmjqz6xz/SqPAujw7wGOejhS9KyOVZZg8tzjW4xAaj5gMdy7cQtobx4Eq/HNbgQfzdyJu0oDGGf1DGwsTPKwvmPYN0FfwVHXaBbUr+AwOQmpaCxZ2gvPBiBpTWJJZJRZqrPDDJxpz5izsS24ZucJXdr4a5jWJt9c+ETvHtAg54Im684fCKdoWGwixksNWZ5f265vOp3ucWE4IyKh9OUyHIFCvhuoGl/kEVYrTiYEV/RBY8k6NQbuQqTDi1ESGrKvrotFquxCi0bF6EuZRmEiMgNRgCqIOIpCxxeWwNTYFiGpFI0mvn9wR8c8nizUmdeQwlUBnoQNecN1KKgagtBYEI73oTp65CrZldKGJz/hvgl/K
+sig_amd64=SkLeD3Gw+KNoGAOCr/TFuSySCmcOCXo95WlS5UhMT0wGug9ZCjj95Lty+uIeU6NyUi+oGWX1C4rGYeQQ0i4GRkMApSJrqWNzVnjxii8GIBYUSARlWFW+tJbjyU77ITwRlSV80e0IuQ/OTTFuFFBc1J9EQvpyAcbb035UwnJR4kJES4FWPIjYw6Ys/yRAW64DM1kiLNVIQoSD8B3J4IXCd7zSff++95Y0rwqm591Xx4Ws8tDE19A68fe7KKcxqlxaTC3r6rT/ki43akWgmyAE0lQXRzZ80sjvZ58MxC5tzZlQBs/SeSBG7IcgJHLDcp50Jmz+MGuN/Tyegz7cF4VwpwLa8qbE+z5rsD0W0FcxXlAshHKa+dv/mQ7AtfsqNrDoac66LF9TZ2DN/WOO2421e2wAacAclmC9wl/YCEBJ72AFIkRm2ExgBXCFEjJnUfzQ3PIqyBGsbhwyccGewExXSzaEUpZO0wdefOFp+whVo8MMacTSIijAPOVQJ9jaaL0H
+sig_arm64=BS+MF74ej8FjJ/ZcNKFabaq3DA4pHoZgd4PIzL0rfEhf9rVeb6ve1PTw9Ju+tH+m5IwMAFoilQEChqYn9HdB6xQ1hMaqx5aT0gG9P4kc+fg0WK9uZWtj8O7CmgqLW45Lksoc5wRP35exHWOZ9ew4TmY6mD/77i1fLQDSTwgyBCl1eUXfd8TJM1YZhMbDP4zlfEMy+qsmm7fvOavccMHiAgh+ryLo7L2705SZQFl9guvx2l/FN0WWbnY3YAhZL03WYzgiHAiW5kRGN0EExI3A7F//CKWZhRbEqoSM4Ec4iHWEz6A8NtC4+jAWFVsoY1EgY7n9xWIrPtjsUAVRWCHw87SCB1gCM/wrLNcnTGV/dKdFNmnXQGQsKjha7LTbQHR4in0xO6/oOPR41CWZ4b4cz4eVdel9GiC1fSrn9uxaF4JIoz9iM3K8Wbw4IU3EDzKpF8q6k4hCTKDL6VAbtyonTtU3pnh1Oy26xoE2aOpTYslIn1M1nfr2JCL/RvwjfCgo
 offline=no
 channel=
 mode=${1:-install}
@@ -21,7 +21,7 @@ usage() {
     '  --update          升到脚本指定的版本（离线包仅支持此方式）' \
     '  --update latest   跟随已安装版本：稳定版只取稳定版，预览版也检查正式发布' \
     '  --update stable   仅检查并升级到最新稳定版' \
-    '  --update preview  允许预览版，选择最高版本；不会降级'
+    '  --update preview  只选尚未被正式版取代的测试版；不会改装正式版或降级'
 }
 helper_matches() {
   [[ -f $helper && ! -L $helper && $(realpath -e "$helper") == "$helper" && $(stat -c %u:%a /opt/prompt) == 0:755 ]] &&
@@ -87,8 +87,8 @@ case "$mode" in
   *) usage >&2; exit 2 ;;
 esac
 case "${2:-$(uname -m)}" in
-  x86_64|amd64) arch=amd64; digest=a318a7383311f250fdca315152f1f088e3bde45535956b46836c6fc92c78f179 ;;
-  aarch64|arm64) arch=arm64; digest=327564ea41c1ec9e6bcd5f7085c1bde96ef519ba2e0373adee57321d2711928e ;;
+  x86_64|amd64) arch=amd64; digest=70c95af2ffa822efb29f21a98ca5d537494ee813b5918d4e5912bd80ad63a2d9 ;;
+  aarch64|arm64) arch=arm64; digest=02f4fd76157287b292dfbc2976585b84b989b05b8da6e4248933286af714ee0c ;;
   *) die '不支持此 CPU；仅支持 Linux x86_64 / aarch64' ;;
 esac
 for cmd in sha256sum tar gzip mktemp openssl base64; do command -v "$cmd" >/dev/null || die "缺少 $cmd"; done
