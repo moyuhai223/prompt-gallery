@@ -45,3 +45,26 @@ test('masonry: tall previous cover stays in view, ties fill left to right', () =
   assert.equal(g.boxes[0].left, 0);
   assert.equal(g.boxes[1].left, 310);
 });
+
+test('work navigation follows the full filtered order beyond the mounted batch', () => {
+  const {cursor} = require('./gallery-window.cjs');
+  const rows = Array.from({length: 121}, (_, i) => ({id: 'work'+(120-i)})).filter((_, i) => i % 2);
+  const mark = {index: 35, id: rows[35].id};
+  const pos = cursor(rows, mark, mark.id);
+  assert.equal(rows[pos.prev].id, 'work51');
+  assert.equal(rows[pos.next].id, 'work47');
+  assert.equal(cursor(rows, mark, rows[0].id).prev, -1);
+  assert.equal(cursor(rows, mark, rows.at(-1).id).next, rows.length);
+  assert.equal(cursor(rows.reverse(), mark, mark.id).index, 24);
+  assert.equal(cursor(rows, null, mark.id), null);
+  assert.equal(cursor(rows, mark, 'outside-filter'), null);
+});
+
+test('a removed favorite never skips its successor or wraps at either end', () => {
+  const {cursor} = require('./gallery-window.cjs');
+  const rows = [{id:'a'}, {id:'c'}];
+  for (const index of [0,1,2]) {
+    assert.deepEqual(cursor(rows, {index, id:'b'}, 'b'), {index:-1, prev:index-1, next:index});
+  }
+  assert.deepEqual(cursor([], {index:0,id:'a'}, 'a'), {index:-1, prev:-1, next:0});
+});

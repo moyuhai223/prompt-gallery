@@ -439,6 +439,50 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
 #channelWarning{padding:10px 13px;background:var(--wash);line-height:1.65;color:var(--ink);border-left:3px solid var(--tone);border-radius:5px 10px 10px 5px}
 #updatePane #releaseResult{margin:0}#updatePane .releaseRow b{display:block;font-size:16px;line-height:1.5}#updatePane .releaseRow .versionCaption{display:block;margin:0 0 6px;font-size:12px;letter-spacing:.02em;color:var(--muted)}#updatePane .releaseRow p{line-height:1.65;margin:8px 0}#updatePane .upgradeNotes{margin:10px 0 0}#updatePane .releaseRow a{display:inline-block;margin-top:10px;color:var(--tone)}#upgradeConfirm{scroll-margin:18px}#upgradeConfirm input[type=checkbox]{flex:none}#upgradeConfirm .flow:last-child{justify-content:flex-end;flex-wrap:wrap}
 @media(max-width:460px){#upgradeHealth{padding:3px 12px}.upgradeInfo{gap:8px}#updatePane #checkUpdate{padding:10px 14px}#upgradeConfirm{padding:12px}#updatePane .releaseRow{padding:13px}}
+/* Keep navigation outside the picture: the whole preview stays tappable. */
+#detail .stage{flex-direction:column;align-items:stretch;justify-content:flex-start;--gutter:18px}
+#viewerBar,#pages,.workNav,.frameSteps{display:flex;align-items:center;min-width:0}
+#viewerBar{justify-content:space-between;gap:6px;padding:14px var(--gutter) 12px}
+.workNav,.frameSteps{flex:none;font-size:13px;font-weight:550;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+#detail .workNav,.frameSteps{color:var(--secondary);background:var(--bg);border:1px solid var(--line);border-radius:24px}
+#detail :is(.workNav,.frameSteps) button,#zoom .workNav button{margin:0;width:36px;height:36px}
+:is(.workNav,.frameSteps) svg{width:17px;height:17px}
+.workNav button:disabled{opacity:.28;cursor:default}
+#detail :is(.workNav,.frameSteps) button:not(:disabled):hover,#immerse:hover{background:var(--wash);color:var(--tone)}
+#immerse{margin-left:auto;min-height:38px;padding:0 11px;font-size:13px;font-weight:600;color:var(--tone)}
+#immerse svg{width:17px;height:17px}
+#detail #magnify{position:relative;flex:1 1 auto;width:100%;height:auto;min-height:0;touch-action:pan-y pinch-zoom;cursor:zoom-in;border-radius:0}
+#detail #photo{position:absolute;inset:0;max-height:none;user-select:none;pointer-events:none}
+#pages{justify-content:space-between;gap:14px;padding:13px var(--gutter) 16px}
+#filmstrip{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;scroll-snap-type:x proximity}
+#filmstrip button{flex:none;width:54px;height:54px;border:2px solid transparent;border-radius:12px;padding:2px;scroll-snap-align:start}
+#filmstrip button:hover{border-color:var(--muted)}
+#filmstrip button[aria-pressed=true]{border-color:var(--tone)}
+:is(#filmstrip,.workNav,.frameSteps) button:focus-visible{outline-offset:-3px}
+#filmstrip img{object-fit:cover;border-radius:8px;max-height:none}
+#zoom .workNav,#zoom #lightLove,#zoom [data-close]{position:absolute;top:max(16px,env(safe-area-inset-top));background:#101b1bd9;color:#fff;border:1px solid #ffffff36;border-radius:25px;backdrop-filter:blur(16px)}
+#zoom .workNav{left:max(16px,env(safe-area-inset-left))}
+#zoom .workNav button{position:static;background:none}
+#zoom #lightLove,#zoom [data-close]{width:38px;height:38px;margin:0;right:max(16px,env(safe-area-inset-right))}
+#zoom #lightLove{right:calc(max(16px,env(safe-area-inset-right)) + 48px)}
+#zoom #lightLove[aria-pressed=true]{color:#ff8398}
+#zoom :is(.workNav button:not(:disabled),#lightLove,[data-close]):hover{background:#42504fcc}
+#zoom #lightTitle{pointer-events:none;left:50%;transform:translateX(-50%);top:max(24px,calc(env(safe-area-inset-top) + 8px));max-width:calc(100% - 450px)}
+@media(max-width:760px){
+ #detail .stage{--gutter:12px}
+ #viewerBar{padding-block:10px}
+ #detail #magnify{height:clamp(165px,40dvh,410px);flex:none}
+ #pages{padding-block:9px 11px;gap:8px}
+ #filmstrip{gap:3px}
+ #filmstrip button{width:46px;height:46px}
+ #zoom #lightTitle{top:auto;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 62px);max-width:92%}
+}
+@media(max-width:380px){
+ #detail .stage{--gutter:8px}
+ #immerse{padding-inline:5px}
+ #detail :is(.workNav,.frameSteps) button,#zoom .workNav button{width:32px}
+ #zoom .workNav{font-size:12px;left:8px}
+}
 </style><!--shared-ui--></head><body data-page="library">
 <aside id="rail" aria-label="作品导航">
 <div class="between railtop"><div class="brand"><!--site-logo--><svg viewBox="0 0 36 36" aria-hidden="true" fill="currentColor"><rect width="36" height="36" rx="10" fill="#087660"/><path fill="#a0edce" d="m6 21 12 6 12-6v4L18 31 6 25z"/><path fill="#dcfaec" d="m6 15 12 6 12-6v4L18 25 6 19z"/><path fill="white" d="m18 5 13 6.5L18 18 5 11.5z"/></svg><span>Prompt.</span></div><button id="fold" class="ico" aria-label="收起侧栏" title="收起侧栏" data-i="panel"></button></div>
@@ -525,7 +569,18 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
  <button id="dockAll" data-i="library">作品库</button><button id="dockFav" data-i="heart">收藏</button>
  <button id="dockDraw" data-i="spark">绘图</button><button id="dockExplore" data-i="compass">广场</button><button id="dockAlbums" data-i="albums">专辑</button>
 </nav></main>
-<dialog id="detail" aria-label="作品详情"><div class="detailGrid"><div class="stage"><button id="magnify" aria-label="放大查看原图" title="点击查看原图"><img id="photo" alt="作品预览"><span id="previewError" class="tiny" hidden>预览不可用，点击查看原图</span></button><div class="arrows" id="pages"><button class="ico" id="prev" aria-label="上一张" data-i="left"></button><span id="page"></span><button class="ico" id="next" aria-label="下一张" data-i="right"></button></div></div><div class="side"><div class="between"><span class="tiny" id="info"></span><div class="row"><button class="heart ico" id="love" data-i="heart" aria-label="收藏"></button><button class="ico" aria-label="关闭详情" data-i="close" data-close></button></div></div><div><h2 id="title"></h2><p id="model" class="tiny"></p><div id="markBar"><div id="markStatus"></div><button id="markOpen" class="ivText">评分与标记</button></div></div><div><h3>提示词</h3><p class="note" id="positive"></p></div><div id="extra"></div><div id="detailActions"><button id="publishWork" data-i="compass">发布到广场</button><button id="shareWork">分享作品</button><button id="imageInfo">图片信息</button><button id="cropTool">裁剪与水印</button><button id="downloadOriginal" data-i="download">下载原图</button></div><section id="relatedWorks" hidden><div class="between"><h3>相似作品</h3><span class="tiny" id="nearHint"></span></div><div id="nearPics"></div></section><button id="history" data-i="history">版本与对比<span data-i="right" style="display:flex;margin-left:auto"></span></button><div class="bottom between"><button class="danger" id="del">删除</button><div class="row"><button id="edit" class="ghost">编辑</button><button id="copy" class="primary" data-i="copy">复制提示词</button></div></div></div></div></dialog>
+<dialog id="detail" aria-label="作品详情"><div class="detailGrid"><div class="stage">
+<div id="viewerBar"><div class="workNav" role="group" aria-label="切换作品" hidden>
+<button class="ico" data-step="prev" aria-label="上一件作品" aria-keyshortcuts="K" title="上一件作品 (K)" data-i="left"></button>
+<span aria-live="polite" aria-atomic="true"></span>
+<button class="ico" data-step="next" aria-label="下一件作品" aria-keyshortcuts="J" title="下一件作品 (J)" data-i="right"></button>
+</div>
+<button id="immerse" data-i="immerse" title="隐藏提示词，使用缩略图连续浏览">沉浸浏览</button></div>
+<button id="magnify" aria-label="放大查看原图" title="点击查看原图"><img id="photo" alt="作品预览"><span id="previewError" class="tiny" hidden>预览不可用，点击查看原图</span></button>
+<div id="pages" hidden>
+<div id="filmstrip" role="group" aria-label="本作品缩略图"></div>
+<div class="frameSteps"><button class="ico" id="prev" aria-label="上一张" data-i="left"></button><span id="page" aria-live="polite"></span><button class="ico" id="next" aria-label="下一张" data-i="right"></button></div>
+</div></div><div class="side"><div class="between"><span class="tiny" id="info"></span><div class="row"><button class="heart ico" id="love" data-i="heart" aria-label="收藏"></button><button class="ico" aria-label="关闭详情" data-i="close" data-close></button></div></div><div><h2 id="title"></h2><p id="model" class="tiny"></p><div id="markBar"><div id="markStatus"></div><button id="markOpen" class="ivText">评分与标记</button></div></div><div><h3>提示词</h3><p class="note" id="positive"></p></div><div id="extra"></div><div id="detailActions"><button id="publishWork" data-i="compass">发布到广场</button><button id="shareWork">分享作品</button><button id="imageInfo">图片信息</button><button id="cropTool">裁剪与水印</button><button id="downloadOriginal" data-i="download">下载原图</button></div><section id="relatedWorks" hidden><div class="between"><h3>相似作品</h3><span class="tiny" id="nearHint"></span></div><div id="nearPics"></div></section><button id="history" data-i="history">版本与对比<span data-i="right" style="display:flex;margin-left:auto"></span></button><div class="bottom between"><button class="danger" id="del">删除</button><div class="row"><button id="edit" class="ghost">编辑</button><button id="copy" class="primary" data-i="copy">复制提示词</button></div></div></div></div></dialog>
 <dialog id="compareDialog" class="archive" aria-labelledby="compareTitle">
   <header class="between"><h2 id="compareTitle">版本与对比</h2><button class="ico" data-i="close" data-close aria-label="关闭对比"></button></header>
   <div class="compareTools"><select id="versionPick" aria-label="选择历史版本或其他作品"></select><label><input type="checkbox" id="diffOnly"> 只看不同</label></div>
@@ -538,7 +593,14 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
   <p class="tiny">作品和历史版本保留 30 天。恢复后会保留原有收藏状态。</p>
   <div id="trashList"></div>
 </dialog>
-<dialog id="zoom" aria-label="全屏预览"><img id="big" alt="全屏图片"><span id="lightTitle" aria-live="polite"></span><div id="lightboxTools"><button id="lightPrev" aria-label="上一张" data-i="left"></button><span id="lightPage"></span><button id="lightNext" aria-label="下一张" data-i="right"></button><button id="lightMinus" aria-label="缩小">−</button><button id="lightReset" aria-label="重置缩放">100%</button><button id="lightPlus" aria-label="放大">＋</button></div><button class="ico" data-i="close" aria-label="退出全屏" data-close></button></dialog>
+<dialog id="zoom" aria-label="全屏预览"><img id="big" alt="全屏图片">
+<div class="workNav" role="group" aria-label="切换作品" hidden>
+<button class="ico" data-step="prev" aria-label="上一件作品" aria-keyshortcuts="K" title="上一件作品 (K)" data-i="left"></button>
+<span aria-live="polite" aria-atomic="true"></span>
+<button class="ico" data-step="next" aria-label="下一件作品" aria-keyshortcuts="J" title="下一件作品 (J)" data-i="right"></button>
+</div>
+<button class="ico heart" id="lightLove" data-i="heart" aria-label="收藏"></button>
+<span id="lightTitle" aria-live="polite"></span><div id="lightboxTools"><button id="lightPrev" aria-label="上一张" data-i="left"></button><span id="lightPage"></span><button id="lightNext" aria-label="下一张" data-i="right"></button><button id="lightMinus" aria-label="缩小">−</button><button id="lightReset" aria-label="重置缩放">100%</button><button id="lightPlus" aria-label="放大">＋</button></div><button class="ico" data-i="close" aria-label="退出全屏" data-close></button></dialog>
 <dialog id="editor" aria-label="作品编辑器"><form id="form"><div class="between"><h2 id="formTitle">新建作品</h2><button class="ico" type="button" aria-label="关闭编辑器" data-i="close" data-close></button></div><div class="fields"><div class="full"><button type="button" class="drop" id="drop" data-i="upload">选择或拖入效果图片<span class="tiny">第一张为封面，可拖动排序 · 最多 20 张，单张不超过 30 MB</span></button><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden id="files"><div id="strip" class="strip"></div>
 <section class="inset" id="metaInfo" hidden><div class="flow"><select id="metaSelect" aria-label="识别来源"></select><button type="button" id="metaApply">填入识别结果</button></div><div id="metaText" class="tiny"></div></section></div><label>作品名称<input id="name" placeholder="给作品起个名字" required maxlength="90"></label><label>分类<select id="cat"></select></label><div class="full"><div class="between"><div class="flow"><label for="prompt">提示词</label><button type="button" id="pickNote">提示词库</button></div><div class="flow"><button type="button" id="openTemplates">提示词模板</button><button type="button" id="helpAI">✦ AI 助手</button></div></div><label><textarea required id="prompt" rows="4" placeholder="输入生成图片时使用的提示词…" aria-label="提示词"></textarea></label></div><div class="full between"><span class="tiny">用当前提示词生成新图</span><button type="button" id="useStudio">✦ 在线生图</button></div><label class="full">使用模型（选填）<input id="engine" placeholder="输入模型名称或版本"></label><label class="full">标签（选填）<input id="tags" maxlength="180" placeholder="多个标签用逗号分隔，例如：清晨，海边"></label><details class="full" id="opts"><summary>反向提示词、参数与备注</summary><label>反向提示词<textarea id="negative" rows="2"></textarea></label><label>生成参数<input id="params" placeholder="尺寸、Seed、采样步数等"></label><label>创作备注<textarea id="memo" rows="2"></textarea></label></details></div><div class="between"><span class="tiny">仅当前账号可见</span><div class="row"><button type="button" class="ghost" data-close>取消</button><button class="primary" type="submit" id="save">保存作品</button></div></div></form></dialog>
 <dialog class="mini studio" id="statsDialog" aria-label="创作统计">
@@ -845,7 +907,7 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
 <p class="tiny">仅支持公网 HTTPS。密钥保存在服务器本地，不回显；更换地址须重新输入。使用时会向所选服务商发送文字或预览图，可能产生费用。</p>
 <div class="between"><button type="button" class="danger" id="clearAI">删除此配置</button><button class="primary" id="saveAI">保存 AI 设置</button></div>
 </form>
-<div id="updatePane" hidden><div class="between"><div><h3>版本更新</h3><p class="tiny">当前版本 <span id="runningVersion">v2.9.2</span></p></div><button class="primary" id="checkUpdate">检查更新</button></div>
+<div id="updatePane" hidden><div class="between"><div><h3>版本更新</h3><p class="tiny">当前版本 <span id="runningVersion">v3.0.0-rc.1</span></p></div><button class="primary" id="checkUpdate">检查更新</button></div>
 <section id="upgradeHealth" aria-label="升级概况">
  <div class="upgradeInfo"><span>网页升级服务</span><strong id="workerStatus" role="status">正在检测…</strong></div>
  <div class="upgradeInfo"><span>最近检查</span><time id="releaseChecked">尚未检查</time></div>
@@ -963,6 +1025,7 @@ icons.deviceDesktop='<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M
 icons.devicePhone='<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18.5h2"/>';
 icons.deviceTablet='<rect x="3.5" y="2" width="17" height="20" rx="2.5"/><path d="M11 18.5h2"/>';
 icons.deviceRefresh='<path d="M20 10a8 8 0 1 0-1.4 7M20 4v6h-6"/>';
+icons.immerse='<path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/>';
 const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${icons[k]}</svg>`;document.querySelectorAll('[data-i]').forEach(n=>n.insertAdjacentHTML('afterbegin',icon(n.dataset.i)));
 const samples=[
  {
@@ -1156,7 +1219,21 @@ async function commit(rows=[],remove=[],settings=null){
  }catch(e){toast(e.message);return false}finally{writing=false}
 }
 const update=delta=>commit([],[],{...prefs,...delta});const liked=r=>r.demo?prefs.favs.includes(r.id):r.star;
-async function like(r){if(r.demo)await update({favs:liked(r)?prefs.favs.filter(id=>id!==r.id):[...prefs.favs,r.id]});else{const v={...r,star:!r.star};if(await commit([v]))current=v}if($('detail').open)press($('love'),liked(current))}
+function syncFavorite(){
+ const saved=liked(current);
+ for(const b of [$('love'),$('lightLove')]){
+  press(b,saved);b.title=saved?'取消收藏':'收藏';b.setAttribute('aria-label',b.title);
+ }
+}
+async function like(r){
+ if(r.demo)await update({favs:liked(r)?prefs.favs.filter(id=>id!==r.id):[...prefs.favs,r.id]});
+ else{
+  const v={...r,star:!r.star};
+  // A save may finish after J/K moved the viewer to a different work.
+  if(await commit([v])&&current?.id===r.id)current=v;
+ }
+ if($('detail').open)syncFavorite();
+}
 function date(t){let d=new Date(t);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('.')}
 const mobile=matchMedia('(max-width: 820px)'),views=['masonry','compact','list'];
 function drawer(open){
@@ -1362,11 +1439,43 @@ const galleryLoader=(()=>{
   returnTo={id:r.id,index:Number(card.dataset.rank),offset:card.getBoundingClientRect().top,part:button.classList[0]};
   openDetail(r);
  }
+ // Keep a return anchor only when the detail originated in this result set.
+ function syncWork(){
+  const cursor=galleryWindow.cursor(matches,returnTo,current.id);
+  if(cursor&&cursor.index>=0){
+   returnTo.id=current.id;returnTo.index=cursor.index;
+  }
+  for(const nav of document.querySelectorAll('.workNav')){
+   nav.hidden=!cursor||(!matches[cursor.prev]&&!matches[cursor.next]);
+   if(nav.hidden)continue;
+   nav.querySelector('[data-step="prev"]').disabled=!matches[cursor.prev];
+   nav.querySelector('[data-step="next"]').disabled=!matches[cursor.next];
+   nav.querySelector('span').textContent=cursor.index<0?'已移出列表':`作品 ${cursor.index+1} / ${matches.length}`;
+  }
+ }
+ function stepWork(direction){
+  const cursor=galleryWindow.cursor(matches,returnTo,current.id);
+  const row=cursor&&matches[cursor[direction]];
+  if(row){
+   // The next card may be shorter than the partially visible starting card.
+   returnTo.offset=Math.max(80,Math.min(innerHeight-110,returnTo.offset));
+   returnTo.index=cursor[direction];
+   openDetail(row);
+  }
+ }
+ for(const button of document.querySelectorAll('.workNav button')){
+  button.onclick=()=>stepWork(button.dataset.step);
+ }
  $('detail').addEventListener('close',()=>{
+  if($('detail').open)return;
   const mark=returnTo;returnTo=null;
   if(!mark||!layout||document.querySelector('dialog[open]'))return;
-  const i=matches.findIndex(r=>r.id===mark.id);
-  if(i>=0&&i<limit){restore(mark);paint(false,{index:i,part:mark.part})}
+  let i=matches.findIndex(r=>r.id===mark.id);
+  if(i<0)i=Math.min(mark.index,matches.length-1);
+  if(i<0)return;
+  // Extend geometry just once on return, never render every intervening card.
+  if(i>=limit)setLimit(Math.ceil((i+1)/batch)*batch);
+  restore({...mark,id:matches[i].id,index:i});paint(false,{index:i,part:mark.part});
  });
  function show(rows,key){
   const same=scope===key,mark=same?anchor():null,focus=same?focused():null;
@@ -1381,10 +1490,11 @@ const galleryLoader=(()=>{
   near?.disconnect();for(const card of mounted.values())detach(card);
   mounted.clear();gallery.replaceChildren();
   matches=rows;scope=key;limit=Math.min(rows.length,same?Math.max(batch,limit):batch);
+  if($('detail').open)syncWork();
   if(!limit){layout=null;gallery.style.height='';meter.hidden=gallerySentinel.hidden=true;return}
   rebuild(mark,focus?.index>=0&&focus.index<limit?focus:null);
  }
- return {show,clear:()=>show([],null)};
+ return {show,syncWork,stepWork,clear:()=>show([],null)};
 })();
 function categories(){
  const prev=$('batchCat').value;$('batchCat').replaceChildren(new Option('移动到分类…',''));
@@ -1462,6 +1572,57 @@ function closeMenus(){
 for(let [key,menu] of [['settings','prefs'],['sortBy','sortMenu']])$(key).onclick=e=>{e.stopPropagation();let open=$(menu).hidden;closeMenus();$(menu).hidden=!open;$(key).setAttribute('aria-expanded',open)};document.addEventListener('click',closeMenus);[...$('sortMenu').children].forEach((b,i)=>b.onclick=()=>{sort=i;$('sortName').textContent=b.textContent;render()});$('search').onclick=()=>{drawer(false);$('searchbox').hidden=false;$('query').focus();window.scrollTo(0,0)};$('query').oninput=()=>{if(atHome)return switchPage(false,{},$('query').value);render();window.scrollTo(0,0)};$('stop').onclick=()=>{$('query').value='';render();$('query').focus()};
 // Samples already use a bundled preview. Never change the stored media URL.
 function previewSrc(src){return src.startsWith('/media/')?src+'?thumb=1':src}
+const filmstrip=$('filmstrip');
+let filmImages=null;
+function syncFrames(images){
+ if(filmImages!==images){
+  filmImages=images;filmstrip.replaceChildren();
+  if(images.length<2)return;
+  images.forEach((src,i)=>{
+   const b=el('button',''),pic=el('img','');
+   b.setAttribute('aria-label',`查看第 ${i+1} 张`);
+   pic.alt='';pic.loading='lazy';pic.draggable=false;
+   pic.onerror=()=>b.replaceChildren(String(i+1));pic.src=previewSrc(src);
+   b.append(pic);b.onclick=()=>page(i-index);filmstrip.append(b);
+  });
+ }
+ if(images.length<2)return;
+ const selected=filmstrip.children[index];
+ for(const b of filmstrip.children)press(b,b===selected);
+ // Scroll just the filmstrip; scrollIntoView would also move the mobile dialog.
+ requestAnimationFrame(()=>{
+  if(!filmstrip.contains(selected))return;
+  const image=selected.getBoundingClientRect(),bar=filmstrip.getBoundingClientRect();
+  if(image.left<bar.left||image.right>bar.right)filmstrip.scrollLeft+=image.left-bar.left-(bar.width-image.width)/2;
+ });
+}
+$('detail').addEventListener('close',()=>{
+ if(!$('detail').open){filmImages=null;filmstrip.replaceChildren()}
+});
+function openLight(original){
+ const src=current.images[index];
+ $('big').src=original?src:previewSrc(src);$('zoom').showModal();lightSet();
+}
+$('immerse').onclick=()=>openLight(false);
+// A horizontal touch gesture must never synthesize a request for the original.
+const magnify=$('magnify');
+let swipeStart=null,dragged=false;
+magnify.onpointerdown=e=>{
+ if(e.pointerType!=='touch')return;
+ if(!e.isPrimary){swipeStart=null;dragged=true;return}
+ dragged=false;swipeStart={x:e.clientX,y:e.clientY};
+};
+magnify.onpointercancel=()=>{swipeStart=null;dragged=true};
+magnify.onpointerup=e=>{
+ if(!swipeStart||!e.isPrimary)return;
+ const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;swipeStart=null;
+ dragged=Math.hypot(dx,dy)>12;
+ if(Math.abs(dx)>45&&Math.abs(dx)>1.3*Math.abs(dy))page(dx<0?1:-1);
+};
+magnify.onclick=e=>{
+ if(dragged&&e.detail&&e.pointerType!=='mouse'){dragged=false;return}
+ openLight(true);
+};
 function page(delta){
  const imgs=current.images;
  if(delta&&imgs.length<2)return;
@@ -1469,15 +1630,27 @@ function page(delta){
  const preview=previewSrc(imgs[index]);
  $('previewError').hidden=true;$('photo').hidden=false;$('photo').src=preview;
  photoTools.related();$('page').textContent=`${index+1} / ${imgs.length}`;$('pages').hidden=imgs.length<2;
+ syncFrames(imgs);
  // Turning a page, even in the lightbox, is not a request for another original.
- if($('zoom').open){$('big').src=preview;lightSet()}
+ if($('zoom').open){lightDrag=null;$('big').src=preview;lightSet()}
 }
 $('photo').onerror=()=>{$('photo').hidden=true;$('previewError').hidden=false};
-function openDetail(r,start=0){current=r;index=Math.max(0,start);page(0);$('info').textContent=r.cat+'　·　'+date(r.time);$('title').textContent=r.name;$('model').textContent=r.demo?'示例照片 · Unsplash（提示词为描述示范）':r.engine;$('positive').textContent=r.prompt;$('extra').replaceChildren();for(let [title,v] of [['标签',r.tags],['反向提示词',r.negative],['生成参数',r.params],['创作备注',r.memo]])if(v){let p=el('p','tiny',v);p.style.marginBottom='14px';$('extra').append(el('h3','',title),p)}$('detailActions').hidden=$('shareWork').hidden=$('history').hidden=$('del').hidden=!!r.demo;$('edit').textContent=r.demo?'用作模板':'编辑';press($('love'),liked(r));photoTools.showMark();if(!$('detail').open)$('detail').showModal();$('detail').scrollTop=document.querySelector('.side').scrollTop=0}
-$('love').onclick=()=>like(current);$('prev').onclick=()=>page(-1);$('next').onclick=()=>page(1);$('magnify').onclick=()=>{$('big').src=current.images[index];$('zoom').showModal();lightSet()};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(current.prompt);toast('提示词已复制')}catch{let s=getSelection();s.selectAllChildren($('positive'));toast('已选中，请按 Ctrl+C 复制')}};
+function openDetail(r,start=0){current=r;index=Math.max(0,start);galleryLoader.syncWork();page(0);$('info').textContent=r.cat+'　·　'+date(r.time);$('title').textContent=r.name;$('model').textContent=r.demo?'示例照片 · Unsplash（提示词为描述示范）':r.engine;$('positive').textContent=r.prompt;$('extra').replaceChildren();for(let [title,v] of [['标签',r.tags],['反向提示词',r.negative],['生成参数',r.params],['创作备注',r.memo]])if(v){let p=el('p','tiny',v);p.style.marginBottom='14px';$('extra').append(el('h3','',title),p)}$('detailActions').hidden=$('shareWork').hidden=$('history').hidden=$('del').hidden=!!r.demo;$('edit').textContent=r.demo?'用作模板':'编辑';syncFavorite();photoTools.showMark();if(!$('detail').open)$('detail').showModal();$('detail').scrollTop=document.querySelector('.side').scrollTop=0}
+$('love').onclick=$('lightLove').onclick=()=>like(current);$('prev').onclick=()=>page(-1);$('next').onclick=()=>page(1);$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(current.prompt);toast('提示词已复制')}catch{let s=getSelection();s.selectAllChildren($('positive'));toast('已选中，请按 Ctrl+C 复制')}};
 $('del').onclick=async()=>{if(confirm('将这件作品移入回收站？30 天内可以恢复。')&&await commit([],[current.id])){$('detail').close();toast('已移入回收站，30 天内可恢复')}};
 for(let b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();for(let d of document.querySelectorAll('dialog'))d.onclick=e=>{if(e.target===d)d.close()};
-document.addEventListener('keydown',e=>{if(document.querySelector('dialog.mini[open]:not(#visualDialog),dialog.archive[open]')||$('editor').open||($('visualDialog').open&&!$('detail').open))return;if($('detail').open){if(e.key==='ArrowLeft')page(-1);if(e.key==='ArrowRight')page(1);return}if(e.key==='Escape'){
+document.addEventListener('keydown',e=>{if(document.querySelector('dialog.mini[open]:not(#visualDialog),dialog.archive[open]')||$('editor').open||($('visualDialog').open&&!$('detail').open))return;if($('detail').open){
+ const dialog=e.target.closest('dialog');
+ if((dialog&&dialog!==$('detail')&&dialog!==$('zoom'))||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.defaultPrevented||e.target.closest('input,textarea,select,[contenteditable]'))return;
+ switch(e.key.toLowerCase()){
+  case 'arrowleft':page(-1);break;
+  case 'arrowright':page(1);break;
+  case 'j':galleryLoader.stepWork('next');break;
+  case 'k':galleryLoader.stepWork('prev');break;
+  default:return;
+ }
+ e.preventDefault();return;
+}if(e.key==='Escape'){
  const menu=document.querySelector('.menu:not([hidden])');
  if(menu){closeMenus();$(menu.id==='prefs'?'settings':'sortBy').focus();return}
 }if(e.key==='Escape'&&document.body.classList.contains('openRail')){drawer(false);return}if(e.key==='Escape'&&selecting){selectionMode(false);return}if(e.key==='Escape'){closeMenus();$('stop').click()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('search').click()}});

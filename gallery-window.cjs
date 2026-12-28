@@ -40,6 +40,15 @@ const galleryWindow = (() => {
     }
     return {boxes, extend, between, get height() { return boxes.length ? Math.max(...ends) - rowGap : 0; }};
   }
-  return {create};
+  // Resolve by stable ID, not by the order of the currently mounted cards.
+  // Removing a favorite leaves a gap: the successor slides into the old slot.
+  function cursor(rows, mark, id) {
+    if (!mark) return null;
+    const index = rows[mark.index]?.id === id ? mark.index : rows.findIndex(row => row.id === id);
+    if (index < 0 && mark.id !== id) return null;
+    const slot = index < 0 ? Math.min(mark.index, rows.length) : index;
+    return {index, prev: slot - 1, next: index < 0 ? slot : slot + 1};
+  }
+  return {create, cursor};
 })();
 if (typeof module !== 'undefined') module.exports = galleryWindow;
