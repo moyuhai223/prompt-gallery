@@ -7,13 +7,14 @@ import (
 	"io"
 	"net/http"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
 )
 
-const versionTag = "v2.9.1"
+const versionTag = "v2.9.2"
 const projectURL = "https://github.com/moyuhai223/prompt-gallery"
 
 var versionRE = regexp.MustCompile(`^v(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})(?:-rc\.([1-9][0-9]{0,5}))?$`)
@@ -72,45 +73,112 @@ var releaseCache struct {
 	data  map[string]string
 }
 
-func fetchVersions(ctx context.Context) (map[string]string, error) {
-	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
-	req, _ := http.NewRequestWithContext(ctx, "GET", "https://api.github.com/repos/moyuhai223/prompt-gallery/releases?per_page=50", nil)
-	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "Prompt-Gallery/"+versionTag)
-	resp, err := aiClient.Do(req)
-	if err != nil {
-		return nil, err
+// Only the highest valid tag in each channel is considered. Drafts, mismatched
+// prerelease flags and older RCs are never fallback installation candidates.
+type releaseDetails struct {
+	releaseInfo
+	Body   string         `json:"body"`
+	Assets []releaseAsset `json:"assets"`
+}
+
+func releaseChannel(tag string) string {
+	m := versionRE.FindStringSubmatch(tag)
+	if m == nil {
+		return ""
 	}
-	defer resp.Body.Close()
-	var releases []struct {
-		releaseInfo
-		Body string `json:"body"`
+	if m[4] != "" {
+		return "preview"
 	}
-	if resp.StatusCode != 200 || json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(&releases) != nil || len(releases) == 0 {
-		return nil, errors.New("no release information")
+	return "stable"
+}
+
+// Metadata is a preflight only. The worker must verify the signed manifest
+// against its pinned key, and the bootstrap verifies the selected archive.
+func releaseReady(assets []releaseAsset) bool {
+	if _, err := installerDigest(assets); err != nil {
+		return false
 	}
+	for _, name := range []string{"SHA256SUMS.txt", "SHA256SUMS.txt.sig", "prompt-linux-" + runtime.GOARCH + ".tar.gz", "prompt-linux-" + runtime.GOARCH + ".tar.gz.sig"} {
+		found := false
+		for _, a := range assets {
+			if a.Name == name {
+				if found || a.State != "uploaded" {
+					return false
+				}
+				found = true
+			}
+		}
+		if !found {
+			return false
+		}
+	}
+	return true
+}
+
+func releaseSummary(releases []releaseDetails, now time.Time) (map[string]string, error) {
 	list := make([]releaseInfo, len(releases))
 	for i, v := range releases {
 		list[i] = v.releaseInfo
 	}
 	data := publishedVersions(list)
+	if len(data) == 1 {
+		return nil, errors.New("unrecognized release")
+	}
+	seen := map[string]bool{}
 	for _, v := range releases {
-		if v.Draft || v.Prerelease || v.Tag == "" || v.Tag != data["stable"] {
+		ch := releaseChannel(v.Tag)
+		if ch == "" || v.Draft || (ch == "preview") != v.Prerelease || v.Tag != data[ch] {
 			continue
 		}
-		// Never render release Markdown as HTML or trust URLs supplied by a release.
+		if seen[ch] {
+			return nil, errors.New("ambiguous release")
+		}
+		seen[ch] = true
 		notes := []rune(strings.TrimSpace(v.Body))
 		if len(notes) > 2600 {
 			notes = append(notes[:2600], '…')
 		}
-		data["notes"] = string(notes)
-		break
+		key := "notes"
+		if ch == "preview" {
+			key = "previewNotes"
+		}
+		data[key] = string(notes)
+		if releaseReady(v.Assets) {
+			data[ch+"Ready"] = "1"
+		}
 	}
-	if len(data) == 1 {
-		return nil, errors.New("unrecognized release")
+	if data["stable"] != "" && data["preview"] != "" && !newer(data["preview"], data["stable"]) {
+		delete(data, "previewURL")
+		data["previewSuperseded"] = "1"
 	}
+	data["checkedAt"] = now.UTC().Format(time.RFC3339)
 	return data, nil
+}
+
+func fetchVersions(ctx context.Context) (map[string]string, error) {
+	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	var all []releaseDetails
+	for page := 1; page <= 10; page++ {
+		req, _ := http.NewRequestWithContext(ctx, "GET", "https://api.github.com/repos/moyuhai223/prompt-gallery/releases?per_page=100&page="+strconv.Itoa(page), nil)
+		req.Header.Set("Accept", "application/vnd.github+json")
+		req.Header.Set("User-Agent", "Prompt-Gallery/"+versionTag)
+		resp, err := aiClient.Do(req)
+		if err != nil {
+			return nil, err
+		}
+		var batch []releaseDetails
+		raw, err := io.ReadAll(io.LimitReader(resp.Body, (8<<20)+1))
+		resp.Body.Close()
+		if err != nil || resp.StatusCode != 200 || len(raw) > 8<<20 || json.Unmarshal(raw, &batch) != nil || batch == nil || len(batch) > 100 {
+			return nil, errors.New("no release information")
+		}
+		all = append(all, batch...)
+		if len(batch) < 100 {
+			return releaseSummary(all, time.Now())
+		}
+	}
+	return nil, errors.New("incomplete release list")
 }
 func updates(w http.ResponseWriter, r *http.Request) {
 	releaseCache.Lock()

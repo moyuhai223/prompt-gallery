@@ -18,8 +18,8 @@ import (
 //go:embed upgrade.js
 var upgradeJS []byte
 
-// The HTTP process is never a privileged installer. It can only propose a stable
-// tag over the OS-protected local socket. The worker makes its own release plan.
+// The HTTP process is never a privileged installer. It can only propose a validated
+// version on the local socket; testing requires explicit opt-in. The worker makes its own release plan.
 const upgradeSocket = "/run/prompt-gallery-update.sock"
 const upgradeLedger = "/var/lib/prompt-gallery-update/history"
 
@@ -35,13 +35,12 @@ type upgradeItem struct {
 	Active bool   `json:"active"`
 }
 
-func stableTag(t string) bool { return versionRE.MatchString(t) && !strings.Contains(t, "-") }
 func upgradeRows(input io.Reader, now time.Time) []upgradeItem {
 	rows := make([]upgradeItem, 0, 20)
 	sc := bufio.NewScanner(io.LimitReader(input, 8192))
 	for sc.Scan() && len(rows) < 20 {
 		f := strings.Fields(sc.Text())
-		if len(f) != 4 || !jobPattern.MatchString(f[0]) || !versionRE.MatchString(f[1]) || !stableTag(f[2]) {
+		if len(f) != 4 || !jobPattern.MatchString(f[0]) || !versionRE.MatchString(f[1]) || !versionRE.MatchString(f[2]) {
 			continue
 		}
 		at, _ := strconv.ParseInt(strings.SplitN(f[0], ".", 2)[0], 10, 64)
@@ -70,7 +69,7 @@ func readUpgrades() []upgradeItem {
 	return upgradeRows(f, time.Now())
 }
 func requestUpgrade(tag string) (string, error) {
-	if !stableTag(tag) || !newer(tag, versionTag) {
+	if releaseChannel(tag) == "" || !newer(tag, versionTag) {
 		return "", errors.New("invalid target")
 	}
 	c, e := net.DialTimeout("unix", upgradeSocket, 2*time.Second)
@@ -83,6 +82,15 @@ func requestUpgrade(tag string) (string, error) {
 func sendUpgrade(c net.Conn, tag string) (string, error) {
 	if e := c.SetDeadline(time.Now().Add(8 * time.Second)); e != nil {
 		return "", e
+	}
+	// The worker accepts bare stable tags only. A preview must carry both the
+	// literal prefix and a canonical RC tag. No request fields are forwarded.
+	switch releaseChannel(tag) {
+	case "preview":
+		tag = "preview " + tag
+	case "stable":
+	default:
+		return "", errors.New("invalid target")
 	}
 	if _, e := fmt.Fprintln(c, tag); e != nil {
 		return "", e
@@ -109,28 +117,38 @@ func upgradeAPI(w http.ResponseWriter, r *http.Request, u user) {
 		return
 	}
 	if r.Method == http.MethodGet {
-		fi, e := os.Lstat(upgradeSocket)
-		ready := e == nil && fi.Mode()&os.ModeSocket != 0
-		reply(w, map[string]any{"enabled": ready, "current": versionTag, "history": readUpgrades()})
+		env := upgradeEnvironment()
+		reply(w, map[string]any{"enabled": env.Socket, "current": versionTag, "history": readUpgrades(), "environment": env, "backup": recentUpgradeBackup("backups", backupStatus(storageConfig{}))})
 		return
 	}
 	var body struct {
-		Target   string `json:"target"`
-		Password string `json:"password"`
-		BackedUp bool   `json:"backedUp"`
+		Target      string `json:"target"`
+		Channel     string `json:"channel"`
+		PreviewRisk bool   `json:"previewRisk"`
+		Password    string `json:"password"`
+		BackedUp    bool   `json:"backedUp"`
 	}
 	if !parse(w, r, &body, 2048) {
 		return
 	}
-	if !body.BackedUp || !stableTag(body.Target) || !newer(body.Target, versionTag) || body.Password == "" || len(body.Password) > 256 {
-		fail(w, 400, "请核对正式版本、独立备份和管理员密码")
+	// Older dashboards can only submit a stable tag. A bare RC never opts in.
+	if body.Channel == "" {
+		body.Channel = "stable"
+	}
+	if !body.BackedUp || releaseChannel(body.Target) != body.Channel || body.PreviewRisk != (body.Channel == "preview") || !newer(body.Target, versionTag) || body.Password == "" || len(body.Password) > 256 {
+		fail(w, 400, "请核对渠道、目标版本、风险确认、独立备份和管理员密码")
+		return
+	}
+	if backupBusy.Load() {
+		fail(w, 409, "正在备份，请稍后再升级")
 		return
 	}
 	releaseCache.Lock()
-	ok := time.Now().Before(releaseCache.until) && releaseCache.data["stable"] == body.Target
+	data := releaseCache.data
+	ok := time.Now().Before(releaseCache.until) && data[body.Channel] == body.Target && data[body.Channel+"Ready"] == "1" && (body.Channel != "preview" || data["stable"] == "" || newer(body.Target, data["stable"]))
 	releaseCache.Unlock()
 	if !ok {
-		fail(w, 409, "版本信息已过期或发生变化，请重新检查更新")
+		fail(w, 409, "该渠道的版本已变化、附件未就绪或检查已过期，请重新检查更新")
 		return
 	}
 	if !verifyAdmin(w, u, body.Password) {
@@ -145,5 +163,5 @@ func upgradeAPI(w http.ResponseWriter, r *http.Request, u user) {
 		fail(w, 503, "未收到升级服务确认，请先检查升级记录或使用终端更新")
 		return
 	}
-	reply(w, map[string]string{"id": id, "target": body.Target})
+	reply(w, map[string]string{"id": id, "target": body.Target, "channel": body.Channel})
 }

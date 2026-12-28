@@ -27,8 +27,10 @@ def field(src, name, value):
 
 pub = (a.dist / 'release-public.pem').read_bytes()
 require(sha(pub) == a.pin and pub.startswith(b'-----BEGIN PUBLIC KEY-----'), 'independent public pin mismatch')
-ver = re.search(r'^const versionTag = "(v[0-9]+\.[0-9]+\.[0-9]+)"$', (ROOT / 'updates.go').read_text('utf8'), re.M)
-require(ver, 'stable release only')
+part = r'(?:0|[1-9][0-9]{0,5})'
+version_pattern = 'v' + r'\.'.join([part] * 3) + r'(?:-rc\.[1-9][0-9]{0,5})?'
+ver = re.search(r'^const versionTag = "(' + version_pattern + r')"$', (ROOT / 'updates.go').read_text('utf8'), re.M)
+require(ver, 'expected a stable or numbered RC release')
 version = ver[1]
 boot = (ROOT / 'install.sh').read_text('utf8')
 require(boot.count('\nversion=' + version + '\n') == 1, 'version mismatch')

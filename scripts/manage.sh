@@ -306,10 +306,18 @@ web_finish() {
   fi
 }
 web_update() (
-  local tag
+  local tag request channel=stable
   [[ $EUID == 0 && -S /dev/stdin && -d $web_state && ! -L $web_state && $(stat -c %u:%a "$web_state") == 0:755 ]] || exit 1
-  IFS= read -r -n 32 -t 5 tag || exit 1
-  [[ $tag =~ ^v(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})$ ]] || exit 1
+  # Preserve the v2.9.1 stable protocol. RC requests must be explicit and
+  # cannot provide a command, URL, path or arbitrary channel name.
+  IFS= read -r -n 40 -t 5 request || exit 1
+  if [[ $request =~ ^v(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})$ ]]; then
+    tag=$request
+  elif [[ $request =~ ^preview\ v(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})-rc\.[1-9][0-9]{0,5}$ ]]; then
+    tag=${request#preview }; channel=preview
+  else
+    exit 1
+  fi
   exec 7>"$web_state/web.lock"
   flock -n 7 || { printf 'busy\n' >&0; exit 1; }
   check_install
@@ -321,7 +329,7 @@ web_update() (
   web_progress checking
   printf '%s\n' "$PROMPT_WEB_ID" >&0
   exec 0</dev/null
-  update_channel stable
+  update_channel "$channel"
   web_progress done
 )
 
@@ -353,7 +361,9 @@ update_channel() (
     echo "已是最新版本或高于所选渠道（$old），未备份、未重启。"; return 0; fi
   read -r tag digest <<< "$plan"
   [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ && $digest =~ ^[0-9a-f]{64}$ ]] || fail '更新计划无效'
-  if [[ -n ${PROMPT_WEB_ID:-} && ( $tag != "$PROMPT_WEB_TARGET" || $old != "$PROMPT_WEB_OLD" || $channel != stable ) ]]; then
+  local planned_channel=stable
+  if [[ $tag == *-rc.* ]]; then planned_channel=preview; fi
+  if [[ -n ${PROMPT_WEB_ID:-} && ( $tag != "$PROMPT_WEB_TARGET" || $old != "$PROMPT_WEB_OLD" || $channel != "$planned_channel" ) ]]; then
     web_progress changed; fail '待升级版本已发生变化，请重新确认'
   fi
   web_progress download

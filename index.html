@@ -430,6 +430,15 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
 #updateDot{color:var(--tone);font-size:12px}#upgradeConfirm:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:12px;background:var(--soft);border-radius:15px;padding:16px;margin:12px 0}
 #upgradeConfirm .flow{display:flex;align-items:center;gap:8px}#userDialog #upgradeConfirm label.flow{flex-direction:row;flex-wrap:nowrap;line-height:1.55}#upgradeConfirm input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--tone)}#upgradeConfirm .tiny,#upgradeNotice{margin:0;line-height:1.65}#upgradeNotice:empty{display:none}
 #upgradeProgress{margin:14px 0;line-height:1.7}#upgradeProgress span{display:block}#upgradeMeter{width:100%;height:10px;accent-color:var(--tone)}#upgradeStart{width:100%;margin:12px 0 0}#upgradeLog,.upgradeNotes{margin:14px 0;font-size:14px;line-height:1.65;color:var(--ink)}#updatePane summary{cursor:pointer;font-weight:600}#upgradeHistory{padding:0;list-style:none;font-size:13px}#upgradeHistory li{padding:9px 0;border-bottom:1px solid var(--line)}.upgradeNotes p{max-height:200px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}#updatePane .releaseRow{overflow-wrap:anywhere;min-width:0}#releaseResult{margin-top:16px;grid-template-columns:minmax(0,1fr)}#updatePane [hidden]{display:none!important}
+#updatePane{grid-template-columns:minmax(0,1fr)}#updatePane h3,#updatePane p.tiny{margin:0}#updatePane h3{margin-bottom:4px}#updatePane .between{gap:8px;flex-wrap:wrap}#updatePane .primary{flex-shrink:0}
+#upgradeHealth{border:1px solid var(--line);border-radius:15px;padding:3px 16px;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.upgradeInfo{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.upgradeInfo>:first-child{flex:none;color:var(--muted)}.upgradeInfo>:last-child{text-align:right;min-width:0;font-variant-numeric:tabular-nums}
+#workerStatus{color:var(--tone)}#workerStatus::before{content:'';display:inline-block;background:currentColor;width:7px;height:7px;border-radius:50%;margin:0 6px 1px 0}#workerStatus[data-ready="no"]{color:var(--accent)}
+#upgradeEnv{padding:10px 0}#upgradeEnv summary{font-weight:600;color:var(--tone)}#upgradeEnv ul{padding-left:18px;line-height:1.8;margin:8px 0}#workerHelp code{background:var(--soft);display:block;margin:5px 0;border-radius:8px;padding:8px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
+#releaseChannels{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);padding:4px;border-radius:13px}#releaseChannels button{min-height:38px;color:var(--muted);font-size:14px;border-radius:10px;font-weight:600}#releaseChannels button[aria-pressed=true]{background:var(--bg);color:var(--tone);box-shadow:0 1px 4px #0001}#releaseChannels small{font-weight:500;font-size:11px;letter-spacing:.05em}
+#channelWarning{padding:10px 13px;background:var(--wash);line-height:1.65;color:var(--ink);border-left:3px solid var(--tone);border-radius:5px 10px 10px 5px}
+#updatePane #releaseResult{margin:0}#updatePane .releaseRow b{display:block;font-size:16px;line-height:1.5}#updatePane .releaseRow .versionCaption{display:block;margin:0 0 6px;font-size:12px;letter-spacing:.02em;color:var(--muted)}#updatePane .releaseRow p{line-height:1.65;margin:8px 0}#updatePane .upgradeNotes{margin:10px 0 0}#updatePane .releaseRow a{display:inline-block;margin-top:10px;color:var(--tone)}#upgradeConfirm{scroll-margin:18px}#upgradeConfirm input[type=checkbox]{flex:none}#upgradeConfirm .flow:last-child{justify-content:flex-end;flex-wrap:wrap}
+@media(max-width:460px){#upgradeHealth{padding:3px 12px}.upgradeInfo{gap:8px}#updatePane #checkUpdate{padding:10px 14px}#upgradeConfirm{padding:12px}#updatePane .releaseRow{padding:13px}}
 </style><!--shared-ui--></head><body data-page="library">
 <aside id="rail" aria-label="作品导航">
 <div class="between railtop"><div class="brand"><!--site-logo--><svg viewBox="0 0 36 36" aria-hidden="true" fill="currentColor"><rect width="36" height="36" rx="10" fill="#087660"/><path fill="#a0edce" d="m6 21 12 6 12-6v4L18 31 6 25z"/><path fill="#dcfaec" d="m6 15 12 6 12-6v4L18 25 6 19z"/><path fill="white" d="m18 5 13 6.5L18 18 5 11.5z"/></svg><span>Prompt.</span></div><button id="fold" class="ico" aria-label="收起侧栏" title="收起侧栏" data-i="panel"></button></div>
@@ -444,7 +453,7 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
 <button id="tagOpen" data-i="label">标签管理</button><button id="statsOpen" data-i="chart">创作统计</button><button id="trash" data-i="trash">回收站<small id="nTrash"></small></button>
 </nav>
 <div class="catlabel between">作品分类<button class="ico" title="管理分类" aria-label="管理分类" id="manageCat" data-i="plus"></button></div><div id="filters"></div></div>
-<div class="railend"><div class="identity"><span id="avatarLetter" aria-hidden="true"></span><span><b id="who">个人账号</b><span id="accountRole"></span></span></div><div class="pos"><button class="ico" aria-label="更多设置" data-i="more" id="settings" aria-controls="prefs" aria-expanded="false"></button><div class="menu" id="prefs" hidden><button id="accounts" hidden>管理后台</button><button id="profileOpen">创作者资料</button><button id="socialSaves">广场收藏 ↗</button><button id="pwaOpen" aria-haspopup="dialog">安装到设备</button><button id="openLoginSecurity" aria-haspopup="dialog">登录安全</button><button id="openDevices" aria-haspopup="dialog">登录设备</button><button id="security">修改密码</button><button id="theme">深色模式</button><button id="startPage">默认打开作品库</button><button id="examples">隐藏示例作品</button><hr><button id="backup">导出作品备份</button><button id="restore">导入作品备份</button><hr><button id="logout">退出登录</button><div class="tiny" style="padding:6px 14px">Prompt · 2.9.1</div></div></div></div></aside>
+<div class="railend"><div class="identity"><span id="avatarLetter" aria-hidden="true"></span><span><b id="who">个人账号</b><span id="accountRole"></span></span></div><div class="pos"><button class="ico" aria-label="更多设置" data-i="more" id="settings" aria-controls="prefs" aria-expanded="false"></button><div class="menu" id="prefs" hidden><button id="accounts" hidden>管理后台</button><button id="profileOpen">创作者资料</button><button id="socialSaves">广场收藏 ↗</button><button id="pwaOpen" aria-haspopup="dialog">安装到设备</button><button id="openLoginSecurity" aria-haspopup="dialog">登录安全</button><button id="openDevices" aria-haspopup="dialog">登录设备</button><button id="security">修改密码</button><button id="theme">深色模式</button><button id="startPage">默认打开作品库</button><button id="examples">隐藏示例作品</button><hr><button id="backup">导出作品备份</button><button id="restore">导入作品备份</button><hr><button id="logout">退出登录</button><div class="tiny" style="padding:6px 14px">Prompt · 2.9.2</div></div></div></div></aside>
 <div id="veil" hidden></div>
 <main id="workspace">
 <div class="toolbar"><button id="unfold" class="ico" aria-controls="rail" aria-expanded="false" aria-label="展开侧栏" title="展开侧栏" data-i="panel"></button>
@@ -836,19 +845,31 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
 <p class="tiny">仅支持公网 HTTPS。密钥保存在服务器本地，不回显；更换地址须重新输入。使用时会向所选服务商发送文字或预览图，可能产生费用。</p>
 <div class="between"><button type="button" class="danger" id="clearAI">删除此配置</button><button class="primary" id="saveAI">保存 AI 设置</button></div>
 </form>
-<div id="updatePane" hidden><div class="between"><div><h3>版本更新</h3><p class="tiny">当前版本 <span id="runningVersion">v2.9.1</span></p></div><button class="primary" id="checkUpdate">检查更新</button></div>
-<div id="releaseResult" class="tiny" aria-live="polite">将检查 GitHub 稳定版，不会自动安装。</div>
+<div id="updatePane" hidden><div class="between"><div><h3>版本更新</h3><p class="tiny">当前版本 <span id="runningVersion">v2.9.2</span></p></div><button class="primary" id="checkUpdate">检查更新</button></div>
+<section id="upgradeHealth" aria-label="升级概况">
+ <div class="upgradeInfo"><span>网页升级服务</span><strong id="workerStatus" role="status">正在检测…</strong></div>
+ <div class="upgradeInfo"><span>最近检查</span><time id="releaseChecked">尚未检查</time></div>
+ <div class="upgradeInfo"><span>最近备份</span><span id="recentBackup">正在读取…</span></div>
+ <details id="upgradeEnv"><summary id="envSummary">检查升级环境</summary><ul id="envItems"></ul><div id="workerHelp" hidden><p>请先在可信终端检查服务。若为标准安装且确认需要重新启用，再执行第二条命令。</p><code>systemctl is-active prompt-gallery-update.socket</code><code>systemctl enable --now prompt-gallery-update.socket</code><p>如单元缺失，请核对安装版本和自定义配置，暂用终端升级。不要为网页账号授予 root 权限。</p></div></details>
+</section>
+<div id="releaseChannels" role="group" aria-label="升级渠道">
+ <button id="channelStable" type="button" aria-pressed="true" aria-controls="releaseResult">正式版</button>
+ <button id="channelPreview" type="button" aria-pressed="false" aria-controls="releaseResult">测试版 <small>RC</small></button>
+</div>
+<p id="channelWarning" class="tiny" hidden>测试版可能不稳定，升级后不能直接降级。请先另存可恢复的备份，等待同版或更高的正式版再切回。</p>
+<div id="releaseResult" class="tiny" aria-live="polite">将检查 GitHub，不会自动安装。</div>
 <div id="upgradeProgress" class="releaseRow" hidden role="status"><b id="upgradeStage"></b><progress id="upgradeMeter" max="7" aria-label="升级阶段"></progress><span class="tiny" id="upgradeAdvice"></span></div>
 <form id="upgradeConfirm" hidden autocomplete="off">
  <strong id="upgradeTitle"></strong>
  <p class="tiny">升级器会验签、备份数据库，随后短暂重启。若启动失败，会尝试恢复旧程序，不会自动覆盖数据库。</p>
  <label class="flow"><input id="upgradeConsent" type="checkbox" required>已另存可恢复的备份、密钥配置及外部原图</label>
+ <label class="flow" id="previewConsentRow" hidden><input id="previewConsent" type="checkbox" disabled>我了解测试版风险，并接受无法直接降级</label>
  <label>管理员当前密码<input id="upgradePassword" type="password" required maxlength="256" autocomplete="current-password"></label>
  <div class="flow"><button id="upgradeCancel" class="ghost" type="button">取消</button><button class="primary" id="upgradeSubmit" type="submit">确认升级</button></div>
 </form>
 <p id="upgradeNotice" class="tiny" role="status"></p>
 <details id="upgradeLog"><summary>网页升级记录</summary><ul id="upgradeHistory"></ul></details>
-<p class="tiny">只安装正式版。点击检查时可能使用 5 分钟内的缓存；升级前将重新核对版本。</p><a href="https://github.com/moyuhai223/prompt-gallery/releases" target="_blank" rel="noopener noreferrer">查看 GitHub 发布记录 ↗</a></div>
+<p class="tiny">默认正式版，测试版需单独确认。检查结果缓存 5 分钟，安装前会重新核对渠道、版本和签名。</p><a href="https://github.com/moyuhai223/prompt-gallery/releases" target="_blank" rel="noopener noreferrer">查看 GitHub 发布记录 ↗</a></div>
 <form id="siteForm" hidden>
   <label>网站名称<input id="siteName" required maxlength="32" placeholder="Prompt."></label>
   <div class="flow"><img id="logoPreview" alt="站点图标" hidden width="48" height="48"><label class="ghost" id="chooseLogo">上传 Logo<input id="siteLogo" hidden type="file" accept="image/png,image/jpeg,image/webp"></label><button type="button" id="clearLogo">恢复默认图标</button></div>

@@ -29,6 +29,7 @@ func planUpdate(channel, installed string, input io.Reader) (string, error) {
 	allowRC := channel == "preview" || (channel == "latest" && parts[4] != "")
 	dec := json.NewDecoder(input)
 	var best updateRelease
+	var stable string
 	full := true
 	for {
 		var page []updateRelease
@@ -45,6 +46,14 @@ func planUpdate(channel, installed string, input io.Reader) (string, error) {
 			if m == nil || release.Draft || release.Prerelease != (m[4] != "") || (release.Prerelease && !allowRC) {
 				continue
 			}
+			if !release.Prerelease {
+				if stable == "" || newer(release.Tag, stable) {
+					stable = release.Tag
+				}
+				if channel == "preview" {
+					continue
+				}
+			}
 			if best.Tag == "" || newer(release.Tag, best.Tag) {
 				best = release
 			}
@@ -56,14 +65,27 @@ func planUpdate(channel, installed string, input io.Reader) (string, error) {
 	if full {
 		return "more", nil
 	}
+	// Explicit preview never substitutes a stable release or a superseded RC.
+	// Only latest on an RC installation may automatically promote to stable.
+	if channel == "preview" && stable != "" && (best.Tag == "" || !newer(best.Tag, stable)) {
+		return "current", nil
+	}
 	if best.Tag == "" {
 		return "", errors.New("未找到所选渠道的有效版本")
 	}
 	if !newer(best.Tag, installed) {
 		return "current", nil
 	}
+	digest, err := installerDigest(best.Assets)
+	if err != nil {
+		return "", err
+	}
+	return best.Tag + " " + digest, nil
+}
+
+func installerDigest(assets []releaseAsset) (string, error) {
 	var digest string
-	for _, asset := range best.Assets {
+	for _, asset := range assets {
 		if asset.Name != "install.sh" {
 			continue
 		}
@@ -75,5 +97,5 @@ func planUpdate(channel, installed string, input io.Reader) (string, error) {
 	if digest == "" {
 		return "", errors.New("最新版本缺少更新脚本")
 	}
-	return best.Tag + " " + digest, nil
+	return digest, nil
 }

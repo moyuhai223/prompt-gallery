@@ -37,7 +37,7 @@ func TestUpgradeWebBoundary(t *testing.T) {
 		return "1800000000.10", workerErr
 	}
 	releaseCache.until = time.Now().Add(time.Minute)
-	releaseCache.data = map[string]string{"stable": "v99.0.3"}
+	releaseCache.data = map[string]string{"stable": "v99.0.3", "stableReady": "1"}
 	body := map[string]any{"target": "v99.0.3", "password": policyPass, "backedUp": true}
 	postLoginTest(t, upgradePath, "", body, 401)
 	postLoginTest(t, upgradePath, "member-device", body, 409)
@@ -90,7 +90,7 @@ func TestUpgradeHistoryBoundaries(t *testing.T) {
 	if rows = upgradeRows(strings.NewReader(s), now.Add(2*time.Hour)); rows[0].Active || rows[0].Stage != "interrupted" {
 		t.Fatal(rows)
 	}
-	for _, invalid := range []string{"", "1", "v78.0.1-rc.1", "1.0.0", versionTag} {
+	for _, invalid := range []string{"", "1", "v78.0.1-rc.0", "v78.0.1-rc.01", "1.0.0", versionTag} {
 		if _, e := requestUpgrade(invalid); e == nil || e.Error() != "invalid target" {
 			t.Fatal(invalid)
 		}

@@ -26,6 +26,7 @@ def digest(data):
 
 
 def checked_data():
+    require(re.fullmatch(r'v(?:0|[1-9][0-9]{0,5})(?:\.(?:0|[1-9][0-9]{0,5})){2}(?:-rc\.[1-9][0-9]{0,5})?', VERSION), '仅可签发正式版或编号 RC 测试版。')
     raw = (BASE / 'payload.zip').read_bytes()
     require(digest(raw) == PAYLOAD_SHA256, '输入内容变动，请重新核对离线包。')
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
@@ -167,7 +168,7 @@ def window(data):
     wrap.grid()
     def line(text, **kw):
         ttk.Label(wrap, text=text, **kw).grid(sticky='w', pady=5)
-    line('签发正式版  ' + VERSION, font=('Microsoft YaHei UI', 15, 'bold'))
+    line(('签发测试版  ' if '-rc.' in VERSION else '签发正式版  ') + VERSION, font=('Microsoft YaHei UI', 15, 'bold'))
     line('离线模式  ·  已校验两种架构  ·  不上传、不发布')
     line('核对公钥 SHA-256（须与原发行记录一致）')
     line(PIN, font=('Consolas', 10))
