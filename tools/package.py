@@ -12,7 +12,7 @@ args = parser.parse_args()
 out = args.destination.resolve()
 out.mkdir(exist_ok=True, parents=True)
 # Canonical SubjectPublicKeyInfo for the RSA verification key. No key download.
-public = subprocess.check_output(['openssl','rsa','-pubin','-in',str(args.public_key),'-pubout'])
+public = subprocess.check_output(['openssl','rsa','-pubin','-pubout'], input=args.public_key.read_bytes())
 (out/'release-public.pem').write_bytes(public)
 files = ['scripts/manage.sh','scripts/install.sh','scripts/backup.sh','scripts/restore.sh','scripts/update.sh',
          'prompt.service','LICENSE','NOTICES.txt','PHOTOS.md','README.md','RELEASE.md']

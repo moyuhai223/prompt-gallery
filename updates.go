@@ -8,11 +8,12 @@ import (
 	"net/http"
 	"regexp"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
 
-const versionTag = "v2.9.0"
+const versionTag = "v2.9.1"
 const projectURL = "https://github.com/moyuhai223/prompt-gallery"
 
 var versionRE = regexp.MustCompile(`^v(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})(?:-rc\.([1-9][0-9]{0,5}))?$`)
@@ -82,11 +83,30 @@ func fetchVersions(ctx context.Context) (map[string]string, error) {
 		return nil, err
 	}
 	defer resp.Body.Close()
-	var list []releaseInfo
-	if resp.StatusCode != 200 || json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(&list) != nil || len(list) == 0 {
+	var releases []struct {
+		releaseInfo
+		Body string `json:"body"`
+	}
+	if resp.StatusCode != 200 || json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(&releases) != nil || len(releases) == 0 {
 		return nil, errors.New("no release information")
 	}
+	list := make([]releaseInfo, len(releases))
+	for i, v := range releases {
+		list[i] = v.releaseInfo
+	}
 	data := publishedVersions(list)
+	for _, v := range releases {
+		if v.Draft || v.Prerelease || v.Tag == "" || v.Tag != data["stable"] {
+			continue
+		}
+		// Never render release Markdown as HTML or trust URLs supplied by a release.
+		notes := []rune(strings.TrimSpace(v.Body))
+		if len(notes) > 2600 {
+			notes = append(notes[:2600], '…')
+		}
+		data["notes"] = string(notes)
+		break
+	}
 	if len(data) == 1 {
 		return nil, errors.New("unrecognized release")
 	}

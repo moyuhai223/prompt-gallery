@@ -427,6 +427,9 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
 .auditBadge[data-outcome=ok]{background:var(--wash);color:var(--tone)}.auditBadge:is([data-outcome=failed],[data-outcome=partial],[data-outcome=limited]){background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent)}
 #auditDialog #auditEmpty{padding:34px 15px;text-align:center}#auditDialog footer{border-top:1px solid var(--line);margin:0;flex:none;padding:12px 24px 16px;font-size:13px;color:var(--secondary);gap:6px}#auditDialog footer button{font-size:14px;padding:0 12px;min-height:38px;white-space:nowrap;text-decoration:none}
 @media(max-width:530px){#auditDialog header{padding:12px 10px 8px 16px}#auditDialog p,#auditFilters,#auditList,#auditDialog footer{padding-left:16px;padding-right:16px}#auditDialog footer button{padding:0 8px;font-size:13px}.auditMeta{font-size:12px}#auditDialog footer .row{gap:5px}#auditDialog footer{font-size:12px;flex-wrap:wrap}}
+#updateDot{color:var(--tone);font-size:12px}#upgradeConfirm:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:12px;background:var(--soft);border-radius:15px;padding:16px;margin:12px 0}
+#upgradeConfirm .flow{display:flex;align-items:center;gap:8px}#userDialog #upgradeConfirm label.flow{flex-direction:row;flex-wrap:nowrap;line-height:1.55}#upgradeConfirm input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--tone)}#upgradeConfirm .tiny,#upgradeNotice{margin:0;line-height:1.65}#upgradeNotice:empty{display:none}
+#upgradeProgress{margin:14px 0;line-height:1.7}#upgradeProgress span{display:block}#upgradeMeter{width:100%;height:10px;accent-color:var(--tone)}#upgradeStart{width:100%;margin:12px 0 0}#upgradeLog,.upgradeNotes{margin:14px 0;font-size:14px;line-height:1.65;color:var(--ink)}#updatePane summary{cursor:pointer;font-weight:600}#upgradeHistory{padding:0;list-style:none;font-size:13px}#upgradeHistory li{padding:9px 0;border-bottom:1px solid var(--line)}.upgradeNotes p{max-height:200px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}#updatePane .releaseRow{overflow-wrap:anywhere;min-width:0}#releaseResult{margin-top:16px;grid-template-columns:minmax(0,1fr)}#updatePane [hidden]{display:none!important}
 </style><!--shared-ui--></head><body data-page="library">
 <aside id="rail" aria-label="作品导航">
 <div class="between railtop"><div class="brand"><!--site-logo--><svg viewBox="0 0 36 36" aria-hidden="true" fill="currentColor"><rect width="36" height="36" rx="10" fill="#087660"/><path fill="#a0edce" d="m6 21 12 6 12-6v4L18 31 6 25z"/><path fill="#dcfaec" d="m6 15 12 6 12-6v4L18 25 6 19z"/><path fill="white" d="m18 5 13 6.5L18 18 5 11.5z"/></svg><span>Prompt.</span></div><button id="fold" class="ico" aria-label="收起侧栏" title="收起侧栏" data-i="panel"></button></div>
@@ -441,7 +444,7 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
 <button id="tagOpen" data-i="label">标签管理</button><button id="statsOpen" data-i="chart">创作统计</button><button id="trash" data-i="trash">回收站<small id="nTrash"></small></button>
 </nav>
 <div class="catlabel between">作品分类<button class="ico" title="管理分类" aria-label="管理分类" id="manageCat" data-i="plus"></button></div><div id="filters"></div></div>
-<div class="railend"><div class="identity"><span id="avatarLetter" aria-hidden="true"></span><span><b id="who">个人账号</b><span id="accountRole"></span></span></div><div class="pos"><button class="ico" aria-label="更多设置" data-i="more" id="settings" aria-controls="prefs" aria-expanded="false"></button><div class="menu" id="prefs" hidden><button id="accounts" hidden>管理后台</button><button id="profileOpen">创作者资料</button><button id="socialSaves">广场收藏 ↗</button><button id="pwaOpen" aria-haspopup="dialog">安装到设备</button><button id="openLoginSecurity" aria-haspopup="dialog">登录安全</button><button id="openDevices" aria-haspopup="dialog">登录设备</button><button id="security">修改密码</button><button id="theme">深色模式</button><button id="startPage">默认打开作品库</button><button id="examples">隐藏示例作品</button><hr><button id="backup">导出作品备份</button><button id="restore">导入作品备份</button><hr><button id="logout">退出登录</button><div class="tiny" style="padding:6px 14px">Prompt · 2.9.0</div></div></div></div></aside>
+<div class="railend"><div class="identity"><span id="avatarLetter" aria-hidden="true"></span><span><b id="who">个人账号</b><span id="accountRole"></span></span></div><div class="pos"><button class="ico" aria-label="更多设置" data-i="more" id="settings" aria-controls="prefs" aria-expanded="false"></button><div class="menu" id="prefs" hidden><button id="accounts" hidden>管理后台</button><button id="profileOpen">创作者资料</button><button id="socialSaves">广场收藏 ↗</button><button id="pwaOpen" aria-haspopup="dialog">安装到设备</button><button id="openLoginSecurity" aria-haspopup="dialog">登录安全</button><button id="openDevices" aria-haspopup="dialog">登录设备</button><button id="security">修改密码</button><button id="theme">深色模式</button><button id="startPage">默认打开作品库</button><button id="examples">隐藏示例作品</button><hr><button id="backup">导出作品备份</button><button id="restore">导入作品备份</button><hr><button id="logout">退出登录</button><div class="tiny" style="padding:6px 14px">Prompt · 2.9.1</div></div></div></div></aside>
 <div id="veil" hidden></div>
 <main id="workspace">
 <div class="toolbar"><button id="unfold" class="ico" aria-controls="rail" aria-expanded="false" aria-label="展开侧栏" title="展开侧栏" data-i="panel"></button>
@@ -758,7 +761,7 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
 <dialog class="mini" id="userDialog" aria-label="管理后台">
  <div class="between adminHead"><h2>管理后台</h2><button type="button" class="ico" data-i="close" data-close aria-label="关闭"></button></div>
  <div id="usageSummary"></div>
- <div class="flow adminTabs"><button id="usersTab" aria-pressed="true">账号管理</button><button id="safetyTab">安全与隐私</button><button id="storageTab">媒体用量</button><button id="siteTab">站点设置</button><button id="aiTab">AI 接口</button><button id="opsTab">用量与备份</button><button id="reviewTab">广场审核</button><button id="updateTab">版本</button></div>
+ <div class="flow adminTabs"><button id="usersTab" aria-pressed="true">账号管理</button><button id="safetyTab">安全与隐私</button><button id="storageTab">媒体用量</button><button id="siteTab">站点设置</button><button id="aiTab">AI 接口</button><button id="opsTab">用量与备份</button><button id="reviewTab">广场审核</button><button id="updateTab">版本<span id="updateDot" hidden> · 有更新</span></button></div>
  <form id="safetyPane" hidden autocomplete="off">
   <p id="safetyMessage" class="tiny" role="status" aria-live="polite">正在读取安全设置…</p>
   <button type="button" id="adminLoginSecurity" aria-haspopup="dialog"><span data-i="deviceDesktop">登录安全</span><span data-i="arrowRight">认证与超时</span></button>
@@ -833,9 +836,19 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
 <p class="tiny">仅支持公网 HTTPS。密钥保存在服务器本地，不回显；更换地址须重新输入。使用时会向所选服务商发送文字或预览图，可能产生费用。</p>
 <div class="between"><button type="button" class="danger" id="clearAI">删除此配置</button><button class="primary" id="saveAI">保存 AI 设置</button></div>
 </form>
-<div id="updatePane" hidden><div class="between"><div><h3>版本更新</h3><p class="tiny">当前版本 v2.9.0</p></div><button class="primary" id="checkUpdate">检查更新</button></div>
-<div id="releaseResult" role="status" class="tiny">点击后从 GitHub 查询稳定版与预览版，不会自动安装。</div>
-<p class="tiny">升级前请保留整站快照，并单独保管 AI 密钥。命令需在 VPS 的 root 终端手动执行，不要降级覆盖现有数据。</p><a href="https://github.com/moyuhai223/prompt-gallery/releases" target="_blank" rel="noopener noreferrer">查看 GitHub 发布记录 ↗</a></div>
+<div id="updatePane" hidden><div class="between"><div><h3>版本更新</h3><p class="tiny">当前版本 <span id="runningVersion">v2.9.1</span></p></div><button class="primary" id="checkUpdate">检查更新</button></div>
+<div id="releaseResult" class="tiny" aria-live="polite">将检查 GitHub 稳定版，不会自动安装。</div>
+<div id="upgradeProgress" class="releaseRow" hidden role="status"><b id="upgradeStage"></b><progress id="upgradeMeter" max="7" aria-label="升级阶段"></progress><span class="tiny" id="upgradeAdvice"></span></div>
+<form id="upgradeConfirm" hidden autocomplete="off">
+ <strong id="upgradeTitle"></strong>
+ <p class="tiny">升级器会验签、备份数据库，随后短暂重启。若启动失败，会尝试恢复旧程序，不会自动覆盖数据库。</p>
+ <label class="flow"><input id="upgradeConsent" type="checkbox" required>已另存可恢复的备份、密钥配置及外部原图</label>
+ <label>管理员当前密码<input id="upgradePassword" type="password" required maxlength="256" autocomplete="current-password"></label>
+ <div class="flow"><button id="upgradeCancel" class="ghost" type="button">取消</button><button class="primary" id="upgradeSubmit" type="submit">确认升级</button></div>
+</form>
+<p id="upgradeNotice" class="tiny" role="status"></p>
+<details id="upgradeLog"><summary>网页升级记录</summary><ul id="upgradeHistory"></ul></details>
+<p class="tiny">只安装正式版。点击检查时可能使用 5 分钟内的缓存；升级前将重新核对版本。</p><a href="https://github.com/moyuhai223/prompt-gallery/releases" target="_blank" rel="noopener noreferrer">查看 GitHub 发布记录 ↗</a></div>
 <form id="siteForm" hidden>
   <label>网站名称<input id="siteName" required maxlength="32" placeholder="Prompt."></label>
   <div class="flow"><img id="logoPreview" alt="站点图标" hidden width="48" height="48"><label class="ghost" id="chooseLogo">上传 Logo<input id="siteLogo" hidden type="file" accept="image/png,image/jpeg,image/webp"></label><button type="button" id="clearLogo">恢复默认图标</button></div>
@@ -1817,7 +1830,7 @@ for(const [id,action] of Object.entries({batchLike:'like',batchUnlike:'unlike',b
 // Site settings are server-authorized. Only the public name and logo reach the login page.
 let siteRevision=0,logoValue='',adminRequest=0;
 const bytesLabel=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':n>=1024?Math.round(n/1024)+' KB':n+' B';
-function adminTab(id){for(const [tab,pane] of [['usersTab','userForm'],['safetyTab','safetyPane'],['storageTab','storagePane'],['siteTab','siteForm'],['aiTab','aiConfig'],['updateTab','updatePane'],['opsTab','opsPane'],['reviewTab','reviewPane']]){press($(tab),tab===id);$(pane).hidden=tab!==id}securityPanel.select(id==='safetyTab');if(id==='reviewTab')loadReview();if(id==='opsTab')opsPage();else{++opsEpoch;clearTimeout(opsPoll);$('davPassword').value=$('s3Secret').value=''}}
+function adminTab(id){for(const [tab,pane] of [['usersTab','userForm'],['safetyTab','safetyPane'],['storageTab','storagePane'],['siteTab','siteForm'],['aiTab','aiConfig'],['updateTab','updatePane'],['opsTab','opsPane'],['reviewTab','reviewPane']]){press($(tab),tab===id);$(pane).hidden=tab!==id}securityPanel.select(id==='safetyTab');document.dispatchEvent(new CustomEvent('adminsection',{detail:id}));if(id==='reviewTab')loadReview();if(id==='opsTab')opsPage();else{++opsEpoch;clearTimeout(opsPoll);$('davPassword').value=$('s3Secret').value=''}}
 for(const id of ['usersTab','safetyTab','storageTab','siteTab','aiTab','updateTab','opsTab','reviewTab'])$(id).onclick=()=>adminTab(id);
 function setLogo(src){logoValue=src;$('logoPreview').hidden=!src;if(src)$('logoPreview').src=src;else $('logoPreview').removeAttribute('src')}
 async function usage(load=false){
@@ -1917,19 +1930,7 @@ $('shareForm').onsubmit=async e=>{
 $('copyURL').onclick=async()=>{try{await navigator.clipboard.writeText(val('shareURL'));toast('链接已复制，请单独传递密码')}catch{$('shareURL').select();toast('请手动复制')}};
 $('revokeLink').onclick=async()=>{if(!sharing||!confirm('撤销后现有链接立即失效，继续吗？'))return;const row=sharing;try{await api('shares',{id:row.id,revoke:true});if(sharing===row){$('shareDialog').close();toast('已撤销分享')}}catch(e){toast(e.message)}};
 
-$('checkUpdate').onclick=async()=>{
- const box=$('releaseResult');$('checkUpdate').disabled=true;box.textContent='正在检查 GitHub…';
- try{const data=await api('admin/updates',{});box.replaceChildren();
-  for(const [field,title] of [['stable','稳定版'],['preview','预览版']]){
-   const tag=data[field],url=data[field+'URL'],row=el('div','releaseRow');row.append(el('b','',title+' · '+(tag||'暂无记录')));
-   if(url){const link=el('a','','查看更新说明 ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';const code=el('code','',`bash /opt/prompt/manage.sh --update ${field}`);
-    const copy=el('button','ghost','复制升级命令');copy.onclick=async()=>{try{await navigator.clipboard.writeText(code.textContent);toast('已复制，请在 VPS 终端执行')}catch{getSelection().selectAllChildren(code)}};
-    row.append(el('p','tiny','执行时会重新检查版本，升级前请先阅读说明。'),link,code,copy)
-   }else if(tag)row.append(el('p','tiny',tag===data.current?'当前已是此版本':'此版本低于当前安装版本，不建议降级'));
-   box.append(row)
-  }
- }catch(e){box.textContent=e.message}finally{$('checkUpdate').disabled=false}
-};
+
 
 // A profile is a provider/model combination. Only admins see endpoint paths.
 let providers=[],assistantOptions=[];

@@ -24,6 +24,28 @@ bash "./$file" --check
 3. 核对显示版本。确认已做好可恢复备份，再加 `--update` 固定升级；没有已装版本时不加选项安装。脚本在解压前验证归档签名。`--check` 不是对下载脚本本身的认证，因此不能省略上面的首次验证。v2.9.0 以前的已装管理脚本没有可信公钥，首次迁移也须先按以上步骤。不要通过 `curl | bash` 安装或更换信任根。
 4. 后续 `bash /opt/prompt/manage.sh --update latest` 仍按已装渠道选择版本。管理脚本用已安装的公钥检查签名清单，确认清单中的脚本摘要同时匹配发布信息和下载内容，并核对版本。新脚本再校验归档和文件摘要。失败时中止，不覆盖程序。签名不保证线上发布列表完整或最新。
 
+## 维护者：复用已登记的发行密钥（推荐）
+
+**构建机**：从已经审核过的源码构建，公钥和 `PIN` 必须来自独立可信渠道。命令不会上传或发布。双架构程序、说明和管理脚本均在待签归档中；先审核并复现构建，再交付工具 ZIP，另行传递整个工具包的 SHA-256。包内脚本不能证明自身可信。
+
+```bash
+python3 tools/package.py dist --public-key /trusted/release-public.pem
+python3 tools/make-signing-kit.py dist offline-signer.zip --pin "$PIN"
+```
+
+**签发机**：核对 ZIP 摘要，使用原签发电脑，断网后解压到非同步目录。Windows 需 Python 3.10–3.14（含 Tk）和受信任的 Git for Windows。双击 `START.cmd`，核对发行版本与公钥指纹，输入一次原口令并选择签发。仅使用原有的本地加密私钥；口令经标准输入传给 OpenSSL，不保存在参数、文件或环境变量里。签发脚本不联网、不尝试生成新密钥、不覆盖现有回传包，无需把私钥放到工作目录。只回传 `RETURN-v版本.zip`，其中是公钥、清单和三份签名。`START.cmd --check` 仅校验工具内容，终端模式为 `python -I -B -X utf8 sign_offline.py --terminal`。
+
+**构建机复核**：将回传 ZIP 文件路径设为 `RETURN_ZIP`。在独立、干净的源码副本中用相同可信公钥重新构建，执行以下命令。核验公钥、双架构签名、实际重建的安装器和清单，一致后才更新源码中的 `install.sh`。在冻结源码和正式发布前，须核对两个安装器、两个归档、三份签名、公钥和清单共 9 个发行附件。
+
+```bash
+python3 tools/sign-release.py dist --return-zip "$RETURN_ZIP"
+bash tools/verify-release.sh /trusted/release-public.pem dist all
+bash dist/prompt-install.sh --check amd64
+bash dist/prompt-install.sh --check arm64
+```
+
+以下生成新密钥步骤仅用于新项目首次建立信任，不适用于已有发行密钥的例行升级。
+
 ## 维护者：分离构建与签发
 
 正式私钥必须由维护者在隔离设备上生成并加密保管，建议 RSA 3072 位或以上。不要把私钥、口令放进工作区、云同步盘、CI 日志、命令行参数、聊天或发行附件。下面以预先创建且受限的 `/secure` 和 `/trusted` 目录为例。在离线签发机通过交互提示输入口令，私钥只生成一次，后续复用。

@@ -395,6 +395,8 @@ func serve(w http.ResponseWriter, r *http.Request) {
 				if u.Admin {
 					io.WriteString(w, "\n;")
 					w.Write(auditJS)
+					io.WriteString(w, "\n;")
+					w.Write(upgradeJS)
 				}
 			}
 			io.WriteString(w, "\n;")
@@ -489,6 +491,8 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		aiTool(w, r, u)
 	case path == "/api/admin/ai" && u.Admin:
 		configureAI(w, r)
+	case path == "/api/admin/upgrade" && u.Admin:
+		upgradeAPI(w, r, u)
 	case post && path == "/api/admin/updates" && u.Admin:
 		updates(w, r)
 	case path == "/api/shares":

@@ -145,6 +145,14 @@ remove_install() (
   check_tree installed
   if systemctl is-active --quiet prompt.service; then was_active=yes; fi
   if systemctl is-enabled --quiet prompt.service; then was_enabled=yes; fi
+  local web_was=none f
+  if web_owned; then
+    web_was=disabled
+    if systemctl is-enabled --quiet prompt-gallery-update.socket; then web_was=enabled; fi
+    if [[ -f $web_state/web.lock ]]; then
+      exec 7>"$web_state/web.lock"; flock -n 7 || fail '网页升级正在运行，请稍后卸载'
+    fi
+  fi
   cd /opt
   stage=$(mktemp -d /opt/.prompt-remove.XXXXXXXX)
   [[ $stage == /opt/.prompt-remove.???????? && $(realpath -e "$stage") == "$stage" ]] || fail '暂存目录异常'
@@ -156,7 +164,9 @@ remove_install() (
     done
     if [[ -f $stage/prompt.service ]]; then mv -T -- "$stage/prompt.service" "$unit"; fi
     if [[ -f $marker ]]; then unlink "$marker"; fi
+    for f in "${web_files[@]}"; do if [[ -f $stage/$f ]]; then mv -T -- "$stage/$f" "$web_units/$f"; fi; done
     systemctl daemon-reload
+    if [[ $web_was == enabled ]]; then systemctl enable --now prompt-gallery-update.socket; fi
     if [[ $was_enabled == yes ]]; then systemctl enable prompt.service; fi
     if [[ $was_active == yes ]]; then systemctl start prompt.service; fi
     rmdir -- "$stage" || echo "暂存目录保留在 $stage" >&2
@@ -164,6 +174,10 @@ remove_install() (
   }
   trap rollback_detach EXIT
   trap 'exit 130' INT TERM
+  if [[ $web_was != none ]]; then
+    systemctl disable --now prompt-gallery-update.socket
+    for f in "${web_files[@]}"; do mv -T -- "$web_units/$f" "$stage/$f"; done
+  fi
   systemctl stop prompt.service
   systemctl disable prompt.service
   check_tree installed
@@ -186,12 +200,131 @@ remove_install() (
     for file in "${folders[@]}"; do rmdir -- "$stage/home/$file"; done
     rmdir -- "$stage/home"
   fi
-  for file in "${programs[@]}" prompt.service; do
+  for file in "${programs[@]}" prompt.service "${web_files[@]}"; do
     if [[ -f $stage/$file ]]; then unlink "$stage/$file"; fi
   done
   rmdir -- "$stage"
   if [[ $choice == 9 ]]; then echo "程序已卸载，数据仍在 $app。"; else echo '程序、服务和安装目录内的本机数据已移除。'; fi
 )
+# The only privileged web entry point. No sudoers rules, HTTP listener, user
+# commands, filenames or credentials. systemd binds a group-only AF_UNIX socket.
+readonly web_units=/etc/systemd/system web_state=/var/lib/prompt-gallery-update
+web_unit() {
+  case $1 in
+    prompt-gallery-update.socket) cat <<'SOCKET'
+[Unit]
+Description=Prompt Gallery stable update requests
+[Socket]
+ListenStream=/run/prompt-gallery-update.sock
+SocketUser=root
+SocketGroup=promptgallery
+SocketMode=0660
+Accept=yes
+MaxConnections=4
+RemoveOnStop=yes
+[Install]
+WantedBy=sockets.target
+SOCKET
+    ;;
+    prompt-gallery-update@.service) cat <<'SERVICE'
+[Unit]
+Description=Prompt Gallery verified stable update
+[Service]
+Type=exec
+ExecStart=/bin/bash /opt/prompt/manage.sh --web-update
+WorkingDirectory=/opt/prompt
+StandardInput=socket
+StandardOutput=journal
+StandardError=journal
+StateDirectory=prompt-gallery-update
+StateDirectoryMode=0755
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=full
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SERVICE
+    ;;
+    *) return 1 ;;
+  esac
+}
+web_files=(prompt-gallery-update.socket prompt-gallery-update@.service)
+web_owned() {
+  local f
+  for f in "${web_files[@]}"; do
+    [[ -f $web_units/$f && ! -L $web_units/$f && $(stat -c %u "$web_units/$f") == 0 ]] || return 1
+    web_unit "$f" | cmp -s - "$web_units/$f" || return 1
+  done
+}
+# Only provision a missing pair. Respect operator-disabled units and never
+# overwrite a custom unit. A failed optional setup must not brick CLI upgrades.
+install_web() (
+  local f tmp
+  for f in "${web_files[@]}"; do
+    if ! absent "$web_units/$f"; then
+      web_owned || echo '网页升级单元不是标准配置，已保留，请使用终端升级。' >&2
+      return 0
+    fi
+  done
+  tmp=$(mktemp -d "$web_units/.pg-upgrade.XXXXXXXX") || return 1
+  trap 'for f in "${web_files[@]}"; do if [[ -f $tmp/$f ]]; then unlink "$tmp/$f"; fi; done; rmdir "$tmp"' EXIT
+  for f in "${web_files[@]}"; do
+    web_unit "$f" > "$tmp/$f" && chmod 644 "$tmp/$f" || return 1
+  done
+  for f in "${web_files[@]}"; do ln "$tmp/$f" "$web_units/$f" || return 1; done
+  if ! systemctl daemon-reload || ! systemctl enable --now prompt-gallery-update.socket; then
+    systemctl disable --now prompt-gallery-update.socket || :
+    for f in "${web_files[@]}"; do if [[ $tmp/$f -ef $web_units/$f ]]; then unlink "$web_units/$f"; fi; done
+    systemctl daemon-reload || :
+    return 1
+  fi
+)
+# Atomically replace only the current job and retain the last 20 operations.
+# Never persist command output, paths, arguments, session data or passwords.
+web_progress() {
+  [[ -n ${PROMPT_WEB_ID:-} ]] || return 0
+  local tmp
+  tmp=$(mktemp "$web_state/.stage.XXXXXXXX") || return 1
+  {
+    printf '%s %s %s %s\n' "$PROMPT_WEB_ID" "$PROMPT_WEB_OLD" "$PROMPT_WEB_TARGET" "$1"
+    if [[ -f $web_state/history ]]; then
+      awk -v job="$PROMPT_WEB_ID" '$1!=job && ++n<20' "$web_state/history"
+    fi
+  } > "$tmp" && chmod 644 "$tmp" && mv -fT -- "$tmp" "$web_state/history"
+}
+web_finish() {
+  local job from to state
+  if read -r job from to state < "$web_state/history" && [[ $job == "$PROMPT_WEB_ID" ]]; then
+    case $state in done|restored|manual|current|changed) return 0 ;; esac
+    case $state in rollback|restart|health) web_progress manual ;; *) web_progress failed ;; esac
+  fi
+}
+web_update() (
+  local tag
+  [[ $EUID == 0 && -S /dev/stdin && -d $web_state && ! -L $web_state && $(stat -c %u:%a "$web_state") == 0:755 ]] || exit 1
+  IFS= read -r -n 32 -t 5 tag || exit 1
+  [[ $tag =~ ^v(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})$ ]] || exit 1
+  exec 7>"$web_state/web.lock"
+  flock -n 7 || { printf 'busy\n' >&0; exit 1; }
+  check_install
+  PROMPT_WEB_OLD=$(installed_version)
+  PROMPT_WEB_ID="$(date +%s).$BASHPID"
+  PROMPT_WEB_TARGET=$tag
+  export PROMPT_WEB_ID PROMPT_WEB_TARGET PROMPT_WEB_OLD
+  trap web_finish EXIT
+  web_progress checking
+  printf '%s\n' "$PROMPT_WEB_ID" >&0
+  exec 0</dev/null
+  update_channel stable
+  web_progress done
+)
+
 # The planner returns only a validated tag and SHA-256, never a URL or shell code.
 # Use the same pinned --update path for the actual backup, lock and health check.
 update_channel() (
@@ -215,9 +348,15 @@ update_channel() (
     [[ $plan == more ]] || break
   done
   [[ $plan != more ]] || fail '发布列表过长，无法确认最新版本。'
-  if [[ $plan == current ]]; then echo "已是最新版本或高于所选渠道（$old），未备份、未重启。"; return 0; fi
+  if [[ $plan == current ]]; then
+    if [[ -n ${PROMPT_WEB_ID:-} ]]; then web_progress current; exit 1; fi
+    echo "已是最新版本或高于所选渠道（$old），未备份、未重启。"; return 0; fi
   read -r tag digest <<< "$plan"
   [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ && $digest =~ ^[0-9a-f]{64}$ ]] || fail '更新计划无效'
+  if [[ -n ${PROMPT_WEB_ID:-} && ( $tag != "$PROMPT_WEB_TARGET" || $old != "$PROMPT_WEB_OLD" || $channel != stable ) ]]; then
+    web_progress changed; fail '待升级版本已发生变化，请重新确认'
+  fi
+  web_progress download
   echo "准备升级：$old → $tag"
   export PROMPT_UPDATE_TARGET=$tag
   if [[ $tool != "$app" && -f SHA256SUMS && $(./prompt -version) == "Prompt ${tag#v}" ]]; then
@@ -228,6 +367,7 @@ update_channel() (
     "https://github.com/moyuhai223/prompt-gallery/releases/download/$tag/install.sh" -o "$work/install.sh" || fail '下载更新脚本失败'
   printf '%s  %s\n' "$digest" "$work/install.sh" | sha256sum --check --status || fail '更新脚本 SHA256 校验失败'
   grep -Fxq "version=$tag" "$work/install.sh" || fail '更新脚本版本不匹配'
+  web_progress verify
   local asset
   command -v openssl >/dev/null && command -v base64 >/dev/null || fail '验签需要 openssl 和 base64，未启动升级'
   printf '%s' "$release_pub" | base64 -d > "$work/verify.pem" || fail '未配置有效的发行公钥'
@@ -238,9 +378,11 @@ update_channel() (
   openssl dgst -sha256 -verify "$work/verify.pem" -signature "$work/SHA256SUMS.txt.sig" "$work/SHA256SUMS.txt" >/dev/null || fail '发行清单签名校验失败，未启动升级'
   grep -Fxq "$digest  install.sh" "$work/SHA256SUMS.txt" || fail '安装脚本与签名清单不一致，未启动升级'
   echo '发行清单签名验证通过。'
+  web_progress package
   bash "$work/install.sh" --update
 )
 manage() {
+  if [[ $# == 1 && ${1:-} == --web-update ]]; then web_update; return; fi
   if [[ ${1:-} == --update ]]; then
     [[ $# == 2 ]] || fail '用法：bash /opt/prompt/manage.sh --update latest|stable|preview'
     update_channel "$2"

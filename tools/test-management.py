@@ -70,6 +70,7 @@ systemctl() {
   local service=$FIXTURE/etc/systemd/system/prompt.service
   echo "$*" >>"$FIXTURE/events"
   [[ $TEST_FAIL != "$1" ]] || return 1
+  if [[ ${!#} == prompt-gallery-update.socket ]]; then return 0; fi
   case $1 in
     cat) [[ -f $service ]] ;;
     show) if [[ $3 == FragmentPath ]]; then echo "$service"; elif [[ $TEST_FAIL == override ]]; then echo unsafe; fi ;;
@@ -130,11 +131,12 @@ exec "$TEST_CLI" "$@"
             item.mode = 0o755
             tar.addfile(item, io.BytesIO(data))
     boot = fixture(source('install.sh')).replace('if [[ -t 0 ]];','if true;')
-    boot = re.sub('helper_digest=[a-f0-9]{64}', 'helper_digest='+sha(payload['manage.sh']), boot)
+    boot = re.sub('helper_digest=(?:[a-f0-9]{64}|BUILD_REQUIRED)', 'helper_digest='+sha(payload['manage.sh']), boot)
     boot = re.sub('arch=amd64; digest=[a-f0-9]{64}', 'arch=amd64; digest='+sha((tmp/'fixture.tar.gz').read_bytes()), boot)
     boot = boot[:boot.index('# BEGIN download')] + 'fetch_package() { cp -- "$FIXTURE/fixture.tar.gz" "$archive"; }\n' + boot[boot.index('# END download'):]
     boot=re.sub(r'^release_pub=.*$', 'release_pub='+public.decode(), boot, flags=re.M)
     boot=re.sub(r'^sig_amd64=.*$', 'sig_amd64='+base64.b64encode(sign(tmp/'fixture.tar.gz')).decode(), boot, flags=re.M)
+    boot=re.sub(r'^sig_arm64=.*$', 'sig_arm64=UNUSED', boot, flags=re.M)
     write(tmp/'install.sh', boot)
     pw = 'fixture-only-local-4567'
     def action(name, answers, fail='', ok=True, expect='', args=('--menu',)):
@@ -286,6 +288,8 @@ exec "$TEST_CLI" "$@"
     assert marker.is_file() and not unit.exists() and not (app/'prompt').exists()
     action('reconnect','1\nRECONNECT',expect='已重新接入')
     live(); preserved()
+    assert (unit.parent/'prompt-gallery-update.socket').is_file()
+    assert (unit.parent/'prompt-gallery-update@.service').is_file()
     assert not marker.exists() and query('SELECT hash FROM users')==old_hash and saved.is_file()
     assert (db.parent/'storage.json').read_text()=='{}' and (db.parent/'ai.json').read_text()=='{}'
     purge='10\nPURGE\nDELETE '+base+'/opt/prompt'
@@ -293,6 +297,7 @@ exec "$TEST_CLI" "$@"
     live(); preserved()
     assert not (tmp/'deleted').exists()
     action('confirmed purge of fixture only',purge,expect='本机数据已移除')
+    assert not (unit.parent/'prompt-gallery-update.socket').exists() and not (unit.parent/'prompt-gallery-update@.service').exists()
     assert (tmp/'deleted').is_file() and not app.exists() and not unit.exists() and not list(app.parent.iterdir())
     assert (tmp/'offsite').read_text()=='no' and (tmp/'1Panel').read_text()=='no'
     print('PASS verified isolation: 1Panel and remote storage sentinels untouched')

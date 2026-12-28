@@ -61,6 +61,7 @@ install -m 644 "$bundle/prompt.service" "$unit"
 systemctl daemon-reload
 systemctl enable --now prompt.service
 healthy || fail '启动健康检查失败，请查看 journalctl -u prompt.service'
+install_web || echo '网页升级服务未启用，可继续使用终端升级。' >&2
 if [[ $reattach == yes ]]; then
   unlink "$marker"
   trap - EXIT
