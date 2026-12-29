@@ -14,6 +14,8 @@ const drawingConsole=(()=>{
  const parameters=b=>[b.options?.quality&&'质量 '+b.options.quality,b.options?.format?.toUpperCase(),b.options?.compression!=null&&'压缩 '+b.options.compression,b.options?.complexity&&'规划 '+b.options.complexity,b.options?.background&&'背景 '+b.options.background,b.options?.masked?'局部重绘':b.refs?`${b.refs} 张参考图`:'文生图'].filter(Boolean).join(' · ');
  let models=[],batches=[],currentID=0,configRev=0,epoch=0,poll,serial=0,clock=0,skew=0,usage=null,loading=false;
  let submitting=false,changing=false,saving=false,editingHere=false,requestUnclear=false,textProfiles=[],lastPrompt='',lastTitle='';
+ // Keep a deliberate choice separate from a temporary model-specific fallback.
+ let preferredSize='auto';
  const watched=new Set(),titles=new Map();
  function report(msg){const n=$('consoleAlert');n.hidden=!msg;n.textContent=msg;if(msg&&panel.open)n.scrollIntoView({block:'nearest'})}
  const references=studioTools.setupRefs(controls,report);
@@ -38,7 +40,7 @@ const drawingConsole=(()=>{
   }).join('\n\n')||'请先选择模型';
  }
  function controls(){
-  const picks=selected(),count=Number(val('drawCount')),n=picks.length*count,caps=studioTools.options(picks),refs=references.refs;
+  const picks=selected(),count=Number(val('drawCount')),n=picks.length*count,caps=studioTools.options(picks,preferredSize),refs=references.refs;
   const unpriced=picks.some(p=>!p.price),estimate=picks.reduce((sum,p)=>sum+p.price*count,0);
   let block='';
   if(loading)block='正在读取模型配置…';
@@ -124,14 +126,14 @@ const drawingConsole=(()=>{
    box.dataset.key=key;box.replaceChildren();
    for(const v of sizes.slice(0,5)){
     const [w,h]=v.split('x').map(Number),gcd=(a,b)=>b?gcd(b,a%b):a,k=gcd(w,h);
-    const x=button(`${w/k}:${h/k}`,()=>{$('jobSize').value=v;dirty()},'');x.dataset.size=v;x.title=v;x.setAttribute('aria-label','切换为 '+v);
+    const x=button(`${w/k}:${h/k}`,()=>chooseSize(v),'');x.dataset.size=v;x.title=v;x.setAttribute('aria-label','切换为 '+v);
     if(sizes.filter(s=>{const [a,b]=s.split('x').map(Number);return a*h===b*w}).length>1)x.textContent=v;
     box.append(x);
    }
    // Keep auto reachable even when a custom list has more than five fixed sizes.
    if(automatic){
-    const x=button('自动',()=>{$('jobSize').value='auto';dirty()},'');
-    x.dataset.size='auto';x.title='自动画幅 · size=auto';x.setAttribute('aria-label','切换为自动画幅（auto）');box.append(x);
+    const x=button('自动',()=>chooseSize('auto'),'');
+    x.dataset.size='auto';x.title='自动画幅 · size=auto';x.setAttribute('aria-label','切换为自动画幅（auto）');box.prepend(x);
    }
   }
   for(const x of box.children){press(x,x.dataset.size===val('jobSize'));x.disabled=submitting}
@@ -155,8 +157,9 @@ const drawingConsole=(()=>{
   if(p.rev!==configRev||!p.slots.length||p.slots.length>3||!p.slots.every(s=>models.some(m=>m.slot===s))){
    for(const m of models)m.check.checked=false;controls();report('服务设置已变化，已保留描述，请重新选择模型和参数。');return false
   }
+  preferredSize=p.size||'auto';
   for(const m of models)m.check.checked=p.slots.includes(m.slot);controls();
-  for(const [id,v] of Object.entries({jobSize:p.size,drawCount:p.count,quality:p.quality,outputFormat:p.format,complexity:p.complexity,background:p.background})){
+  for(const [id,v] of Object.entries({drawCount:p.count,quality:p.quality,outputFormat:p.format,complexity:p.complexity,background:p.background})){
    const sel=$(id);if([...sel.options].some(o=>o.value===String(v||'')))sel.value=v||'';
   }
   $('compression').value=p.compression??'';controls();return true;
@@ -171,7 +174,9 @@ const drawingConsole=(()=>{
  picker.onchange=()=>{const p=prefs.drawPresets?.[picker.selectedIndex-1];$('replacePreset').hidden=true;$('deletePreset').hidden=!p;if(p)applySettings(p)};
  $('deletePreset').onclick=async()=>{const at=picker.selectedIndex-1;if(at<0||!confirm('删除这个参数预设？'))return;if(await update({drawPresets:prefs.drawPresets.filter((_,i)=>i!==at)}))presets()};
  $('compression').oninput=dirty;
- for(const id of ['jobSize','drawCount','quality','outputFormat','complexity','background'])$(id).onchange=dirty;
+ function chooseSize(value){preferredSize=value;dirty()}
+ $('jobSize').onchange=()=>chooseSize(val('jobSize'));
+ for(const id of ['drawCount','quality','outputFormat','complexity','background'])$(id).onchange=dirty;
  function reuse(b){
   const slots=[...new Set(b.jobs.map(j=>j.slot))];if(references.refs.length&&!confirm('复用这批参数会清空当前参考图，继续？'))return;
   references.clear();report('');$('jobPrompt').value=b.prompt;tab('form');presets();dirty();
@@ -187,9 +192,10 @@ const drawingConsole=(()=>{
   if(!val('jobPrompt'))$('jobPrompt').value=b.prompt;
   // Do not forward an image to other comparison models or a reconfigured slot.
   const origin=b.rev===configRev&&models.find(p=>p.slot===j.slot&&p.drawing===j.model&&p.capabilities?.mode!=='generate');
+  preferredSize='auto';
   presets();tab('form');
   if(origin){
-   applySettings({...b.options,rev:b.rev,slots:[j.slot],count:1,size:b.size});
+   applySettings({...b.options,rev:b.rev,slots:[j.slot],count:1,size:'auto'});
    toast('已设为参考图，修改描述后再生成');
   }else{
    for(const m of models)m.check.checked=false;
@@ -447,7 +453,7 @@ const drawingConsole=(()=>{
  };
  async function open(opts={}){
   const ticket=++epoch;editingHere=!!opts.editor;
-  if(opts.editor||opts.prompt){references.clear();$('jobPrompt').value=opts.editor?val('prompt'):opts.prompt;lastPrompt=val('jobPrompt');lastTitle=opts.title||(opts.editor?val('name'):'')}
+  if(opts.editor||opts.prompt){preferredSize='auto';references.clear();$('jobPrompt').value=opts.editor?val('prompt'):opts.prompt;lastPrompt=val('jobPrompt');lastTitle=opts.title||(opts.editor?val('name'):'')}
   if(opts.batch)currentID=opts.batch;
   const slots=selected().map(m=>m.slot);$('jobSettings').hidden=$('accounts').hidden;$('jobNotification').hidden=true;
   $('jobForm').scrollTop=0;$('jobSearch').value='';$('jobFilter').value='';$('jobModel').value='';presets();grid.replaceChildren();delete grid.dataset.batch;usageRefreshed=0;

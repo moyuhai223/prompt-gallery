@@ -1,7 +1,7 @@
 // Advanced controls are opt-in. A public model name is not proof of API capabilities.
 const studioTools=(()=>{
  const labels={auto:'自动',transparent:'透明',opaque:'不透明',xhigh:'超高',max:'最高',low:'低',medium:'中',high:'高',standard:'标准',hd:'高清',jpeg:'JPEG',webp:'WebP',png:'PNG'};
- const defaults=['1024x1024','1536x1024','1024x1536','auto'];
+ const defaults=['auto','1024x1024','1536x1024','1024x1536'];
  const timeouts={drawTimeout:300,textTimeout:75,visionTimeout:120};
  const checks=id=>[...$(id).querySelectorAll('input:checked')].map(n=>n.value);
  function group(id,values){for(const v of values){const field=el('label','check'),box=el('input','');box.type='checkbox';box.value=v;field.append(box,labels[v]);$(id).append(field)}}
@@ -38,16 +38,22 @@ const studioTools=(()=>{
    status.textContent=`HTTP ${r.status} · `+(r.message||`已连接，列表中${r.found?'包含':'未找到'} ${providers[slot].drawing}。仅检测已保存的配置，不代表能够出图。`);
   }catch(e){if(at===diagnostic)status.textContent=e.message}finally{if(at===diagnostic)btn.disabled=false}
  };
- function options(models){
+ function options(models,preferredSize='auto'){
   const common=(field,fallback=[])=>{
    const sets=models.map(p=>p.capabilities?.[field]?.length?p.capabilities[field]:fallback);
    return [...new Set(sets[0]||fallback)].filter(s=>sets.every(set=>set.includes(s)));
   };
   const sizeLabel=s=>{if(s==='auto')return '自动（auto）';const [w,h]=s.split('x').map(Number),gcd=(a,b)=>b?gcd(b,a%b):a,d=gcd(w,h);return `${w/d}:${h/d} · ${w}×${h}`};
-  for(const [id,values] of [['jobSize',common('sizes',defaults)],['quality',['',...common('qualities')]],['outputFormat',['',...common('formats')]],['complexity',models.length&&models.every(m=>m.capabilities?.complexity)?['','low','medium','high']:['']],['background',models.length&&models.every(m=>m.capabilities?.background)?['','auto','opaque','transparent']:['']]]){
+  // Reorder only the intersection. A custom list must never acquire an unsupported size.
+  const sizes=common('sizes',defaults);
+  const ordered=sizes.includes('auto')?['auto',...sizes.filter(s=>s!=='auto')]:sizes;
+  for(const [id,values] of [['jobSize',ordered],['quality',['',...common('qualities')]],['outputFormat',['',...common('formats')]],['complexity',models.length&&models.every(m=>m.capabilities?.complexity)?['','low','medium','high']:['']],['background',models.length&&models.every(m=>m.capabilities?.background)?['','auto','opaque','transparent']:['']]]){
    const select=$(id),before=select.value,old=Array.from(select.options,x=>x.value);
    if(JSON.stringify(old)!==JSON.stringify(values)||!select.dataset.ready){select.dataset.ready='1';select.replaceChildren(...values.map(v=>new Option(id==='jobSize'?sizeLabel(v):labels[v]||'服务默认',v)));if(values.includes(before))select.value=before}
-   if(id!=='jobSize')select.parentElement.hidden=values.length<2;
+   if(id==='jobSize'){
+    const size=values.includes(preferredSize)?preferredSize:(values[0]||'');
+    if(select.value!==size)select.value=size;
+   }else select.parentElement.hidden=values.length<2;
   }
   $('compressionField').hidden=!(['webp','jpeg'].includes(val('outputFormat'))&&models.length&&models.every(m=>m.capabilities?.compression));
   $('jobAdvanced').hidden=['quality','outputFormat','complexity','background'].every(id=>$(id).parentElement.hidden);
