@@ -587,6 +587,10 @@ body>#siteUpdate{position:fixed;z-index:34;bottom:calc(28px + env(safe-area-inse
 dialog #siteUpdate{margin:10px 16px;background:var(--wash)}#form #siteUpdate{margin:14px 0 0}
 #siteUpdate>div{display:grid;flex:1 1 174px;overflow-wrap:anywhere;gap:2px}#siteUpdate span{color:var(--muted)}#siteUpdate button{font-size:13px;font-weight:650;min-height:34px;white-space:nowrap}
 #siteRefresh{background:var(--tone);color:var(--bg);border-radius:10px;padding:7px 12px}#siteLater{padding:5px}
+#jobDialog #historyQuick{margin:10px 0 0;gap:7px}
+#jobDialog #saveHistory{margin-left:auto;color:white;background:var(--tone);padding-inline:12px}
+#jobDialog #saveHistory:disabled{color:var(--secondary);background:var(--soft);opacity:.75}
+#historyResult{line-height:1.6;overflow-wrap:anywhere}#historyResult:not(.jobWarn){color:var(--tone)}
 .cleanupTools,.cleanupDates,.cleanupTools label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .cleanupTools{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);font-size:13px}
 .cleanupTools .cleanupDates{flex:1 1 280px}.cleanupTools label{margin:0;font-size:13px;font-weight:500;gap:6px}.cleanupTools small{flex-basis:100%;line-height:1.6}
@@ -906,8 +910,15 @@ body.dark :is(.expiryFlag,#expiryJump){color:#ffda98;background:#41321e}.jobRow:
      </select></label>
      <span class="cleanupDates" id="historyDates" hidden><label>从<input type="date" id="historyFrom" aria-label="清理开始日期"></label><label>至<input type="date" id="historyTo" aria-label="清理结束日期"></label></span>
      <button type="button" class="jobLink" id="clearFinished" disabled>清理已结束批次</button>
-     <small id="historyHint" class="tiny">仅清理本人已结束的批次，确认后才删除。</small>
-    </div><div class="jobFilters"><input id="jobSearch" type="search" placeholder="搜索历史提示词" aria-label="搜索历史提示词"><select aria-label="状态筛选" id="jobFilter"><option value="">全部状态</option><option value="done">成功</option><option value="failed">失败</option><option value="unknown">结果未知</option><option value="cancelled">已取消</option><option value="running">生成中</option><option value="queued">排队中</option></select><select aria-label="模型筛选" id="jobModel"><option value="">全部模型</option></select></div><p id="jobStats" class="tiny"></p><div id="jobRows"></div></div>
+     <small id="historyHint" class="tiny" role="status">仅清理本人已结束的批次，确认后才删除。</small>
+    </div><div class="jobFilters"><input id="jobSearch" type="search" placeholder="搜索历史提示词" aria-label="搜索历史提示词"><select aria-label="状态筛选" id="jobFilter"><option value="">全部状态</option><option value="done">成功</option><option value="failed">失败</option><option value="unknown">结果未知</option><option value="cancelled">已取消</option><option value="running">生成中</option><option value="queued">排队中</option></select><select aria-label="模型筛选" id="jobModel"><option value="">全部模型</option></select></div>
+    <div class="drawShortcuts" id="historyQuick" role="group" aria-label="按临时结果筛选">
+     <button type="button" id="showAllJobs" aria-pressed="true">全部</button>
+     <button type="button" id="showUnsaved" aria-pressed="false">未入库</button>
+     <button type="button" id="showExpiring" aria-pressed="false" title="24 小时内到期，含到期后仍可保存的结果">即将到期</button>
+     <button type="button" id="saveHistory" disabled>批量入库</button>
+    </div>
+    <p id="historyResult" class="tiny" role="status" hidden></p><p id="jobStats" class="tiny"></p><div id="jobRows"></div></div>
   </section>
  </div>
 </dialog>
@@ -1067,10 +1078,10 @@ body.dark :is(.expiryFlag,#expiryJump){color:#ffda98;background:#41321e}.jobRow:
      </select></label>
      <span class="cleanupDates" id="storageDates" hidden><label>从<input type="date" id="storageFrom" aria-label="清理开始日期"></label><label>至<input type="date" id="storageTo" aria-label="清理结束日期"></label></span>
      <button type="button" class="jobLink" id="clearMyJobs" disabled>清理我的已结束批次</button>
-     <small id="storageHint" class="tiny">仅清理本人已结束的批次，确认后才删除。</small>
+     <small id="storageHint" class="tiny" role="status">仅清理本人已结束的批次，确认后才删除。</small>
     </div>
   <button type="button" class="ghost" id="compactDB" disabled>回收数据库空间</button>
-  <p class="tiny">清理后空闲页可自动复用。需要缩小数据库文件时，再在空闲时段回收空间。</p>
+  <p class="tiny">预计释放量只统计临时图片、参考图和蒙版。清理后空闲页可复用，数据库文件不会立即缩小。</p>
  </section></div>
  <form id="aiConfig" hidden>
 <div class="between"><h3>AI 服务</h3><label class="check"><input id="aiEnabled" type="checkbox">启用 AI</label></div>
@@ -2303,21 +2314,22 @@ async function usage(load=false){
   if(busy)return;
   const vacuum=action==='vacuum',before=usage?.database;
   if(vacuum&&!confirm(`回收全站数据库的空闲空间？\n整理期间将暂停数据库读写，不会删除作品。请先备份，并确认磁盘至少有 ${Math.ceil(before/1048576*2)} MB 的额外可用空间。`))return;
-  busy=refresh.disabled=purge.disabled=compact.disabled=true;
+  busy=refresh.disabled=compact.disabled=true;drawingConsole.storagePreview(null,'正在读取清理范围…');
   state.textContent=vacuum?'正在整理数据库，请稍候…':'正在读取用量…';
   try{
    if(action==='clear')await drawingConsole.clearFinished('storage');
-   usage=await api('admin/draw-storage',vacuum?{action:'vacuum'}:undefined);
+   const [statsNow,mine]=await Promise.all([api('admin/draw-storage',vacuum?{action:'vacuum'}:undefined),api('jobs').catch(()=>null)]);
+   usage=statsNow;drawingConsole.storagePreview(mine,'无法读取本人批次，请刷新后重试。');
    stats.replaceChildren();
    for(const [label,n] of [['参考图与蒙版',usage.references+usage.masks],['临时结果图',usage.outputs],['数据库总大小',usage.database],['数据库空闲页',usage.free]]){
     const box=el('div','');box.append(el('span','tiny',label),el('b','',bytesLabel(n)));stats.append(box);
    }
    state.textContent=vacuum?`整理完成，数据库缩小了 ${bytesLabel(Math.max(0,before-usage.database))}。`:usage.busy?'有任务正在排队或生成，暂不能回收数据库空间。':!usage.free?'暂无需要回收的空闲页。':'';
-  }catch(e){usage=null;stats.replaceChildren();state.textContent=e.status?e.message:'操作结果未知，请稍后刷新查看。'}
-  finally{busy=refresh.disabled=false;purge.disabled=!usage;compact.disabled=!usage?.free||usage.busy}
+  }catch(e){usage=null;drawingConsole.storagePreview(null,'预览不可用，请刷新后重试。');stats.replaceChildren();state.textContent=e.status?e.message:'操作结果未知，请稍后刷新查看。'}
+  finally{busy=refresh.disabled=false;compact.disabled=!usage?.free||usage.busy}
  }
  document.addEventListener('adminsection',e=>{if(e.detail==='storageTab')load()});
- refresh.onclick=()=>load();purge.onclick=()=>load('clear');compact.onclick=()=>load('vacuum');
+ refresh.onclick=()=>load();purge.onclick=()=>{if(!purge.disabled)load('clear')};compact.onclick=()=>load('vacuum');
 })();
 $('clearLogo').onclick=()=>setLogo('');
 $('siteLogo').onchange=async e=>{

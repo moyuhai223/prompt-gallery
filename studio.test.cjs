@@ -98,3 +98,25 @@ test('expiry warning counts only successful unsaved output starting exactly 24h 
   assert.equal(check(now-1).urgent,false);assert.equal(check(now).urgent,true);assert.equal(check(now).unsaved,1);
   assert.equal(check(now+86400000).left,0);group.jobs[2].saved=true;assert.equal(check(now).urgent,false);
 });
+
+test('cleanup preview excludes partial, unexpected and out-of-window batches, counts bytes once',()=>{
+  const {cleanupPreview}=createStudio().tools,canSave=j=>j.state==='done'&&!j.saved;
+  const row=(created,extra,cleanupBytes)=>({created,cleanupBytes,jobs:[{state:'done'},{state:'done',saved:true},{state:extra}]});
+  const all=[row(1,'failed',7),row(2,'cancelled',211),row(3,'failed',89),row(4,'running',90),row(4,'queued',90),row(4,'other',7),row(5,'failed',33)];
+  const result=cleanupPreview(all,{from:2,until:5},canSave);
+  assert.equal(result.rows.length,2);assert.equal(result.unsaved,2);assert.equal(result.bytes,300);
+  assert.equal(cleanupPreview(all,null,canSave).rows.length,0);
+  assert.equal(cleanupPreview([row(2,'failed')],{from:1,until:3},canSave).bytes,null);
+});
+test('quick filters narrow the exact individual jobs eligible for saving across batches',()=>{
+  const {historySelection}=createStudio().tools,now=1798544800000;
+  const done=(model,extra)=>({model,state:'done',...extra});
+  const old={created:now/1000-6*86400,jobs:[done('A'),done('B'),done('A',{saved:true}),{model:'A',state:'failed'}]};
+  const recent={created:old.created+1,jobs:[done('A'),{model:'A',state:'running'}]};
+  const select=(mode,time=now)=>historySelection([old,recent],time,mode,(b,j)=>j.model==='A',j=>j.state==='done'&&!j.saved);
+  assert.equal(select('all').rows[0].matches.length,3);assert.equal(select('all').picks.length,2);
+  assert.equal(select('unsaved').rows.length,2);assert.equal(select('unsaved').rows[1].matches.length,1);
+  const due=select('urgent');assert.equal(due.rows.length,1);assert.equal(due.unsaved,2);assert.equal(due.urgent,1);
+  assert.equal(due.picks.length,1);assert.equal(due.picks[0].j,old.jobs[0]);assert.equal(select('urgent',now-1).rows.length,0);
+  old.jobs[0].saved=true;assert.equal(select('urgent').picks.length,0);assert.equal(select('unsaved').picks[0].b,recent);
+});

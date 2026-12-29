@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"database/sql"
 	"encoding/hex"
 	"encoding/json"
 	"golang.org/x/image/draw"
@@ -217,10 +218,41 @@ func upload(w http.ResponseWriter, r *http.Request, u user) {
 		fail(w, 429, "另一张图片正在处理，请稍后再试")
 		return
 	}
-	b, e := io.ReadAll(http.MaxBytesReader(w, r.Body, 30<<20))
-	if e != nil {
-		fail(w, 413, "图片不能超过 30 MB")
-		return
+	// A history save uses the same image validation, thumbnail and storage
+	// pipeline as a file upload without downloading and re-uploading the image.
+	fromJob := r.URL.Query().Get("fromJob") == "1"
+	var b []byte
+	var e error
+	if fromJob {
+		var src struct {
+			Work    string
+			Attempt int
+		}
+		if !parse(w, r, &src, 1024) {
+			return
+		}
+		if !validID.MatchString(src.Work) || src.Attempt < 1 {
+			fail(w, 400, "请检查临时结果标识")
+			return
+		}
+		e = db.QueryRowContext(r.Context(), `SELECT output FROM draw_jobs j
+ WHERE owner=? AND work=? AND attempt=? AND state='done' AND length(output) BETWEEN 1 AND ?
+ AND NOT EXISTS(SELECT 1 FROM works WHERE owner=j.owner AND id=j.work)
+ AND NOT EXISTS(SELECT 1 FROM trash WHERE owner=j.owner AND work=j.work)`, u.ID, src.Work, src.Attempt, 30<<20).Scan(&b)
+		if e == sql.ErrNoRows {
+			fail(w, 404, "临时结果已变化、已入库或不可用，请刷新历史")
+			return
+		}
+		if e != nil {
+			fail(w, 503, "暂时无法读取临时图片")
+			return
+		}
+	} else {
+		b, e = io.ReadAll(http.MaxBytesReader(w, r.Body, 30<<20))
+		if e != nil {
+			fail(w, 413, "图片不能超过 30 MB")
+			return
+		}
 	}
 	cfg, kind, e := image.DecodeConfig(bytes.NewReader(b))
 	if e != nil || cfg.Width <= 0 || cfg.Height <= 0 || cfg.Width > 16384 || cfg.Height > 16384 || int64(cfg.Width)*int64(cfg.Height) > 24000000 {
@@ -245,6 +277,10 @@ func upload(w http.ResponseWriter, r *http.Request, u user) {
 	e = storeOriginal(r.Context(), u.ID, id, "image/"+kind, b, thumb.Bytes(), time.Now().Unix())
 	if e != nil {
 		fail(w, 500, "图片保存失败")
+		return
+	}
+	if fromJob {
+		reply(w, map[string]any{"url": "/media/" + id, "width": cfg.Width, "height": cfg.Height})
 		return
 	}
 	reply(w, "/media/"+id)

@@ -100,7 +100,11 @@ func listJobs(w http.ResponseWriter, owner int64) {
 		fail(w, 503, "无法读取重试记录")
 		return
 	}
-	rows, e := tx.Query(`SELECT b.id,b.created,b.prompt,b.size,b.inputs,b.rev,j.id,j.work,j.slot,j.label,j.model,j.price,j.state,j.attempt,j.message,coalesce(o.options,'{}'),`+refDeadlineSQL+`
+	rows, e := tx.Query(`SELECT b.id,b.created,b.prompt,b.size,b.inputs,b.rev,j.id,j.work,j.slot,j.label,j.model,j.price,j.state,j.attempt,j.message,coalesce(o.options,'{}'),`+refDeadlineSQL+`,
+ CASE WHEN b.inputs>0 AND length(b.refs)>4 THEN length(b.refs) ELSE 0 END + coalesce(length(o.mask),0),
+ coalesce(length(j.output),0),
+ EXISTS(SELECT 1 FROM works WHERE owner=j.owner AND id=j.work),
+ EXISTS(SELECT 1 FROM trash WHERE owner=j.owner AND work=j.work)
  FROM draw_jobs j JOIN draw_batches b ON b.id=j.batch AND b.owner=j.owner LEFT JOIN draw_options o ON o.batch=b.id AND o.owner=b.owner WHERE j.owner=? ORDER BY b.id DESC,j.id`, owner)
 	if e != nil {
 		fail(w, 503, "任务暂不可用")
@@ -108,17 +112,20 @@ func listJobs(w http.ResponseWriter, owner int64) {
 	}
 	defer rows.Close()
 	batches := []map[string]any{}
-	var prev int64
+	var prev, cleanupBytes int64
 	var jobs []map[string]any
 	for rows.Next() {
-		var group, created, id, price, refsUntil int64
+		var group, created, id, price, refsUntil, shared, output int64
+		var inLibrary, inTrash bool
 		var prompt, size, key, label, model, state, message, options string
 		var inputs, rev, slot, attempt int
-		if rows.Scan(&group, &created, &prompt, &size, &inputs, &rev, &id, &key, &slot, &label, &model, &price, &state, &attempt, &message, &options, &refsUntil) != nil {
+		if rows.Scan(&group, &created, &prompt, &size, &inputs, &rev, &id, &key, &slot, &label, &model, &price, &state, &attempt, &message, &options, &refsUntil, &shared, &output, &inLibrary, &inTrash) != nil {
 			fail(w, 503, "读取任务失败")
 			return
 		}
 		if group != prev {
+			// Reference previews and mask belong to the batch, not each job.
+			cleanupBytes = shared
 			prev = group
 			jobs = nil
 			batches = append(batches, map[string]any{"id": group, "created": created, "prompt": prompt, "size": size, "refs": inputs, "refsUntil": refsUntil, "rev": rev, "options": json.RawMessage(options)})
@@ -127,7 +134,9 @@ func listJobs(w http.ResponseWriter, owner int64) {
 		if diag != nil {
 			message = diag.Message
 		}
-		jobs = append(jobs, map[string]any{"stage": jobStage(id, attempt, state), "diagnostic": diag, "attempts": history[id], "id": id, "work": key, "slot": slot, "label": label, "model": model, "price": price, "state": state, "attempt": attempt, "message": message})
+		cleanupBytes += output
+		batches[len(batches)-1]["cleanupBytes"] = cleanupBytes
+		jobs = append(jobs, map[string]any{"available": output > 0, "inLibrary": inLibrary, "inTrash": inTrash, "stage": jobStage(id, attempt, state), "diagnostic": diag, "attempts": history[id], "id": id, "work": key, "slot": slot, "label": label, "model": model, "price": price, "state": state, "attempt": attempt, "message": message})
 		batches[len(batches)-1]["jobs"] = jobs
 	}
 	if rows.Err() != nil {

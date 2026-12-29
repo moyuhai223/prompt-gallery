@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"net/http"
 	"strings"
@@ -292,4 +293,82 @@ func TestCleanupWindowSnapshot(t *testing.T) {
 	scratchNumber(t, `SELECT count(*) FROM draw_jobs`, 4)
 	scratchNumber(t, `SELECT count(*) FROM draw_attempts`, 4)
 	scratchNumber(t, `SELECT count(*) FROM draw_options`, 4)
+}
+
+func TestHistoryCleanupEstimate(t *testing.T) {
+	c := scratchBatch(t)
+	c.Count = 4
+	postTest(t, jobAPI(1), c, 200)
+	scratchExec(t, `UPDATE draw_batches SET refs=zeroblob(211)`)
+	scratchExec(t, `UPDATE draw_options SET mask=zeroblob(91)`)
+	scratchFail(t, 1, time.Minute)
+	scratchExec(t, `UPDATE draw_jobs SET state='done',output=zeroblob(id*100) WHERE id IN (2,3)`)
+	scratchExec(t, `UPDATE draw_jobs SET state='cancelled' WHERE id=4`)
+	postTest(t, jobAPI(1), c, 200)
+	scratchExec(t, `UPDATE draw_jobs SET state='cancelled' WHERE batch=2`)
+	check := func(want int64) {
+		t.Helper()
+		var data struct {
+			Batches []struct{ CleanupBytes int64 }
+		}
+		if json.Unmarshal([]byte(jobGet(t, 1)), &data) != nil || len(data.Batches) != 2 || data.Batches[0].CleanupBytes != 0 || data.Batches[1].CleanupBytes != want {
+			t.Fatalf("unexpected cleanup bytes: %+v; want %d", data, want)
+		}
+		if strings.Contains(jobGet(t, 2), "cleanupBytes") {
+			t.Fatal("leaked foreign history")
+		}
+	}
+	check(211 + 91 + 200 + 300)
+	scratchExec(t, `UPDATE draw_batches SET refs=x'5b5d'`)
+	scratchExec(t, `UPDATE draw_options SET mask=NULL`)
+	check(500)
+}
+
+func TestHistoryCopyOnlyCurrentOwnedResult(t *testing.T) {
+	c, src := jobSetup(t)
+	c.Count = 1
+	c.Slots = []int{0}
+	postTest(t, jobAPI(1), c, 200)
+	var id string
+	if err := db.QueryRow(`SELECT work FROM draw_jobs`).Scan(&id); err != nil {
+		t.Fatal(err)
+	}
+	copyJob := func(owner int64, attempt, want int) string {
+		t.Helper()
+		return postTest(t, func(w http.ResponseWriter, r *http.Request) {
+			r.URL.RawQuery = "fromJob=1"
+			upload(w, r, user{ID: owner})
+		}, map[string]any{"work": id, "attempt": attempt}, want)
+	}
+	copyJob(1, 1, 404)
+	raw, err := base64.StdEncoding.DecodeString(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	scratchExec(t, `UPDATE draw_jobs SET state='done',output=?,mime='image/jpeg'`, raw)
+	copyJob(2, 1, 404)
+	copyJob(1, 2, 404)
+	copyJob(1, 0, 400)
+	scratchNumber(t, `SELECT count(*) FROM media`, 2)
+	var image struct {
+		URL           string
+		Width, Height int
+	}
+	if json.Unmarshal([]byte(copyJob(1, 1, 200)), &image) != nil || !imageURL.MatchString(image.URL) || image.Width != 16 || image.Height != 8 {
+		t.Fatal(image)
+	}
+	scratchNumber(t, `SELECT count(*) FROM media WHERE owner=1 AND original=(SELECT output FROM draw_jobs) AND length(thumb)>0`, 1)
+	v := work{ID: id, Name: "入库", Cat: "其他", Prompt: c.Prompt, Images: []string{image.URL}}
+	saveTest(t, 1, change{Rows: []work{v}}, 200)
+	copyJob(1, 1, 404)
+	if !strings.Contains(jobGet(t, 1), `"inLibrary":true`) {
+		t.Fatal("missing library flag")
+	}
+	saveTest(t, 1, change{Rev: 1, Remove: []string{id}}, 200)
+	copyJob(1, 1, 404)
+	if !strings.Contains(jobGet(t, 1), `"inTrash":true`) {
+		t.Fatal("missing trash flag")
+	}
+	scratchNumber(t, `SELECT count(*) FROM media`, 3)
+	scratchNumber(t, `SELECT count(*) FROM draw_jobs WHERE state='done'`, 1)
 }

@@ -186,5 +186,30 @@ const studioTools=(()=>{
   const unsaved=batch.jobs.filter(canSave).length;
   return {until,left,unsaved,urgent:unsaved>0&&left<=86400000};
  }
- return {settings,load,options,setupRefs,draftPolicy,compare,cleanupRange,remaining,retention};
+ // Preview and confirmation use the same terminal batches. A missing estimate
+ // (e.g. an older server) is unknown, not zero.
+ function cleanupPreview(batches,range,canSave){
+  const rows=range?batches.filter(b=>b.created>=range.from&&b.created<range.until&&b.jobs.length&&
+   b.jobs.every(j=>['done','failed','cancelled'].includes(j.state))):[];
+  const bytes=rows.every(b=>Number.isSafeInteger(b.cleanupBytes)&&b.cleanupBytes>=0)?rows.reduce((n,b)=>n+b.cleanupBytes,0):null;
+  return {rows,bytes,unsaved:rows.flatMap(b=>b.jobs).filter(canSave).length};
+ }
+ // Match individual results, not whole batches: a model/status filter must not
+ // silently add other pictures from the same batch to a bulk save.
+ function historySelection(batches,now,mode,match,canSave){
+  const rows=[],picks=[];let unsaved=0,urgent=0;
+  for(const b of batches){
+   const due=retention(b,now,canSave).urgent,matches=[];
+   for(const j of b.jobs){
+    if(!match(b,j))continue;
+    const ready=canSave(j);
+    if(ready){unsaved++;if(due)urgent++}
+    if(mode==='unsaved'&&!ready||mode==='urgent'&&(!ready||!due))continue;
+    matches.push(j);if(ready)picks.push({b,j});
+   }
+   if(matches.length)rows.push({b,matches});
+  }
+  return {rows,picks,unsaved,urgent};
+ }
+ return {settings,load,options,setupRefs,draftPolicy,compare,cleanupRange,remaining,retention,cleanupPreview,historySelection};
 })();
