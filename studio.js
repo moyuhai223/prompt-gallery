@@ -1,7 +1,7 @@
 // Advanced controls are opt-in. A public model name is not proof of API capabilities.
 const studioTools=(()=>{
  const labels={auto:'自动',transparent:'透明',opaque:'不透明',xhigh:'超高',max:'最高',low:'低',medium:'中',high:'高',standard:'标准',hd:'高清',jpeg:'JPEG',webp:'WebP',png:'PNG'};
- const defaults=['1024x1024','1536x1024','1024x1536'];
+ const defaults=['1024x1024','1536x1024','1024x1536','auto'];
  const timeouts={drawTimeout:300,textTimeout:75,visionTimeout:120};
  const checks=id=>[...$(id).querySelectorAll('input:checked')].map(n=>n.value);
  function group(id,values){for(const v of values){const field=el('label','check'),box=el('input','');box.type='checkbox';box.value=v;field.append(box,labels[v]);$(id).append(field)}}
@@ -21,9 +21,16 @@ const studioTools=(()=>{
  function syncFormat(){const special=['gpt-image-2.6-sunburst','gpt-image-2.6-flare'].includes(val('drawingModel'));$('wantBase64').disabled=special;if(special)$('wantBase64').checked=false}
  $('drawingModel').oninput=syncFormat;
  $('sunburstSettings').onclick=()=>{
-  $('drawingModel').value='gpt-image-2.6-sunburst';syncFormat();$('capSizes').value=[...defaults,'1152x864','864x1152','1536x864','864x1536','auto'].join(',');$('capMode').value='both';$('capMax').value=4;
+  $('drawingModel').value='gpt-image-2.6-sunburst';syncFormat();$('capSizes').value=[...defaults,'1152x864','864x1152','1536x864','864x1536'].join(',');$('capMode').value='both';$('capMax').value=4;
   for(const id of ['capComplexity','capBackground','capMask','capCompression'])$(id).checked=true;
   for(const input of document.querySelectorAll('#capQuality input,#capFormats input'))input.checked=!['hd','standard'].includes(input.value);
+ };
+ $('addAutoSize').onclick=()=>{
+  const sizes=settings().capabilities.sizes;
+  if(!sizes.length||sizes.includes('auto'))return toast('当前画幅已包含自动（auto）');
+  const value=[...sizes,'auto'].join(',');
+  if(sizes.length>=24||value.length>$('capSizes').maxLength)return toast('请先删减自定义画幅');
+  $('capSizes').value=value;$('capSizes').focus();
  };
  $('checkModel').onclick=async()=>{
   const at=++diagnostic,btn=$('checkModel'),status=$('checkModelResult');btn.disabled=true;status.textContent='正在读取模型列表，不提交生图…';
@@ -36,10 +43,10 @@ const studioTools=(()=>{
    const sets=models.map(p=>p.capabilities?.[field]?.length?p.capabilities[field]:fallback);
    return [...new Set(sets[0]||fallback)].filter(s=>sets.every(set=>set.includes(s)));
   };
-  const sizeLabel=s=>{const [w,h]=s.split('x').map(Number),gcd=(a,b)=>b?gcd(b,a%b):a,d=gcd(w,h);return `${w/d}:${h/d} · ${w}×${h}`};
+  const sizeLabel=s=>{if(s==='auto')return '自动（auto）';const [w,h]=s.split('x').map(Number),gcd=(a,b)=>b?gcd(b,a%b):a,d=gcd(w,h);return `${w/d}:${h/d} · ${w}×${h}`};
   for(const [id,values] of [['jobSize',common('sizes',defaults)],['quality',['',...common('qualities')]],['outputFormat',['',...common('formats')]],['complexity',models.length&&models.every(m=>m.capabilities?.complexity)?['','low','medium','high']:['']],['background',models.length&&models.every(m=>m.capabilities?.background)?['','auto','opaque','transparent']:['']]]){
    const select=$(id),before=select.value,old=Array.from(select.options,x=>x.value);
-   if(JSON.stringify(old)!==JSON.stringify(values)||!select.dataset.ready){select.dataset.ready='1';select.replaceChildren(...values.map(v=>new Option(!v?'服务默认':labels[v]||sizeLabel(v),v)));if(values.includes(before))select.value=before}
+   if(JSON.stringify(old)!==JSON.stringify(values)||!select.dataset.ready){select.dataset.ready='1';select.replaceChildren(...values.map(v=>new Option(id==='jobSize'?sizeLabel(v):labels[v]||'服务默认',v)));if(values.includes(before))select.value=before}
    if(id!=='jobSize')select.parentElement.hidden=values.length<2;
   }
   $('compressionField').hidden=!(['webp','jpeg'].includes(val('outputFormat'))&&models.length&&models.every(m=>m.capabilities?.compression));
@@ -49,7 +56,8 @@ const studioTools=(()=>{
  }
  function setupRefs(change,report){
   let refs=[],mask='',busy=false,ticket=0,limit=4,active=false;
-  function clear(){++ticket;refs=[];mask='';busy=false;paint()}
+  function cancelPending(){++ticket;busy=false}
+  function clear(){cancelPending();refs=[];mask='';paint()}
   function paint(){
    const host=$('jobRefs');host.replaceChildren();
    refs.forEach((raw,i)=>{
@@ -63,15 +71,19 @@ const studioTools=(()=>{
    $('chooseRefs').disabled=$('refLibrary').disabled=full;$('maskEdit').hidden=refs.length!==1||(!caps.mask&&!mask);$('maskEdit').disabled=busy||lock;
    $('maskEdit').textContent=mask?'移除蒙版':'局部重绘';$('refState').textContent=!limit?'所选模型仅支持文生图':`${refs.length} / ${limit} 张 · 仅发送压缩预览${mask?' · 已应用蒙版':''}`;
   }
-  async function add(files){
+  async function add(files,replace=false){
    if(busy||active||!files.length)return;
-   if(refs.length+files.length>limit)return report(`当前最多支持 ${limit} 张参考图。`);
+   if(!replace&&refs.length+files.length>limit)return report(`当前最多支持 ${limit} 张参考图。`);
    const at=++ticket;busy=true;change();const added=[];
-   try{for(const file of files){
-    const local=typeof file!=='string';if(local&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>30*1024*1024))throw Error();
-    const src=local?URL.createObjectURL(file):file;
-    try{const raw=await compressedPreview(src);if(at!==ticket)return;if(raw.length>2700000)throw Error();added.push(raw)}finally{if(local)URL.revokeObjectURL(src)}
-   }if(at===ticket){refs.push(...added);mask='';report('')}}catch{if(at===ticket)report('无法读取参考图，请使用 30 MB 以内的 JPEG、PNG 或 WebP。')}
+   try{
+    for(const file of files){
+     const local=typeof file!=='string';if(local&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>30*1024*1024))throw Error();
+     const src=local?URL.createObjectURL(file):file;
+     try{const raw=await compressedPreview(src);if(at!==ticket)return;if(raw.length>2700000)throw Error();added.push(raw)}finally{if(local)URL.revokeObjectURL(src)}
+    }
+    // Only replace the draft after the new result has decoded successfully.
+    refs=replace?added:refs.concat(added);mask='';report('');return true;
+   }catch{if(at===ticket)report(replace?'无法读取这张结果图，请检查图片是否过期。原草稿已保留。':'无法读取参考图，请使用 30 MB 以内的 JPEG、PNG 或 WebP。')}
    finally{if(at===ticket){busy=false;paint()}}
   }
   $('chooseRefs').onclick=()=>$('multiRefs').click();$('multiRefs').onchange=e=>{const files=[...e.target.files];e.target.value='';add(files)};
@@ -104,7 +116,7 @@ const studioTools=(()=>{
    if(!selected)return toast('请先涂抹需要修改的位置');c.putImageData(im,0,0);mask=out.toDataURL('image/png').split(',')[1];$('maskDialog').close();change();
   };
   $('maskDialog').onclose=()=>{canvas.width=canvas.height=1;canvas.style.backgroundImage='';last=null};
-  return {clear,controls,get refs(){return refs.slice()},get mask(){return mask},get busy(){return busy}};
+  return {clear,controls,cancelPending,fromResult:src=>add([src],true),get refs(){return refs.slice()},get mask(){return mask},get busy(){return busy}};
  }
  function compare(batch,source){
   const jobs=batch.jobs.filter(j=>j.state==='done'),stage=$('compareStage');stage.classList.remove('slide');$('compareSplit').hidden=true;$('compareMode').textContent='滑动对比';$('compareZoom').value=100;$('compareSplit').value=50;

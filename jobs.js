@@ -46,6 +46,7 @@ const drawingConsole=(()=>{
   else if(n>16)block='每批最多 16 张，请减少模型或张数。';
   else if(!val('jobSize'))block='所选模型没有共同画幅，请减少选择。';
   else if(caps.required&&!refs.length)block='当前模型需要参考图。';
+  else if(refs.length&&!caps.limit)block='当前模型仅支持文生图，请更换模型或移除参考图。';
   else if(refs.length>caps.limit)block='参考图超过当前模型的限制，请移除或更换模型。';
   else if(references.mask&&!caps.mask)block='当前模型不支持蒙版，请移除或更换模型。';
   else if(val('background')==='transparent'&&!['png','webp'].includes(val('outputFormat')))block='透明背景请选择 PNG 或 WebP 格式。';
@@ -109,9 +110,16 @@ const drawingConsole=(()=>{
   if($('jobPrompt').value!==appliedText&&!confirm('替换后又做了修改，仍要撤销替换？'))return;
   $('jobPrompt').value=originalText;originalText=null;appliedText='';$('wordUndo').hidden=true;$('jobPrompt').focus();
  };
+ function frame(size){return size==='auto'?'自动（auto）':size}
+ function sizeNote(requested,actual){return requested==='auto'?' · 自动画幅':requested===actual?'':' · 请求 '+requested}
  function quickSizes(){
-  const box=$('quickSizes'),sizes=[...$('jobSize').options].map(o=>o.value).filter(v=>/^\d+x\d+$/.test(v));
-  const key=sizes.join(',');box.hidden=sizes.length<2;
+  const box=$('quickSizes'),values=Array.from($('jobSize').options,o=>o.value),hint=$('jobSizeHint');
+  const sizes=values.filter(v=>/^\d+x\d+$/.test(v)),automatic=values.includes('auto');
+  const key=values.join(',');box.hidden=!automatic&&sizes.length<2;
+  let text='';
+  if(val('jobSize')==='auto')text=references.refs.length?'模型决定输出尺寸，不保证与参考图比例一致。':'模型会根据描述选择输出尺寸。';
+  else if(!automatic&&values.length&&selected().length)text='所选模型未全部启用自动画幅。';
+  hint.hidden=!text;if(hint.textContent!==text)hint.textContent=text;
   if(box.dataset.key!==key){
    box.dataset.key=key;box.replaceChildren();
    for(const v of sizes.slice(0,5)){
@@ -119,6 +127,11 @@ const drawingConsole=(()=>{
     const x=button(`${w/k}:${h/k}`,()=>{$('jobSize').value=v;dirty()},'');x.dataset.size=v;x.title=v;x.setAttribute('aria-label','切换为 '+v);
     if(sizes.filter(s=>{const [a,b]=s.split('x').map(Number);return a*h===b*w}).length>1)x.textContent=v;
     box.append(x);
+   }
+   // Keep auto reachable even when a custom list has more than five fixed sizes.
+   if(automatic){
+    const x=button('自动',()=>{$('jobSize').value='auto';dirty()},'');
+    x.dataset.size='auto';x.title='自动画幅 · size=auto';x.setAttribute('aria-label','切换为自动画幅（auto）');box.append(x);
    }
   }
   for(const x of box.children){press(x,x.dataset.size===val('jobSize'));x.disabled=submitting}
@@ -165,6 +178,24 @@ const drawingConsole=(()=>{
   if(!applySettings({slots,rev:b.rev,size:b.size,count:b.jobs.length/slots.length,...b.options}))return false;
   if(b.refs)report(`已复用文字与参数。请重新选择 ${b.refs} 张参考图${b.options?.masked?'并绘制蒙版':''}，没有自动提交。`);
   $('jobPrompt').focus();return true;
+ }
+ async function continueEdit(b,j){
+  if(loading||submitting||changing||references.busy)return toast('正在准备，请稍后再试');
+  if(references.refs.length&&!confirm('用这张结果替换当前参考图并移除旧蒙版？保留已写的描述，不会自动提交。'))return;
+  const ticket=epoch;
+  if(!await references.fromResult(source(j))||ticket!==epoch||!panel.open)return;
+  if(!val('jobPrompt'))$('jobPrompt').value=b.prompt;
+  // Do not forward an image to other comparison models or a reconfigured slot.
+  const origin=b.rev===configRev&&models.find(p=>p.slot===j.slot&&p.drawing===j.model&&p.capabilities?.mode!=='generate');
+  presets();tab('form');
+  if(origin){
+   applySettings({...b.options,rev:b.rev,slots:[j.slot],count:1,size:b.size});
+   toast('已设为参考图，修改描述后再生成');
+  }else{
+   for(const m of models)m.check.checked=false;
+   $('drawCount').value='1';controls();report('已设为参考图。原模型不可用或不支持改图，请选择支持改图的模型。');
+  }
+  $('jobPrompt').focus();if(val('jobPrompt')===b.prompt)$('jobPrompt').select();
  }
  function view(job){$('jobFull').src=source(job);$('jobDownload').href=source(job);$('jobFullName').textContent=job.model;showDialog('jobLight')}
  $('jobLight').addEventListener('close',()=>$('jobFull').removeAttribute('src'));
@@ -241,7 +272,7 @@ const drawingConsole=(()=>{
   },'jobLink fixJob'));
  }
  const title=b=>val('resultTitle')||Array.from(b.prompt).slice(0,25).join('');
- function imageParams(b,w,h){const actual=`${w}x${h}`;return `${actual}${b.size!==actual?' · 请求 '+b.size:''} · ${parameters(b)}`}
+ function imageParams(b,w,h){const actual=`${w}x${h}`;return `${actual}${sizeNote(b.size,actual)} · ${parameters(b)}`}
  async function saveResults(b,jobs){
   if(saving)return;const cat=categoryFor(b);saving=true;paint();const name=title(b);
   try{
@@ -293,10 +324,10 @@ const drawingConsole=(()=>{
   caption.append(el('b','',j.model),el('small','',(j.label||'模型 '+(j.slot+1))+(j.attempt>1?` · 第 ${j.attempt} 次`:'')),el('time','',elapsed(j.attempts?.at(-1))));bar.append(caption,actions);
   if(j.state==='done'){
    const hero=button('',()=>view(j),'jobPic'),img=el('img',''),actual=el('small','');img.alt=j.model+' 生成结果';img.loading='lazy';
-   img.onload=()=>{const size=`${img.naturalWidth}x${img.naturalHeight}`;actual.textContent='实际 '+size+(b.size===size?'':` · 请求 ${b.size}`);actual.classList.toggle('jobWarn',b.size!=='auto'&&b.size!==size)};
+   img.onload=()=>{const size=`${img.naturalWidth}x${img.naturalHeight}`;actual.textContent='实际 '+size+sizeNote(b.size,size);actual.classList.toggle('jobWarn',b.size!=='auto'&&b.size!==size)};
    img.onerror=()=>{actual.className='jobWarn';actual.textContent='预览加载失败，请检查网络或临时结果是否过期。无需重新生图。';hero.replaceChildren(el('b','','点击重新加载预览'));hero.onclick=()=>{hero.replaceChildren(img);hero.onclick=()=>view(j);img.src=source(j)}};
    img.src=source(j);hero.append(img);node.append(hero);caption.append(actual);
-   actions.append(button(editingHere?'添加到当前作品':'带入编辑器',()=>sendEditor(b,j)),button('存到作品库',()=>saveResults(b,[j]),'ghost keepJob'));
+   actions.append(button(editingHere?'添加到当前作品':'带入编辑器',()=>sendEditor(b,j)),button('继续改图',()=>continueEdit(b,j)),button('存到作品库',()=>saveResults(b,[j]),'ghost keepJob'));
   }else{
    const surface=el('div','jobPic'),title=state(j)==='failed'?'生成失败':j.state==='running'?(phases[j.stage]||labels.running):labels[state(j)];surface.append(el('b','',title));
    if(j.message)surface.append(el('p','',j.message));if(j.diagnostic?.advice)surface.append(el('p','',j.diagnostic.advice));
@@ -316,7 +347,7 @@ const drawingConsole=(()=>{
    if(!b.prompt.toLowerCase().includes(q))continue;const matches=b.jobs.filter(j=>(!filter||state(j)===filter)&&(!val('jobModel')||j.model===model));if(!matches.length)continue;
    list.push(...matches);const row=el('div','jobRow'),pick=button('',()=>{currentID=b.id;paint();tab('now')},''),hours=Math.max(0,Math.ceil((b.created*1000+604800000-Date.now()-skew)/3600000));
    const retained=b.jobs.filter(saved).length,problem=matches.find(j=>j.state==='failed');
-   pick.append(el('b','',b.prompt),el('span','tiny',`${stamp(b.created*1000)} · ${b.size} · ${summary(b.jobs)}`),el('span','tiny',`${[...new Set(matches.map(j=>j.model))].join(' / ')} · 已保存 ${retained}/${b.jobs.length} · ${hours>24?Math.ceil(hours/24)+' 天':hours+' 小时'}后清理`));
+   pick.append(el('b','',b.prompt),el('span','tiny',`${stamp(b.created*1000)} · ${frame(b.size)} · ${summary(b.jobs)}`),el('span','tiny',`${[...new Set(matches.map(j=>j.model))].join(' / ')} · 已保存 ${retained}/${b.jobs.length} · ${hours>24?Math.ceil(hours/24)+' 天':hours+' 小时'}后清理`));
    if(problem)pick.append(el('span','tiny jobWarn',problem.message));row.append(pick);
    if(!b.jobs.some(live))row.append(button('清理',()=>{if(confirm(`清理这批任务及临时图片？还有 ${b.jobs.filter(savable).length} 张未保存，已入库作品不受影响。`))change({action:'delete',batch:b.id})},'clearJob'));
    rows.append(row);
@@ -334,7 +365,7 @@ const drawingConsole=(()=>{
   $('jobsNow').textContent=pending?`任务与结果 · ${pending}`:'任务与结果';$('jobsPast').textContent=`生成历史${batches.length?' · '+batches.length:''}`;
   if(b){
    const total=b.jobs.length,done=b.jobs.filter(j=>j.state==='done').length,waiting=b.jobs.filter(live).length;
-   $('jobCaption').textContent=`${stamp(b.created*1000)} · 请求 ${b.size} · ${parameters(b)}`;$('batchPrompt').textContent=b.prompt;
+   $('jobCaption').textContent=`${stamp(b.created*1000)} · 请求 ${frame(b.size)} · ${parameters(b)}`;$('batchPrompt').textContent=b.prompt;
    $('jobStatus').textContent=summary(b.jobs);$('jobProgress').hidden=!waiting;$('jobProgress').max=total;$('jobProgress').value=total-waiting;
    $('jobSave').hidden=total===1||!done;$('jobSave').disabled=saving||!b.jobs.some(savable);$('jobSave').textContent=saving?'保存中…':'保存成功项';$('jobSave').onclick=()=>saveResults(b,b.jobs);
    $('useJob').onclick=()=>reuse(b);$('compareJobs').hidden=done<2;$('compareJobs').onclick=()=>studioTools.compare(b,source);
@@ -425,7 +456,7 @@ const drawingConsole=(()=>{
  }
  $('jobsNow').onclick=$('stepResults').onclick=()=>tab('now');$('jobsPast').onclick=$('stepPast').onclick=()=>tab('past');$('stepForm').onclick=()=>tab('form');$('jobRefresh').onclick=refresh;
  $('jobsOpen').onclick=()=>open({history:true});$('drawOpen').onclick=()=>open();$('useStudio').onclick=()=>open({editor:true});
- panel.addEventListener('close',()=>{++epoch;clearInterval(clock);grid.replaceChildren();$('jobRows').replaceChildren();$('wordAnswer').textContent='';$('wordUse').hidden=true;$('wordUndo').hidden=true;originalText=null;appliedText='';assistantSource='';
+ panel.addEventListener('close',()=>{++epoch;references.cancelPending();clearInterval(clock);grid.replaceChildren();$('jobRows').replaceChildren();$('wordAnswer').textContent='';$('wordUse').hidden=true;$('wordUndo').hidden=true;originalText=null;appliedText='';assistantSource='';
   const n=active()?.jobs.filter(savable).length;if(n)toast(`还有 ${n} 张未入库，临时图片自提交起保留 7 天`);else if(batches.some(b=>b.jobs.some(live)))toast('已在后台生成，可从生成历史查看进度。')});
  return {open,sync:refresh};
 })();

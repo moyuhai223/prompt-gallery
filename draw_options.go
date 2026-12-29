@@ -35,7 +35,8 @@ type drawOptions struct {
 	Masked      bool   `json:"masked,omitempty"`
 }
 
-var defaultSizes = []string{"1024x1024", "1536x1024", "1024x1536"}
+// Keep square first. Explicit per-provider lists still override these choices.
+var defaultSizes = []string{"1024x1024", "1536x1024", "1024x1536", "auto"}
 
 func validSize(s string) bool {
 	if s == "auto" {
