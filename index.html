@@ -601,6 +601,53 @@ dialog #siteUpdate{margin:10px 16px;background:var(--wash)}#form #siteUpdate{mar
 body.dark :is(.expiryFlag,#expiryJump){color:#ffda98;background:#41321e}.jobRow:has(.expiryFlag:not([hidden])){border-color:#d99438}
 @media(min-width:761px){#jobDialog:has(#siteUpdate:not([hidden])) :is(#jobForm,#jobOutput){max-height:calc(91dvh - 164px);min-height:0}}
 @media(max-width:760px){body>#siteUpdate{bottom:calc(78px + env(safe-area-inset-bottom));right:4vw}#siteUpdate{padding:10px;gap:6px}#siteUpdate>div{flex-basis:148px}.cleanupTools .cleanupDates label{flex:1 1 130px}.cleanupTools input{width:100%}.cleanupTools button.jobLink{margin:0!important}}
+/* Merge uses a bounded thumbnail preview; public shares never appear here. */
+#batchBar #batchMerge{color:var(--tone);border-color:var(--tone);font-weight:600}
+#batchBar #batchMerge:disabled,#mergeDialog button:disabled{cursor:not-allowed}
+#batchMerge svg,#mergeDialog header>svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;width:18px;height:18px}
+#mergeDialog{width:min(94vw,700px);max-height:92dvh;overflow:hidden;font-size:14px}
+#mergeDialog[open]{display:flex;flex-direction:column}
+#mergeDialog header,#mergeDialog footer{display:flex;align-items:center;gap:12px;padding:16px 24px;flex:none}
+#mergeDialog header{border-bottom:1px solid var(--line)}
+#mergeDialog header>svg{color:var(--tone);width:25px;height:25px}
+#mergeDialog h2{font-size:20px;margin:0}#mergeCount{color:var(--tone);background:var(--wash);font-size:12px;font-weight:600;border-radius:20px;padding:5px 10px}
+#mergeClose{margin-left:auto}#mergeBody{padding:20px 24px;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:18px}
+#mergeBody>*{flex:none;min-width:0}#mergeBody h3,#mergeBody p{margin:0;line-height:1.6;overflow-wrap:anywhere}
+#mergeBody h3,#mergeFields label{color:var(--ink);font-size:14px;font-weight:600}
+#mergeSources,#mergeImages{display:grid;gap:9px;margin-top:9px;padding:4px;margin-inline:-4px;max-height:166px;overflow:auto;overscroll-behavior:contain}
+#mergeSources{grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr))}
+#mergeSources button{display:flex;min-width:0;border:1px solid var(--line);border-radius:13px;justify-content:flex-start;text-align:left;gap:10px;padding:9px;position:relative;color:var(--ink)}
+#mergeSources img{width:49px;height:49px;flex:none;border-radius:8px;object-fit:cover}
+#mergeSources span{min-width:0}#mergeSources b,#mergeSources small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#mergeSources b{font-size:14px;margin-bottom:4px;padding-right:14px}#mergeSources small{color:var(--muted);font-size:12px}
+#mergeSources button[aria-pressed=true],#mergeImages button[aria-pressed=true]{border-color:var(--tone);box-shadow:inset 0 0 0 1px var(--tone);background:var(--wash)}
+#mergeSources button[aria-pressed=true]::after{content:'✓';position:absolute;right:8px;top:10px;font-size:14px;color:var(--tone);font-weight:700}
+#mergeDialog #mergePrompt{margin-top:6px;color:var(--secondary);font-size:13px;max-height:68px;overflow:auto;white-space:pre-wrap}
+#mergeImages{display:flex;overflow-x:auto;scroll-snap-type:x proximity}
+#mergeImages button{border-radius:12px;flex:0 0 92px;height:92px;border:1px solid var(--line);padding:3px;position:relative;scroll-snap-align:start}
+#mergeImages img{width:100%;height:100%;object-fit:cover;border-radius:9px}
+#mergeImages span{position:absolute;left:7px;bottom:7px;color:#fff;background:#132224bf;border-radius:6px;font-size:12px;line-height:20px;min-width:20px;padding:0 5px}
+#mergeImages button[aria-pressed=true] span{background:var(--solid);color:var(--on-solid)}
+#mergeFields{display:grid;grid-template-columns:1fr 1fr;gap:12px}#mergeFields label{min-width:0}
+#mergeFields input{margin:0;padding:11px 12px;color:var(--ink);font-size:14px;font-weight:400;background:var(--bg)}
+#mergeNotes summary{cursor:pointer;color:var(--tone);line-height:1.6;font-size:13px}
+#mergeDialog #mergeMemo,#extra .tiny{white-space:pre-wrap;overflow-wrap:anywhere}
+#mergeDialog #mergeMemo{font-size:13px;max-height:160px;overflow:auto;margin-top:10px}
+#mergePolicy{background:var(--panel);padding:12px 15px;border-radius:12px}
+#mergePolicy label{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}
+#mergePolicy input{width:16px;height:16px;margin:0;padding:0;cursor:pointer}
+#mergeDialog #mergeImpact{margin-top:6px;font-size:13px;color:var(--secondary)}
+#mergeDialog footer{margin:0;color:var(--ink);border-top:1px solid var(--line);padding-bottom:max(16px,env(safe-area-inset-bottom))}
+#mergeDialog footer button{text-decoration:none;height:42px;flex:none;padding:0 21px;font-size:14px}
+#mergeStatus{margin-right:auto;color:var(--secondary);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+#mergeStatus[data-error]{color:var(--feedback)}
+@media(max-width:600px){
+ #mergeDialog{border-radius:19px;width:95vw;max-height:94dvh}#mergeDialog header,#mergeDialog footer{padding:12px 15px;gap:8px}
+ #mergeDialog h2{font-size:18px}#mergeBody{padding:13px 15px;gap:13px}
+ #mergeSources{display:flex;overflow-x:auto}#mergeSources button{flex:0 0 145px;padding:7px;gap:6px}#mergeSources img{width:38px;height:41px}
+ #mergeImages button{flex-basis:72px;height:72px}#mergeFields{grid-template-columns:1fr;gap:10px}#mergeFields input{font-size:16px;padding:9px 11px}
+ #mergeDialog footer{flex-wrap:wrap;padding-bottom:max(12px,env(safe-area-inset-bottom))}#mergeDialog footer button{padding:0 13px}#mergeStatus[data-error]{flex-basis:100%}#mergeStatus{font-size:12px}
+}
 </style><!--shared-ui--></head><body data-page="library">
 <aside id="rail" aria-label="作品导航">
 <div class="between railtop"><div class="brand"><!--site-logo--><svg viewBox="0 0 36 36" aria-hidden="true" fill="currentColor"><rect width="36" height="36" rx="10" fill="#087660"/><path fill="#a0edce" d="m6 21 12 6 12-6v4L18 31 6 25z"/><path fill="#dcfaec" d="m6 15 12 6 12-6v4L18 25 6 19z"/><path fill="white" d="m18 5 13 6.5L18 18 5 11.5z"/></svg><span>Prompt.</span></div><button id="fold" class="ico" aria-label="收起侧栏" title="收起侧栏" data-i="panel"></button></div>
@@ -671,7 +718,7 @@ body.dark :is(.expiryFlag,#expiryJump){color:#ffda98;background:#41321e}.jobRow:
 <div class="browseTools"><button id="imageSearch" data-i="picture">以图搜图</button><button id="similarReview" data-i="copy" aria-label="相似查重"><span><span class="wideText">相似</span>查重</span></button><button id="folderOpen" data-i="folder" aria-label="导入文件夹"><span><span class="wideText">导入</span>文件夹</span></button><button id="advancedOpen" data-i="funnel" aria-label="高级筛选"><span><span class="wideText">高级</span>筛选</span></button><button id="clearAdvanced" hidden>清除筛选</button><span id="quickModels"></span></div>
 <section id="batchBar" hidden aria-label="批量管理">
  <div class="between"><div class="flow"><b id="pickedCount" aria-live="polite"></b><button id="pickAll">全选当前结果</button></div><button id="batchEnd">退出多选</button></div>
- <div class="flow"><select id="batchCat" aria-label="批量分类"><option value="">移动到分类…</option></select><input id="batchTags" maxlength="180" aria-label="批量添加标签" placeholder="添加标签，用逗号分隔"><button id="batchApply" class="primary">应用</button><button id="batchLike" class="ghost">收藏</button><button id="batchUnlike" class="ghost">取消收藏</button><button id="renameBatch" class="ghost">批量重命名</button><button id="batchMark" class="ghost">评分与标记</button><button id="batchOrganize" class="ghost" data-i="spark">智能整理</button><button id="batchAlbum" class="ghost">创建专辑</button><button id="downloadZip" class="ghost">下载原图 ZIP</button><button id="batchTrash" class="danger">移入回收站</button></div>
+ <div class="flow"><select id="batchCat" aria-label="批量分类"><option value="">移动到分类…</option></select><input id="batchTags" maxlength="180" aria-label="批量添加标签" placeholder="添加标签，用逗号分隔"><button id="batchApply" class="primary">应用</button><button id="batchMerge" class="ghost" aria-haspopup="dialog" aria-controls="mergeDialog" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2c6 0 5 7 11 7h5M3 19h2c5 0 5-7 11-7m1-4 4 4-4 4"/></svg>合并作品</button><button id="batchLike" class="ghost">收藏</button><button id="batchUnlike" class="ghost">取消收藏</button><button id="renameBatch" class="ghost">批量重命名</button><button id="batchMark" class="ghost">评分与标记</button><button id="batchOrganize" class="ghost" data-i="spark">智能整理</button><button id="batchAlbum" class="ghost">创建专辑</button><button id="downloadZip" class="ghost">下载原图 ZIP</button><button id="batchTrash" class="danger">移入回收站</button></div>
 </section>
 <div id="galleryMeter" role="group" aria-label="作品浏览进度" hidden>
  <button type="button" id="galleryJump" title="回到顶部" aria-label="回到作品列表顶部" aria-controls="gallery"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l7-7 7 7M12 4v16"/></svg><span id="galleryRank"></span></button>
@@ -953,6 +1000,28 @@ body.dark :is(.expiryFlag,#expiryJump){color:#ffda98;background:#41321e}.jobRow:
  <div class="between"><b>颜色标记</b><button class="ivText" id="unsetColor">清除颜色</button></div><div id="colorPicks"></div>
  <div class="ivColor"><input id="colorLabel" type="color" aria-label="自定义颜色" value="#6355ca"><input id="colorName" placeholder="标记名称，如：待精修" aria-label="颜色名称" maxlength="24"></div>
  <p id="markNote" class="tiny"></p><button class="primary" id="markApply">保存标记</button></div>
+</dialog>
+<dialog id="mergeDialog" class="mini" aria-labelledby="mergeTitle">
+ <header><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><h2 id="mergeTitle">合并作品</h2><span id="mergeCount"></span><button type="button" id="mergeClose" class="ico" data-i="close" aria-label="关闭合并作品"></button></header>
+ <div id="mergeBody">
+  <section aria-labelledby="mergeMainLabel">
+   <div class="between"><h3 id="mergeMainLabel">选择主作品</h3><span class="tiny">沿用分类、提示词和参数</span></div>
+   <div id="mergeSources" role="group" aria-label="选择主作品"></div>
+   <p id="mergePrompt"></p>
+  </section>
+  <section aria-labelledby="mergeOrder">
+   <div class="between"><h3 id="mergeOrder">合并后的图片</h3><span class="tiny">点击缩略图设为封面</span></div>
+   <div id="mergeImages" role="group" aria-label="选择封面"></div>
+   <p class="tiny" id="mergeDedup" hidden></p>
+  </section>
+  <div id="mergeFields"><label>作品名称<input id="mergeName" maxlength="90" autocomplete="off" required></label><label>合并标签<input id="mergeTags" placeholder="用逗号分隔" autocomplete="off"></label></div>
+  <details id="mergeNotes"><summary>查看创作备注（含其他作品的提示词和参数）</summary><p id="mergeMemo"></p></details>
+  <section id="mergePolicy">
+   <label><input type="checkbox" id="mergeKeep"><span>在作品库保留其他原作</span></label>
+   <p id="mergeImpact" aria-live="polite"></p>
+  </section>
+ </div>
+ <footer><span id="mergeStatus" role="status"></span><button class="ghost" id="mergeCancel">取消</button><button class="primary" id="mergeConfirm">确认合并</button></footer>
 </dialog>
 <dialog class="mini ivDialog" id="renameDialog" aria-label="批量重命名">
  <header class="studioHd between"><h2>批量重命名</h2><button class="ico" data-close data-i="close" aria-label="关闭重命名"></button></header>
@@ -1413,13 +1482,13 @@ async function dbStart(){
  $('who').textContent=s.name;$('avatarLetter').textContent=Array.from(s.name)[0]?.toUpperCase()||'';$('accountRole').textContent=s.admin?'管理员':'个人账号';$('accounts').hidden=!s.admin;categories();render();drawingConsole.sync();
 }
 async function uploadImage(src){if(src.startsWith('/media/'))return src;if(!validSrc(src))throw Error('请选择 PNG、JPEG、WebP 或 GIF 图片');const blob=await (await fetch(src)).blob();if(blob.size>30*1024*1024)throw Error('单张图片不可超过 30 MB');const url=await api('upload',blob);try{const im=new Image();im.src=src;await im.decode();coverSizes[url]=[im.naturalWidth,im.naturalHeight];coverShapes[url]=im.naturalWidth===im.naturalHeight?'square':im.naturalWidth>im.naturalHeight?'wide':'tall'}catch{}return url}
-async function commit(rows=[],remove=[],settings=null){
+async function commit(rows=[],remove=[],settings=null,onError=null){
  if(writing){toast('上次保存尚未完成，请稍后再试');return false}writing=true;
  try{
  const clean=[];for(const row of rows){let images=[];if(row.images.length>20)throw Error('每件作品最多 20 张图片');for(let src of row.images)images.push(await uploadImage(src));clean.push({...row,images})}
  const result=await api('save',{rev,rows:clean,remove,settings});rev=result.rev;bin=result.trash||[];const changed=new Set([...remove,...clean.map(r=>r.id)]);items=items.filter(r=>!changed.has(r.id)).concat(clean);
  if(settings)prefs=settings;categories();render();return true
- }catch(e){toast(e.message);return false}finally{writing=false}
+ }catch(e){if(onError)onError(e);else toast(e.message);return false}finally{writing=false}
 }
 const update=delta=>commit([],[],{...prefs,...delta});const liked=r=>r.demo?prefs.favs.includes(r.id):r.star;
 function syncFavorite(){
@@ -1914,7 +1983,7 @@ document.addEventListener('keydown',e=>{if(document.querySelector('dialog.mini[o
 const editorValues=()=>['name','cat','prompt','engine','params','memo','negative','tags'].map(id=>$(id).value);
 let editorInitial;
 function pageHasDraft(){
- if(drawingConsole.hasDraft())return true;
+ if($('mergeDialog').open||drawingConsole.hasDraft())return true;
  if(!$('editor').open)return false;
  const initial=editing?.images||[];
  return !!busy||$('save').disabled||!editorInitial||editorValues().some((value,i)=>value!==editorInitial[i])||draft.length!==initial.length||draft.some((src,i)=>src!==initial[i]);
@@ -2263,6 +2332,8 @@ $('editor').addEventListener('close',()=>{detected.clear();draft=[];syncMetadata
 let selecting=false,visibleWorks=[];const picked=new Set();
 function selectionUI(){
  $('batchBar').hidden=!selecting;
+ $('batchMerge').disabled=picked.size<2;
+ $('batchMerge').title=picked.size<2?'请先选择至少两件作品':'合并选中的作品';
  $('pickedCount').textContent=`已选 ${picked.size} / ${visibleWorks.length}`;
  $('pickAll').textContent=picked.size&&picked.size===visibleWorks.length?'清空选择':'全选当前结果';
  for(const id of ['batchApply','batchLike','batchUnlike','batchTrash','batchAlbum','batchOrganize','renameBatch','batchMark','downloadZip'])$(id).disabled=!picked.size;

@@ -38,6 +38,9 @@ var viewerJS []byte
 //go:embed dashboard.cjs
 var dashboardJS []byte
 
+//go:embed merge.cjs
+var mergeJS []byte
+
 //go:embed images.js
 var imagesJS []byte
 
@@ -395,6 +398,8 @@ func serve(w http.ResponseWriter, r *http.Request) {
 				w.Write(studioJS)
 				io.WriteString(w, "\n;")
 				w.Write(jobsJS)
+				io.WriteString(w, "\n;")
+				w.Write(mergeJS)
 				io.WriteString(w, "\n;")
 				w.Write(imagesJS)
 				io.WriteString(w, "\n;")
