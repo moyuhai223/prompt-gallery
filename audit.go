@@ -29,13 +29,13 @@ const clearAudit = `DELETE FROM security_audit; DELETE FROM sqlite_sequence WHER
 var auditKinds = map[string]string{
 	"login": "access", "logout": "access", "second_step": "access", "otp_login": "access", "recovery_login": "access", "revoke": "access", "others": "access", "devices": "access",
 	"login_policy": "account", "idle": "account", "begin": "account", "enable": "account", "disable": "account", "rotate": "account", "password": "account", "users": "account", "user_create": "account", "user_disable": "account", "user_enable": "account", "user_reset": "account", "local_reset": "account",
-	"upgrade_request": "admin", "privacy": "admin", "private_on": "admin", "private_off": "admin", "site": "admin", "storage": "admin", "ai": "admin", "key_generated": "admin", "key_enable": "admin", "key_rotate": "admin", "key_disable": "admin",
+	"compact_db": "admin", "upgrade_request": "admin", "privacy": "admin", "private_on": "admin", "private_off": "admin", "site": "admin", "storage": "admin", "ai": "admin", "key_generated": "admin", "key_enable": "admin", "key_rotate": "admin", "key_disable": "admin",
 	"backup_request": "backup", "manual_backup": "backup", "scheduled_backup": "backup", "cli_backup": "backup", "restore_prepared": "backup",
 }
 var auditResults = map[string]bool{"ok": true, "failed": true, "limited": true, "pending": true, "partial": true}
 var auditRoutes = map[string]string{
 	"/api/login": "login", "/api/logout": "logout", "/api/sessions": "devices", "/api/login-security": "login_policy", "/api/password": "password", "/api/users": "users",
-	"/api/admin/upgrade": "upgrade_request", "/api/admin/security": "privacy", "/api/admin/storage": "storage", "/api/admin/ai": "ai", "/api/admin": "site", "/api/admin/backup-key": "key_generated", "/api/admin/backup": "backup_request",
+	"/api/admin/draw-storage": "compact_db", "/api/admin/upgrade": "upgrade_request", "/api/admin/security": "privacy", "/api/admin/storage": "storage", "/api/admin/ai": "ai", "/api/admin": "site", "/api/admin/backup-key": "key_generated", "/api/admin/backup": "backup_request",
 }
 
 type auditDB interface {

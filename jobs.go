@@ -43,6 +43,7 @@ type drawCommand struct {
 	Options      drawOptions
 	Attempt      int
 	Retry        []retryItem
+	Finished     []finishedBatch
 	Action       string
 	ID, Batch    int64
 	Prompt, Size string
@@ -63,6 +64,8 @@ func drawingJobs(w http.ResponseWriter, r *http.Request, u user) {
 	switch c.Action {
 	case "create":
 		enqueueDraw(w, u, c)
+	case "clearFinished":
+		clearFinished(w, u.ID, c.Finished)
 	case "retryFailed":
 		retryFailed(w, u, c)
 	case "cancel", "retry", "delete":
@@ -96,7 +99,7 @@ func listJobs(w http.ResponseWriter, owner int64) {
 		fail(w, 503, "无法读取重试记录")
 		return
 	}
-	rows, e := tx.Query(`SELECT b.id,b.created,b.prompt,b.size,b.inputs,b.rev,j.id,j.work,j.slot,j.label,j.model,j.price,j.state,j.attempt,j.message,coalesce(o.options,'{}')
+	rows, e := tx.Query(`SELECT b.id,b.created,b.prompt,b.size,b.inputs,b.rev,j.id,j.work,j.slot,j.label,j.model,j.price,j.state,j.attempt,j.message,coalesce(o.options,'{}'),`+refDeadlineSQL+`
  FROM draw_jobs j JOIN draw_batches b ON b.id=j.batch AND b.owner=j.owner LEFT JOIN draw_options o ON o.batch=b.id AND o.owner=b.owner WHERE j.owner=? ORDER BY b.id DESC,j.id`, owner)
 	if e != nil {
 		fail(w, 503, "任务暂不可用")
@@ -107,17 +110,17 @@ func listJobs(w http.ResponseWriter, owner int64) {
 	var prev int64
 	var jobs []map[string]any
 	for rows.Next() {
-		var group, created, id, price int64
+		var group, created, id, price, refsUntil int64
 		var prompt, size, key, label, model, state, message, options string
 		var inputs, rev, slot, attempt int
-		if rows.Scan(&group, &created, &prompt, &size, &inputs, &rev, &id, &key, &slot, &label, &model, &price, &state, &attempt, &message, &options) != nil {
+		if rows.Scan(&group, &created, &prompt, &size, &inputs, &rev, &id, &key, &slot, &label, &model, &price, &state, &attempt, &message, &options, &refsUntil) != nil {
 			fail(w, 503, "读取任务失败")
 			return
 		}
 		if group != prev {
 			prev = group
 			jobs = nil
-			batches = append(batches, map[string]any{"id": group, "created": created, "prompt": prompt, "size": size, "refs": inputs, "rev": rev, "options": json.RawMessage(options)})
+			batches = append(batches, map[string]any{"id": group, "created": created, "prompt": prompt, "size": size, "refs": inputs, "refsUntil": refsUntil, "rev": rev, "options": json.RawMessage(options)})
 		}
 		diag := decodeProblem(message)
 		if diag != nil {
@@ -320,7 +323,11 @@ func changeJob(w http.ResponseWriter, u user, c drawCommand) {
 		return
 	}
 	if n, _ := res.RowsAffected(); n != 1 {
-		fail(w, 409, "任务不可操作、队列已满或配置已变更，请刷新")
+		msg := "任务不可操作、队列已满或配置已变更，请刷新"
+		if c.Action == "retry" {
+			msg = retryConflict(db, c.ID, u.ID, msg)
+		}
+		fail(w, 409, msg)
 		return
 	}
 	if c.Action == "cancel" {
@@ -340,6 +347,10 @@ func cleanJobs() error {
 		return e
 	}
 	defer tx.Rollback()
+	// The existing forget_draw_masks trigger clears the mask in this transaction.
+	if _, e = tx.Exec(`UPDATE draw_batches AS b SET refs=x'5b5d' WHERE b.inputs>0 AND length(b.refs)>2 AND (`+refDeadlineSQL+`) BETWEEN 1 AND ?`, time.Now().UnixMilli()); e != nil {
+		return e
+	}
 	_, e = tx.Exec(`DELETE FROM draw_batches WHERE created<? AND NOT EXISTS(SELECT 1 FROM draw_jobs WHERE batch=draw_batches.id AND state IN ('queued','running'))`, time.Now().Add(-historyTTL).Unix())
 	if e != nil {
 		return e
@@ -364,7 +375,7 @@ func startJobs() error {
 		return e
 	}
 	go func() {
-		t := time.NewTicker(time.Hour)
+		t := time.NewTicker(time.Minute)
 		defer t.Stop()
 		for range t.C {
 			if cleanJobs() != nil {
@@ -468,7 +479,8 @@ func runNextJob() bool {
 		return true
 	}
 	var refs [][]byte
-	if db.QueryRow(`SELECT refs FROM draw_batches WHERE id=? AND owner=?`, group, owner).Scan(&payload) != nil || json.Unmarshal(payload, &refs) != nil {
+	var inputs int
+	if db.QueryRow(`SELECT refs,inputs FROM draw_batches WHERE id=? AND owner=?`, group, owner).Scan(&payload, &inputs) != nil || json.Unmarshal(payload, &refs) != nil || len(refs) != inputs {
 		failJob("读取参考图失败")
 		return true
 	}

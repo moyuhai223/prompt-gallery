@@ -93,7 +93,7 @@ func retryFailed(w http.ResponseWriter, u user, c drawCommand) {
 			return
 		}
 		if n, _ := res.RowsAffected(); n != 1 {
-			fail(w, 409, "任务状态已变化或队列已满")
+			fail(w, 409, retryConflict(tx, v.ID, u.ID, "任务状态已变化或队列已满"))
 			return
 		}
 	}
@@ -111,7 +111,9 @@ type drawExecer interface {
 
 func retryOne(q drawExecer, id, owner int64, rev, attempt int) (sql.Result, error) {
 	return q.Exec(`UPDATE draw_jobs SET state='queued',ready=0,message='',attempt=attempt+1
- WHERE id=? AND owner=? AND state='failed' AND (?=0 OR attempt=?) AND attempt<32 AND batch IN(SELECT id FROM draw_batches WHERE rev=? AND owner=?) AND
+ WHERE id=? AND owner=? AND state='failed' AND (?=0 OR attempt=?) AND attempt<32 AND batch IN(
+ SELECT id FROM (SELECT b.id, `+refDeadlineSQL+` AS until_ms FROM draw_batches b WHERE b.rev=? AND b.owner=?)
+ WHERE until_ms=0 OR until_ms>unixepoch('subsec')*1000) AND
  (SELECT count(*) FROM draw_jobs WHERE owner=? AND state IN ('queued','running'))<?`, id, owner, attempt, attempt, rev, owner, owner, maxPending)
 }
 func recordOptions(tx *sql.Tx, batch, owner int64, c drawCommand, mask []byte) error {

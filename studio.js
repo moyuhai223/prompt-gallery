@@ -60,12 +60,28 @@ const studioTools=(()=>{
   return {limit:Math.min(4,...models.map(p=>p.capabilities?.mode==='generate'?0:p.capabilities?.maxRefs||4)),
    required:models.some(p=>p.capabilities?.mode==='edit'),mask:models.length>0&&models.every(p=>p.capabilities?.mask)};
  }
+ // Keep only a submission ID and a draft revision, never another image copy.
+ // A later submission supersedes the earlier one, even with identical inputs.
+ function draftPolicy(){
+  let pending=null;
+  return {
+   submit(id,revision,enabled){pending=enabled?{id,revision}:null},
+   keep(){pending=null},
+   completed(batches,revision){
+    if(!pending)return false;
+    const batch=batches.find(b=>b.id===pending.id);
+    if(!batch||revision!==pending.revision||batch.jobs.some(j=>j.state==='cancelled')){pending=null;return false}
+    if(!batch.jobs.length||!batch.jobs.every(j=>j.state==='done'))return false;
+    pending=null;return true;
+   }
+  };
+ }
  function setupRefs(change,report){
-  let refs=[],mask='',busy=false,ticket=0,limit=4,active=false;
+  let refs=[],mask='',busy=false,ticket=0,limit=4,active=false,revision=0;
   function cancelPending(){++ticket;busy=false}
   function clear(){cancelPending();refs=[];mask='';paint()}
   function paint(){
-   const host=$('jobRefs');host.replaceChildren();
+   ++revision;const host=$('jobRefs');host.replaceChildren();
    refs.forEach((raw,i)=>{
     const item=el('div','refItem'),remove=el('button',''),img=el('img','');remove.type='button';remove.setAttribute('aria-label',`移除参考图 ${i+1}`);img.src='data:image/jpeg;base64,'+raw;img.alt=`参考图 ${i+1}`;remove.append(img,el('span','','×'));
     remove.onclick=()=>{if(busy||active)return;refs.splice(i,1);mask='';paint()};item.append(remove);
@@ -73,6 +89,8 @@ const studioTools=(()=>{
    });change();
   }
   function controls(caps,lock){
+   $('clearRefs').hidden=$('refPolicyBox').hidden=!refs.length;
+   $('clearRefs').disabled=busy||lock;$('autoClearRefs').disabled=lock;
    active=lock;limit=caps.limit;const full=busy||lock||refs.length>=limit;
    $('chooseRefs').disabled=$('refLibrary').disabled=full;$('maskEdit').hidden=refs.length!==1||(!caps.mask&&!mask);$('maskEdit').disabled=busy||lock;
    $('maskEdit').textContent=mask?'移除蒙版':'局部重绘';$('refState').textContent=!limit?'所选模型仅支持文生图':`${refs.length} / ${limit} 张 · 仅发送压缩预览${mask?' · 已应用蒙版':''}`;
@@ -92,6 +110,7 @@ const studioTools=(()=>{
    }catch{if(at===ticket)report(replace?'无法读取这张结果图，请检查图片是否过期。原草稿已保留。':'无法读取参考图，请使用 30 MB 以内的 JPEG、PNG 或 WebP。')}
    finally{if(at===ticket){busy=false;paint()}}
   }
+  $('clearRefs').onclick=()=>{if(!busy&&!active){clear();report('')}};
   $('chooseRefs').onclick=()=>$('multiRefs').click();$('multiRefs').onchange=e=>{const files=[...e.target.files];e.target.value='';add(files)};
   const form=$('jobForm');form.addEventListener('paste',e=>{if(e.clipboardData.files.length){e.preventDefault();add([...e.clipboardData.files])}});
   for(const type of ['dragover','dragleave','drop'])form.addEventListener(type,e=>{if(!e.dataTransfer.types.includes('Files'))return;e.preventDefault();$('refArea').classList.toggle('refHover',type==='dragover');if(type==='drop')add([...e.dataTransfer.files])});
@@ -105,8 +124,8 @@ const studioTools=(()=>{
   $('refLibrary').onclick=()=>{$('refSearch').value='';library();showDialog('refDialog')};$('refSearch').oninput=library;$('refDialog').onclose=()=>$('refGrid').replaceChildren();
   const canvas=$('maskCanvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});let last=null;
   $('maskEdit').onclick=async()=>{
-   if(mask){mask='';change();return}const img=new Image(),raw=refs[0];img.src='data:image/jpeg;base64,'+raw;
-   try{await img.decode();if(refs[0]!==raw||!$('jobDialog').open||refs.length!==1)return;canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;canvas.style.backgroundImage=`url(${img.src})`;showDialog('maskDialog')}catch{report('无法加载参考图。')}
+   if(mask){mask='';++revision;change();return}const at=++revision,img=new Image(),raw=refs[0];img.src='data:image/jpeg;base64,'+raw;
+   try{await img.decode();if(at!==revision||refs[0]!==raw||!$('jobDialog').open||refs.length!==1)return;canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;canvas.style.backgroundImage=`url(${img.src})`;showDialog('maskDialog')}catch{report('无法加载参考图。')}
   };
   function stroke(e){
    const box=canvas.getBoundingClientRect(),x=(e.clientX-box.left)*canvas.width/box.width,y=(e.clientY-box.top)*canvas.height/box.height;
@@ -119,10 +138,10 @@ const studioTools=(()=>{
   $('maskConfirm').onclick=()=>{
    const out=el('canvas','');out.width=canvas.width;out.height=canvas.height;const c=out.getContext('2d'),im=ctx.getImageData(0,0,out.width,out.height);let selected=0;
    for(let i=0;i<im.data.length;i+=4){const marked=im.data[i+3]>127;im.data[i]=im.data[i+1]=im.data[i+2]=0;im.data[i+3]=marked?0:255;if(marked)selected++}
-   if(!selected)return toast('请先涂抹需要修改的位置');c.putImageData(im,0,0);mask=out.toDataURL('image/png').split(',')[1];$('maskDialog').close();change();
+   if(!selected)return toast('请先涂抹需要修改的位置');c.putImageData(im,0,0);mask=out.toDataURL('image/png').split(',')[1];$('maskDialog').close();++revision;change();
   };
   $('maskDialog').onclose=()=>{canvas.width=canvas.height=1;canvas.style.backgroundImage='';last=null};
-  return {clear,controls,cancelPending,fromResult:src=>add([src],true),get refs(){return refs.slice()},get mask(){return mask},get busy(){return busy}};
+  return {clear,controls,cancelPending,get revision(){return revision},fromResult:src=>add([src],true),get refs(){return refs.slice()},get mask(){return mask},get busy(){return busy}};
  }
  function compare(batch,source){
   const jobs=batch.jobs.filter(j=>j.state==='done'),stage=$('compareStage');stage.classList.remove('slide');$('compareSplit').hidden=true;$('compareMode').textContent='滑动对比';$('compareZoom').value=100;$('compareSplit').value=50;
@@ -143,5 +162,5 @@ const studioTools=(()=>{
  $('compareZoom').oninput=e=>stage.style.setProperty('--zoom',e.target.value/100);$('compareSplit').oninput=e=>stage.style.setProperty('--split',e.target.value+'%');
  stage.onpointermove=e=>{const r=e.target.getBoundingClientRect();if(!r.width||!r.height)return;const box=stage.getBoundingClientRect(),w=box.width/(stage.classList.contains('slide')?1:2);stage.style.setProperty('--focus',`${(e.clientX-box.left)%w/w*100}% ${(e.clientY-box.top)/box.height*100}%`)};
  $('studioCompare').onclose=()=>{for(const id of ['imageA','imageB'])$(id).removeAttribute('src')};
- return {settings,load,options,setupRefs,compare};
+ return {settings,load,options,setupRefs,draftPolicy,compare};
 })();

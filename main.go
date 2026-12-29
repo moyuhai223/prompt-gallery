@@ -469,6 +469,8 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		w.Write(data)
 	case path == "/api/usage" && !post:
 		usageReport(w, r, u, false)
+	case path == "/api/admin/draw-storage" && u.Admin:
+		drawStorage(w, r)
 	case path == "/api/admin/usage" && u.Admin:
 		usageReport(w, r, u, true)
 	case path == "/api/admin/security" && u.Admin:

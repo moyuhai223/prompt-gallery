@@ -9,7 +9,7 @@
     user_create:'创建账号', user_disable:'停用账号', user_enable:'启用账号', user_reset:'重置账号密码', local_reset:'本机重置管理员密码',
     privacy:'保存安全设置', private_on:'开启纯私人模式', private_off:'关闭纯私人模式', site:'保存站点设置', storage:'更新存储配置', ai:'更新 AI 配置',
     key_generated:'生成备份恢复密钥', key_enable:'开启备份加密', key_rotate:'更换备份公钥', key_disable:'关闭备份加密',
-    upgrade_request:'申请稳定版升级', backup_request:'申请手动备份', manual_backup:'手动备份', scheduled_backup:'定时备份', cli_backup:'本机命令备份', restore_prepared:'准备恢复数据库'
+    compact_db:'回收数据库空间', upgrade_request:'申请稳定版升级', backup_request:'申请手动备份', manual_backup:'手动备份', scheduled_backup:'定时备份', cli_backup:'本机命令备份', restore_prepared:'准备恢复数据库'
   };
   const labels={ok:'成功',failed:'失败',limited:'已限流',pending:'待验证',partial:'部分失败'};
   let epoch=0, cursors=[0], next=0;
