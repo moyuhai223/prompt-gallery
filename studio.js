@@ -162,5 +162,29 @@ const studioTools=(()=>{
  $('compareZoom').oninput=e=>stage.style.setProperty('--zoom',e.target.value/100);$('compareSplit').oninput=e=>stage.style.setProperty('--split',e.target.value+'%');
  stage.onpointermove=e=>{const r=e.target.getBoundingClientRect();if(!r.width||!r.height)return;const box=stage.getBoundingClientRect(),w=box.width/(stage.classList.contains('slide')?1:2);stage.style.setProperty('--focus',`${(e.clientX-box.left)%w/w*100}% ${(e.clientY-box.top)/box.height*100}%`)};
  $('studioCompare').onclose=()=>{for(const id of ['imageA','imageB'])$(id).removeAttribute('src')};
- return {settings,load,options,setupRefs,draftPolicy,compare};
+ // Submission windows are half-open UNIX seconds. Calendar dates use local
+ // midnights (including on daylight-saving transitions), not UTC dates.
+ function cleanupRange(value,start,end,now){
+  if(!Number.isFinite(now)||now<=0)return null;
+  const time=Math.floor(now/1000);
+  if(value==='all')return {from:0,until:time+1,label:'全部时间'};
+  if(['24','72','120'].includes(value))return {from:0,until:time-Number(value)*3600,label:value==='24'?'24 小时前':Number(value)/24+' 天前'};
+  if(value!=='dates'||!/^\d{4}-\d\d-\d\d$/.test(start)||!/^\d{4}-\d\d-\d\d$/.test(end)||end<start)return null;
+  const local=day=>{const d=new Date(day+'T00:00:00');return d.getFullYear()===+day.slice(0,4)&&d.getMonth()+1===+day.slice(5,7)&&d.getDate()===+day.slice(8)?d:null};
+  const first=local(start),last=local(end);if(!first||!last||first.getTime()<0)return null;
+  last.setDate(last.getDate()+1);
+  return {from:first.getTime()/1000,until:last.getTime()/1000,label:`${start} 至 ${end}（含首尾，本地日期）`};
+ }
+ function remaining(ms){
+  if(ms<=0)return '已到期';
+  if(ms<60000)return '不足 1 分钟';
+  const mins=Math.floor(ms/60000),h=Math.floor(mins/60);
+  return (h?h+' 小时':'')+(mins%60?(h?' ':'')+mins%60+' 分钟':'');
+ }
+ function retention(batch,now,canSave){
+  const until=batch.created*1000+7*86400000,left=until-now;
+  const unsaved=batch.jobs.filter(canSave).length;
+  return {until,left,unsaved,urgent:unsaved>0&&left<=86400000};
+ }
+ return {settings,load,options,setupRefs,draftPolicy,compare,cleanupRange,remaining,retention};
 })();

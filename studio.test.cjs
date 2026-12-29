@@ -65,3 +65,36 @@ test('cancel, a new draft, a second submit and continuous editing protect the re
   policy.keep();assert.equal(policy.completed([batch(2,'done')],5),false);
   policy.submit(1,5,false);assert.equal(policy.completed(success,5),false);
 });
+
+
+test('relative windows use the server clock and invalid choices never become all',()=>{
+  const {cleanupRange:range}=createStudio().tools,now=1798544800123;
+  for(const h of [24,72,120]){
+    const r=range(String(h),'','',now);
+    assert.equal(r.from,0);assert.equal(r.until,Math.floor(now/1000)-h*3600);
+  }
+  assert.equal(range('all','','',now).until,Math.floor(now/1000)+1);
+  for(const key of ['', '0', 'undefined','25','dates'])assert.equal(range(key,'','',now),null);
+  assert.equal(range('all','','',NaN),null);
+});
+test('custom cleanup dates use inclusive local calendar days, never invalid rollovers',()=>{
+  const {cleanupRange:range}=createStudio().tools,now=Date.now();
+  for(const [start,end] of [['2026-12-29','2026-12-28'],['','2026-12-29'],['2026-02-29','2026-03-01'],['2026-12-28','']])assert.equal(range('dates',start,end,now),null);
+  const today=range('dates','2026-03-08','2026-03-08',now);
+  assert.equal(today.from,new Date(2026,2,8).getTime()/1000);assert.equal(today.until,new Date(2026,2,9).getTime()/1000);
+  const leap=range('dates','2028-02-29','2028-03-01',now);
+  assert.equal(leap.until,new Date(2028,2,2).getTime()/1000);
+});
+test('countdown never reports time left after expiry or rounds a minute up to an hour',()=>{
+  const {remaining}=createStudio().tools;
+  assert.equal(remaining(-1),'已到期');assert.equal(remaining(0),'已到期');
+  assert.equal(remaining(59999),'不足 1 分钟');assert.equal(remaining(60000),'1 分钟');
+  assert.equal(remaining(3599999),'59 分钟');assert.equal(remaining(3600000),'1 小时');assert.equal(remaining(3660000),'1 小时 1 分钟');
+});
+test('expiry warning counts only successful unsaved output starting exactly 24h before removal',()=>{
+  const {retention}=createStudio().tools,created=1798544800,now=created*1000+6*86400000;
+  const group={created,jobs:[{state:'done',saved:true},{state:'failed'},{state:'done'}]};
+  const check=at=>retention(group,at,j=>j.state==='done'&&!j.saved);
+  assert.equal(check(now-1).urgent,false);assert.equal(check(now).urgent,true);assert.equal(check(now).unsaved,1);
+  assert.equal(check(now+86400000).left,0);group.jobs[2].saved=true;assert.equal(check(now).urgent,false);
+});

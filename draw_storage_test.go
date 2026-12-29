@@ -206,3 +206,90 @@ func TestScratchAdminStorageAndCompaction(t *testing.T) {
 		t.Fatal("integrity", ok, e)
 	}
 }
+
+func TestScratchSevenDayCapAndActiveBatch(t *testing.T) {
+	c := scratchBatch(t)
+	c.Count = 2
+	postTest(t, jobAPI(1), c, 200)
+	scratchExec(t, `UPDATE draw_options SET mask=zeroblob(91)`)
+	scratchExec(t, `UPDATE draw_batches SET created=unixepoch()-604800+300`)
+	scratchFail(t, 1, 3*time.Hour)
+	scratchFail(t, 2, time.Minute)
+	var list struct {
+		Batches []struct{ Created, RefsUntil int64 }
+	}
+	if err := json.Unmarshal([]byte(jobGet(t, 1)), &list); err != nil || len(list.Batches) != 1 {
+		t.Fatal(err)
+	}
+	b := list.Batches[0]
+	if b.RefsUntil != (b.Created+604800)*1000 {
+		t.Fatal("retry reaches beyond history TTL")
+	}
+	t.Log("latest failure one minute ago: retained for five minutes only (7 day cap)")
+	postTest(t, jobAPI(1), drawCommand{Action: "retry", ID: 2, Attempt: 1}, 200)
+	scratchExec(t, `UPDATE draw_batches SET created=unixepoch()-604801`)
+	sweepScratch(t)
+	scratchNumber(t, `SELECT length(refs)>4 FROM draw_batches`, 1)
+	scratchNumber(t, `SELECT length(mask) FROM draw_options`, 91)
+	scratchExec(t, `UPDATE draw_jobs SET state='running' WHERE id=2`)
+	sweepScratch(t)
+	scratchNumber(t, `SELECT count(*) FROM draw_jobs`, 2)
+	t.Log("queued/running across seven days: both jobs, references and mask retained")
+	scratchFail(t, 2, time.Second)
+	postTest(t, jobAPI(1), drawCommand{Action: "retry", ID: 2, Attempt: 2}, 409)
+	sweepScratch(t)
+	sweepScratch(t)
+	for _, table := range []string{"draw_batches", "draw_options", "draw_jobs", "draw_attempts"} {
+		scratchNumber(t, `SELECT count(*) FROM `+table, 0)
+	}
+	t.Log("finished after deadline: retry refused before sweeper; cleanup twice leaves zero orphan rows")
+}
+func TestScratchUnchangedDraftDoesNotExtendServerRetention(t *testing.T) {
+	c := scratchBatch(t)
+	c.Count = 2
+	postTest(t, jobAPI(1), c, 200)
+	scratchExec(t, `UPDATE draw_options SET mask=zeroblob(42)`)
+	scratchExec(t, `UPDATE draw_jobs SET state='done',output=zeroblob(73) WHERE id=1`)
+	scratchNumber(t, `SELECT length(refs)>4 FROM draw_batches`, 1)
+	scratchNumber(t, `SELECT length(mask) FROM draw_options`, 42)
+	scratchExec(t, `UPDATE draw_jobs SET state='done',output=zeroblob(83) WHERE id=2`)
+	scratchNumber(t, `SELECT length(refs) FROM draw_batches`, 2)
+	scratchNumber(t, `SELECT mask IS NULL FROM draw_options`, 1)
+	scratchNumber(t, `SELECT sum(length(output)) FROM draw_jobs`, 156)
+	t.Log("last success clears server inputs without removing either output")
+}
+
+func TestCleanupWindowSnapshot(t *testing.T) {
+	c := scratchBatch(t)
+	for _, owner := range []int64{1, 1, 1, 1, 2, 1} {
+		postTest(t, jobAPI(owner), c, 200)
+	}
+	now := time.Now().Unix()
+	from, until := now-7200, now-3600
+	for i, created := range []int64{from - 1, from, until - 1, until, from, from} {
+		scratchExec(t, `UPDATE draw_batches SET created=? WHERE id=?`, created, i+1)
+	}
+	scratchExec(t, `UPDATE draw_jobs SET state='done',output=zeroblob(21) WHERE id<>6`)
+	clear := func(window cleanupWindow, status int, ids ...int64) {
+		t.Helper()
+		cmd := drawCommand{Action: "clearFinished", Window: &window}
+		for _, id := range ids {
+			cmd.Finished = append(cmd.Finished, finishedBatch{ID: id, Attempts: 1})
+		}
+		postTest(t, jobAPI(1), cmd, status)
+	}
+	for _, w := range []cleanupWindow{{-1, until}, {from, from}, {until, from}, {}} {
+		clear(w, 400, 2)
+	}
+	window := cleanupWindow{from, until}
+	for _, bad := range []int64{1, 4, 5, 6, 2} {
+		// First row is valid. An out-of-window/foreign/active/duplicate second row must undo it.
+		clear(window, 409, 2, bad)
+		scratchNumber(t, `SELECT count(*) FROM draw_batches`, 6)
+	}
+	clear(window, 200, 2, 3)
+	scratchNumber(t, `SELECT count(*) FROM draw_batches WHERE id IN(1,4,5,6)`, 4)
+	scratchNumber(t, `SELECT count(*) FROM draw_jobs`, 4)
+	scratchNumber(t, `SELECT count(*) FROM draw_attempts`, 4)
+	scratchNumber(t, `SELECT count(*) FROM draw_options`, 4)
+}

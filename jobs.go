@@ -44,6 +44,7 @@ type drawCommand struct {
 	Attempt      int
 	Retry        []retryItem
 	Finished     []finishedBatch
+	Window       *cleanupWindow
 	Action       string
 	ID, Batch    int64
 	Prompt, Size string
@@ -65,7 +66,7 @@ func drawingJobs(w http.ResponseWriter, r *http.Request, u user) {
 	case "create":
 		enqueueDraw(w, u, c)
 	case "clearFinished":
-		clearFinished(w, u.ID, c.Finished)
+		clearFinished(w, u.ID, c.Finished, c.Window)
 	case "retryFailed":
 		retryFailed(w, u, c)
 	case "cancel", "retry", "delete":

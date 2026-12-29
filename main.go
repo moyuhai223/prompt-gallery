@@ -355,6 +355,7 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		u, idle = sessionUser(r, token)
 		if u.ID != 0 && (path == "/api/state" || path == "/api/session") {
 			h.Set("X-Idle-Seconds", fmt.Sprint(idle))
+			h.Set("X-Prompt-Version", versionTag)
 		}
 	}
 	if !post && path == "/api/explore" {

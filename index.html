@@ -580,6 +580,23 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
 }
 @media(max-width:395px){.fieldChoices{grid-template-columns:repeat(2,minmax(0,1fr))}#displayForm .fieldChoices label{min-height:30px}}
 @media(max-height:690px){#displayForm{gap:12px}#displayForm .displayHead{padding-top:12px}.displayLayout span{height:62px;gap:4px}#displayForm .displayPure{padding-block:10px}#displayForm legend{margin-bottom:6px}.fieldChoices{row-gap:2px}.displayFooter{padding-block:11px max(12px,env(safe-area-inset-bottom))}}
+
+/* Keep version changes visible without taking focus from an in-progress edit. */
+#siteUpdate{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:15px;padding:12px 16px;background:var(--bg);color:var(--ink);font-size:13px}
+body>#siteUpdate{position:fixed;z-index:34;bottom:calc(28px + env(safe-area-inset-bottom));right:24px;width:min(440px,92vw);box-shadow:0 6px 30px #17213d22}
+dialog #siteUpdate{margin:10px 16px;background:var(--wash)}#form #siteUpdate{margin:14px 0 0}
+#siteUpdate>div{display:grid;flex:1 1 174px;overflow-wrap:anywhere;gap:2px}#siteUpdate span{color:var(--muted)}#siteUpdate button{font-size:13px;font-weight:650;min-height:34px;white-space:nowrap}
+#siteRefresh{background:var(--tone);color:var(--bg);border-radius:10px;padding:7px 12px}#siteLater{padding:5px}
+.cleanupTools,.cleanupDates,.cleanupTools label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.cleanupTools{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);font-size:13px}
+.cleanupTools .cleanupDates{flex:1 1 280px}.cleanupTools label{margin:0;font-size:13px;font-weight:500;gap:6px}.cleanupTools small{flex-basis:100%;line-height:1.6}
+.cleanupTools select,.cleanupTools input{width:auto;min-width:0;max-width:100%;height:36px;padding:5px 9px;font-size:13px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--ink)}
+.cleanupTools button.jobLink{margin:0 0 0 auto!important;padding:7px 10px;color:var(--accent);background:var(--soft);border-radius:9px;font-size:13px;font-weight:650}.cleanupTools button:disabled{opacity:.5}
+#expiryJump,.expiryFlag,.jobRow .expiryFlag{font-size:13px;font-weight:600;line-height:1.6;overflow-wrap:anywhere;text-align:left;color:#864208;background:#fff1d9;border-radius:10px;padding:8px 12px;margin:8px 0}
+#expiryJump{width:100%;margin:0 0 6px}.jobRow .expiryFlag{padding:4px 8px;margin:2px 0;white-space:normal}.jobRow .refDeadline,#jobRefNotice{color:var(--tone);overflow-wrap:anywhere;white-space:normal}
+body.dark :is(.expiryFlag,#expiryJump){color:#ffda98;background:#41321e}.jobRow:has(.expiryFlag:not([hidden])){border-color:#d99438}
+@media(min-width:761px){#jobDialog:has(#siteUpdate:not([hidden])) :is(#jobForm,#jobOutput){max-height:calc(91dvh - 164px);min-height:0}}
+@media(max-width:760px){body>#siteUpdate{bottom:calc(78px + env(safe-area-inset-bottom));right:4vw}#siteUpdate{padding:10px;gap:6px}#siteUpdate>div{flex-basis:148px}.cleanupTools .cleanupDates label{flex:1 1 130px}.cleanupTools input{width:100%}.cleanupTools button.jobLink{margin:0!important}}
 </style><!--shared-ui--></head><body data-page="library">
 <aside id="rail" aria-label="作品导航">
 <div class="between railtop"><div class="brand"><!--site-logo--><svg viewBox="0 0 36 36" aria-hidden="true" fill="currentColor"><rect width="36" height="36" rx="10" fill="#087660"/><path fill="#a0edce" d="m6 21 12 6 12-6v4L18 31 6 25z"/><path fill="#dcfaec" d="m6 15 12 6 12-6v4L18 25 6 19z"/><path fill="white" d="m18 5 13 6.5L18 18 5 11.5z"/></svg><span>Prompt.</span></div><button id="fold" class="ico" aria-label="收起侧栏" title="收起侧栏" data-i="panel"></button></div>
@@ -878,11 +895,19 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
      <p id="batchPrompt" tabindex="0"></p>
      <div class="between jobSummary"><span id="jobStatus" aria-live="polite"></span><div class="flow"><button type="button" class="jobLink" id="compareJobs" hidden>双图对比</button><button type="button" class="jobLink" id="retryFailed" hidden>重试失败项</button><button id="jobSave" class="ghost" disabled>保存成功项</button></div></div>
      <div id="runMetrics" class="runMetrics" hidden><div class="between"><b id="runCount"></b><time id="runElapsed"></time></div><div id="runModels"></div></div>
-     <p id="jobRefNotice" class="tiny" role="status" hidden></p><progress id="jobProgress" max="1" value="0" aria-label="任务完成进度"></progress><div id="resultDestination" hidden><input id="resultTitle" maxlength="90" placeholder="作品名称（默认使用画面描述）" aria-label="作品名称"><label>存入<select id="resultCategory" aria-label="入库分类"></select></label></div><div id="jobCards"></div>
+     <p id="jobRefNotice" class="tiny" hidden></p><p id="jobExpiry" class="expiryFlag" hidden></p><progress id="jobProgress" max="1" value="0" aria-label="任务完成进度"></progress><div id="resultDestination" hidden><input id="resultTitle" maxlength="90" placeholder="作品名称（默认使用画面描述）" aria-label="作品名称"><label>存入<select id="resultCategory" aria-label="入库分类"></select></label></div><div id="jobCards"></div>
      <p class="tiny jobFoot">仅自己可见 · 保存后可在作品库编辑，清理记录不会删除作品。</p>
     </div>
    </div>
-   <div id="jobHistory" hidden><p class="tiny">最近 7 天 · 最多保留 80 张，清理记录不可撤销。</p><button type="button" id="clearFinished" class="jobLink" hidden>清理已结束批次</button><div class="jobFilters"><input id="jobSearch" type="search" placeholder="搜索历史提示词" aria-label="搜索历史提示词"><select aria-label="状态筛选" id="jobFilter"><option value="">全部状态</option><option value="done">成功</option><option value="failed">失败</option><option value="unknown">结果未知</option><option value="cancelled">已取消</option><option value="running">生成中</option><option value="queued">排队中</option></select><select aria-label="模型筛选" id="jobModel"><option value="">全部模型</option></select></div><p id="jobStats" class="tiny"></p><div id="jobRows"></div></div>
+   <div id="jobHistory" hidden><p class="tiny">最近 7 天 · 最多保留 80 张，清理记录不可撤销。</p><button type="button" id="expiryJump" hidden></button>
+    <div class="cleanupTools" id="historyCleanup" hidden>
+     <label>提交时间<select id="historyRange" aria-label="按提交时间选择清理范围">
+      <option value="24">24 小时前</option><option value="72">3 天前</option><option value="120">5 天前</option><option value="dates">自定义日期</option><option value="all">全部时间</option>
+     </select></label>
+     <span class="cleanupDates" id="historyDates" hidden><label>从<input type="date" id="historyFrom" aria-label="清理开始日期"></label><label>至<input type="date" id="historyTo" aria-label="清理结束日期"></label></span>
+     <button type="button" class="jobLink" id="clearFinished" disabled>清理已结束批次</button>
+     <small id="historyHint" class="tiny">仅清理本人已结束的批次，确认后才删除。</small>
+    </div><div class="jobFilters"><input id="jobSearch" type="search" placeholder="搜索历史提示词" aria-label="搜索历史提示词"><select aria-label="状态筛选" id="jobFilter"><option value="">全部状态</option><option value="done">成功</option><option value="failed">失败</option><option value="unknown">结果未知</option><option value="cancelled">已取消</option><option value="running">生成中</option><option value="queued">排队中</option></select><select aria-label="模型筛选" id="jobModel"><option value="">全部模型</option></select></div><p id="jobStats" class="tiny"></p><div id="jobRows"></div></div>
   </section>
  </div>
 </dialog>
@@ -895,6 +920,10 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
 <dialog class="mini" id="refDialog" aria-label="选择参考图"><div class="studioHd between"><h2>从作品库添加</h2><button data-close class="ico" data-i="close" aria-label="关闭"></button></div><input type="search" id="refSearch" placeholder="搜索作品名称" aria-label="搜索作品名称"><div id="refGrid"></div></dialog>
 <dialog class="mini" id="maskDialog" aria-label="局部重绘"><div class="studioHd between"><h2>涂抹需要重绘的区域</h2><button data-close class="ico" data-i="close" aria-label="关闭"></button></div><div class="maskStage"><canvas id="maskCanvas"></canvas></div><div class="flow studioHd"><label>笔刷 <input type="range" id="brushSize" min="3" max="180" value="40"></label><button class="jobLink" id="maskClear">清空</button><button id="maskConfirm" class="primary">应用蒙版</button></div></dialog>
 <dialog class="mini" id="studioCompare" aria-label="双图对比"><div class="studioHd between"><h2>双图对比</h2><button data-close class="ico" data-i="close" aria-label="关闭"></button></div><div class="jobOptions"><select id="compareA" aria-label="图片 A"></select><select id="compareB" aria-label="图片 B"></select></div><div id="compareStats" class="jobOptions tiny"><span id="statA"></span><span id="statB"></span></div><div id="compareStage"><img alt="图片 A" id="imageA"><div id="compareClip"><img alt="图片 B" id="imageB"></div></div><div class="studioHd flow"><button id="compareMode" class="jobLink">滑动对比</button><input aria-label="对比分界线" type="range" min="0" max="100" id="compareSplit" hidden><label>同步缩放 <input id="compareZoom" type="range" min="100" max="400" value="100"></label></div></dialog>
+<section id="siteUpdate" aria-label="站点版本变更" hidden>
+ <div role="status"><strong id="siteVersionNote"></strong><span>请先保存草稿，再刷新此页。</span></div>
+ <button type="button" id="siteRefresh">刷新页面</button><button type="button" id="siteLater">稍后</button>
+</section>
 <button id="jobNotification" hidden aria-live="polite"></button>
 <dialog class="mini ivDialog" id="visualDialog" aria-labelledby="visualTitle">
  <header class="studioHd between"><div class="row"><span class="spark" data-i="picture"></span><h2 id="visualTitle">以图搜图</h2></div><button class="ico" data-i="close" aria-label="关闭图片检索" data-close></button></header>
@@ -1032,7 +1061,15 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
   <div class="between"><h3 id="scratchTitle">生图临时存储</h3><button type="button" id="refreshScratch" class="jobLink">刷新</button></div>
   <div id="scratchStats"></div><p id="scratchState" class="tiny" role="status"></p>
   <p class="tiny">全站用量，不计入上方作品库统计。参考图与蒙版由同批任务共用；整批结束后释放，失败批次最多保留 24 小时供重试。临时结果自提交起保留 7 天。</p>
-  <div class="flow"><button type="button" class="ghost" id="clearMyJobs" disabled>清理我的已结束批次</button><button type="button" class="ghost" id="compactDB" disabled>回收数据库空间</button></div>
+  <div class="cleanupTools" id="storageCleanup">
+     <label>提交时间<select id="storageRange" aria-label="按提交时间选择清理范围">
+      <option value="24">24 小时前</option><option value="72">3 天前</option><option value="120">5 天前</option><option value="dates">自定义日期</option><option value="all">全部时间</option>
+     </select></label>
+     <span class="cleanupDates" id="storageDates" hidden><label>从<input type="date" id="storageFrom" aria-label="清理开始日期"></label><label>至<input type="date" id="storageTo" aria-label="清理结束日期"></label></span>
+     <button type="button" class="jobLink" id="clearMyJobs" disabled>清理我的已结束批次</button>
+     <small id="storageHint" class="tiny">仅清理本人已结束的批次，确认后才删除。</small>
+    </div>
+  <button type="button" class="ghost" id="compactDB" disabled>回收数据库空间</button>
   <p class="tiny">清理后空闲页可自动复用。需要缩小数据库文件时，再在空闲时段回收空间。</p>
  </section></div>
  <form id="aiConfig" hidden>
@@ -1343,8 +1380,8 @@ let owner=0,rev=0,writing=false,bin=[],atHome=false;
 async function api(path,payload){
  const post=payload!==undefined,raw=payload instanceof Blob;
  const response=await fetch('/api/'+path,{method:post?'POST':'GET',headers:{'X-Prompt':'1','X-Owner':String(owner),...(post&&!raw?{'Content-Type':'application/json'}:{})},body:post?(raw?payload:JSON.stringify(payload)):undefined});
- if(path==='state' && response.ok)pwaSession.idle(response.headers.get('X-Idle-Seconds'));
- if(response.status===401){location.replace('/');throw Error('登录已过期')}
+ if(path==='state' && response.ok){pwaSession.idle(response.headers.get('X-Idle-Seconds'));pwaSession.observeVersion(response.headers.get('X-Prompt-Version'))}
+ if(response.status===401){pwaSession.restart();throw Error('登录已过期')}
  if(!response.ok&&['jobs','usage','admin/ai/check'].includes(path)&&(!/^text\/plain\b/i.test(response.headers.get('Content-Type')||'')||[502,504,520,522,524].includes(response.status)))throw Object.assign(Error(`请求未正常返回（HTTP ${response.status}）`),{status:response.status,uncertain:true});
  if(!response.ok)throw Object.assign(Error((await response.text()).slice(0,180)||'操作失败'),{status:response.status});return response.json()
 }
@@ -1862,7 +1899,16 @@ document.addEventListener('keydown',e=>{if(document.querySelector('dialog.mini[o
  const menu=document.querySelector('.menu:not([hidden])');
  if(menu){closeMenus();$(menu.id==='prefs'?'settings':'sortBy').focus();return}
 }if(e.key==='Escape'&&document.body.classList.contains('openRail')){drawer(false);return}if(e.key==='Escape'&&selecting){selectionMode(false);return}if(e.key==='Escape'){closeMenus();$('stop').click()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('search').click()}});
-function editor(r){editing=r&&!r.demo?r:null;$('form').reset();$('opts').open=false;$('formTitle').textContent=editing?'编辑作品':'新建作品';draft=editing?[...r.images]:[];for(let k of ['name','prompt','engine','memo','params','negative','tags'])$(k).value=r?.[k]||'';$('cat').value=r?.cat||(category==='全部'?'自然':category);thumbs();$('editor').showModal();$('editor').scrollTop=0}
+// Compare in memory only; no prompt, image or credentials in browser storage.
+const editorValues=()=>['name','cat','prompt','engine','params','memo','negative','tags'].map(id=>$(id).value);
+let editorInitial;
+function pageHasDraft(){
+ if(drawingConsole.hasDraft())return true;
+ if(!$('editor').open)return false;
+ const initial=editing?.images||[];
+ return !!busy||$('save').disabled||!editorInitial||editorValues().some((value,i)=>value!==editorInitial[i])||draft.length!==initial.length||draft.some((src,i)=>src!==initial[i]);
+}
+function editor(r){editing=r&&!r.demo?r:null;$('form').reset();$('opts').open=false;$('formTitle').textContent=editing?'编辑作品':'新建作品';draft=editing?[...r.images]:[];for(let k of ['name','prompt','engine','memo','params','negative','tags'])$(k).value=r?.[k]||'';$('cat').value=r?.cat||(category==='全部'?'自然':category);editorInitial=editorValues();thumbs();$('editor').showModal();$('editor').scrollTop=0}
 $('add').onclick=()=>editor();$('edit').onclick=()=>{$('detail').close();editor(current)};
 let dragFrom=-1;
 function moveImage(from,to){
@@ -1901,7 +1947,7 @@ $('form').onsubmit=async e=>{e.preventDefault();if(!draft.length)return toast('�
 function showDialog(id){drawer(false);$(id).showModal()}
 $('logout').onclick=async()=>{try{await api('logout',{});pwaSession.changed();location.replace('/')}catch(e){toast(e.message)}};
 $('security').onclick=()=>{ $('passForm').reset();showDialog('passDialog') };
-$('passForm').onsubmit=async e=>{e.preventDefault();try{await api('password',{old:$('oldPass').value,password:$('newPass').value});location.replace('/')}catch(e){toast(e.message)}};
+$('passForm').onsubmit=async e=>{e.preventDefault();try{await api('password',{old:$('oldPass').value,password:$('newPass').value});pwaSession.restart()}catch(e){toast(e.message)}};
 async function members(){const list=await api('users');$('members').replaceChildren();for(let u of list){let row=el('div','accountRow'),t=el('span','',u.name+(u.admin?' · 管理员':u.disabled?' · 已停用':''));row.append(t);if(!u.admin){let toggle=el('button','ghost',u.disabled?'启用':'停用'),reset=el('button','ghost','重置密码');toggle.type=reset.type='button';toggle.onclick=async()=>{try{await api('users',{action:u.disabled?'enable':'disable',id:u.id});await members()}catch(e){toast(e.message)}};reset.onclick=()=>{$('accountName').value=u.name;$('accountName').disabled=true;$('userForm').dataset.id=u.id;$('createUser').textContent='保存新密码';$('accountPass').focus()};row.append(reset,toggle)}$('members').append(row)}}
 function clearUser(){$('userForm').reset();$('accountName').disabled=false;delete $('userForm').dataset.id;$('createUser').textContent='创建账号'}
 async function openAdmin(tab){
@@ -2260,7 +2306,7 @@ async function usage(load=false){
   busy=refresh.disabled=purge.disabled=compact.disabled=true;
   state.textContent=vacuum?'正在整理数据库，请稍候…':'正在读取用量…';
   try{
-   if(action==='clear')await drawingConsole.clearFinished();
+   if(action==='clear')await drawingConsole.clearFinished('storage');
    usage=await api('admin/draw-storage',vacuum?{action:'vacuum'}:undefined);
    stats.replaceChildren();
    for(const [label,n] of [['参考图与蒙版',usage.references+usage.masks],['临时结果图',usage.outputs],['数据库总大小',usage.database],['数据库空闲页',usage.free]]){

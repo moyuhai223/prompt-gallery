@@ -107,7 +107,11 @@ func TestPWAShellAndSessionBoundaries(t *testing.T) {
 	pwaGET(t, "/api/session", "", "1", 401)
 	pwaGET(t, "/api/session", token, "", 409)
 	pwaGET(t, "/api/session", token, "2", 409)
-	if pwaGET(t, "/api/session", token, "1", 204).Body.Len() != 0 {
+	session := pwaGET(t, "/api/session", token, "1", 204)
+	if session.Header().Get("X-Prompt-Version") != versionTag {
+		t.Fatal("signed-in tabs need the deployed version on resume")
+	}
+	if session.Body.Len() != 0 {
 		t.Fatal("session check exposed data")
 	}
 	if _, err := db.Exec(`UPDATE sessions SET expires=0`); err != nil {

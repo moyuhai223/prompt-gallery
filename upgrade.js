@@ -114,7 +114,7 @@
   finally{checking=false;drawRelease()}
  }
  function drawStatus(){
-  const rows=status.history,head=rows[0];$('runningVersion').textContent=status.current;
+  const rows=status.history,head=rows[0];$('runningVersion').textContent=status.current;pwaSession.observeVersion(status.current);
   if(pending&&rows.some(j=>j.id===pending))pending='';
   if(pending&&Date.now()-sentAt>30000){pending='';notice.textContent='尚未读到本次任务，请先核对升级记录，勿重复提交。'}
   $('upgradeLog').hidden=!head;$('upgradeProgress').hidden=!head;

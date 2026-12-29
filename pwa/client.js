@@ -61,6 +61,42 @@ const pwaSession = (() => {
     registration = navigator.serviceWorker.register('/sw.js', {scope:'/', updateViaCache:'none'})
       .catch(() => { workerError = true; describe(); });
   }
+  // Compare this page with the running server, not with GitHub's latest tag.
+  // Never auto-reload a draft, move focus, or suppress a session revocation.
+  const notice = byID('siteUpdate');
+  let dismissed = '', deployed = '', leaving = false;
+  function placeNotice() {
+    if (!notice || notice.hidden) return;
+    const host = byID('jobDialog').open ? byID('jobDialog') : byID('editor').open ? byID('form') : document.body;
+    if (notice.parentElement === host) return;
+    if (host === document.body) host.append(notice); else host.firstElementChild.after(notice);
+  }
+  function observeVersion(version) {
+    if (!library || !notice || !/^v\d+\.\d+\.\d+(?:-rc\.\d+)?$/.test(version || '')) return;
+    if (version === byID('pwaVersion').textContent) {
+      deployed = dismissed = ''; notice.hidden = true; return;
+    }
+    if (deployed === version || dismissed === version) return;
+    deployed = version;
+    byID('siteVersionNote').textContent = `服务器已切换至 ${version}`;
+    notice.hidden = false;
+    placeNotice();
+  }
+  function refreshPage() {
+    if (library && pageHasDraft() && !confirm('有未保存的编辑或生图草稿。刷新会丢失本页尚未保存的内容，仍要刷新吗？')) return;
+    leaving = true;
+    location.reload();
+  }
+  if (library && notice) {
+    const watcher = new MutationObserver(placeNotice);
+    for (const id of ['editor','jobDialog']) watcher.observe(byID(id), {attributes:true, attributeFilter:['open']});
+    byID('siteLater').onclick = () => { dismissed = deployed; notice.hidden = true; };
+    byID('siteRefresh').onclick = refreshPage;
+    window.addEventListener('beforeunload', event => {
+      if (leaving || !expected || !pageHasDraft()) return;
+      event.preventDefault(); event.returnValue = true;
+    });
+  }
   // This checks the already deployed site. It never upgrades the VPS or
   // automatically reloads an editor when a new worker takes control.
   const check = byID('pwaCheck');
@@ -72,12 +108,13 @@ const pwaSession = (() => {
       if (!response.ok || !version || await response.text() !== 'prompt-ready') throw Error();
       const reg = await registration;
       if (reg) await reg.update();
+      observeVersion(version);
       reload.hidden = version === byID('pwaVersion').textContent;
       result.textContent = reload.hidden ? '已与服务器版本同步。' : `服务器已更新至 ${version}，请先保存编辑，再刷新应用。`;
     } catch { result.textContent = '无法检查版本，请确认网络和站点状态后重试。'; }
     finally { check.disabled = false; }
   };
-  reload.onclick = () => location.reload();
+  reload.onclick = refreshPage;
 
   const lock = byID('pwaLock'), retry = byID('pwaRetry');
   let expected = 0, epoch = 0, channel;
@@ -93,6 +130,7 @@ const pwaSession = (() => {
     if (!lock.open) lock.showModal();
   }
   function restart() {
+    leaving = true;
     conceal();
     location.replace('/');
   }
@@ -116,6 +154,7 @@ const pwaSession = (() => {
       if (r.status === 401 || r.status === 409) return restart();
       if (r.status !== 204) return offline();
       idle(r.headers.get('X-Idle-Seconds'));
+      observeVersion(r.headers.get('X-Prompt-Version'));
       delete document.body.dataset.pwaLocked;
       if (lock.open) lock.close();
     } catch { if (ticket === epoch) offline(); }
@@ -148,21 +187,25 @@ const pwaSession = (() => {
     }
     // A revoked session in a visible, otherwise idle tab must also leave the
     // library. This read-only check never counts as activity on the server.
-    let checking = false;
-    setInterval(async () => {
+    let checking = false, lastCheck = 0;
+    async function checkSession() {
       if (!expected || checking || document.hidden || !navigator.onLine || document.body.hasAttribute('data-pwa-locked')) return;
       const ticket = epoch, controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 8000);
-      checking = true;
+      checking = true; lastCheck = Date.now();
       try {
         const r = await fetch('/api/session', {headers:{'X-Owner':String(expected)},
           cache:'no-store', redirect:'error', signal:controller.signal});
         if (ticket !== epoch) return;
         if (r.status === 401 || r.status === 409) return restart();
-        if (r.status !== 204) offline(); else idle(r.headers.get('X-Idle-Seconds'));
+        if (r.status !== 204) return offline();
+        idle(r.headers.get('X-Idle-Seconds'));
+        observeVersion(r.headers.get('X-Prompt-Version'));
       } catch { if (ticket === epoch) offline(); }
       finally { clearTimeout(timer); checking = false; }
-    }, 30000);
+    }
+    setInterval(checkSession, 30000);
+    window.addEventListener('focus', () => { if (Date.now() - lastCheck > 5000) checkSession(); });
     lock.onclick = null;
     lock.oncancel = event => event.preventDefault();
     retry.onclick = resume;
@@ -182,11 +225,11 @@ const pwaSession = (() => {
     channel.onmessage = event => { if (event.data === 'changed') restart(); };
   } catch { /* unavailable in some private browser contexts */ }
   return {
-    idle,
+    idle, observeVersion, restart,
     bind(id) {
       if (expected && id !== expected) { restart(); return false; }
       expected = id; return true;
     },
-    changed() { conceal(); channel?.postMessage('changed'); }
+    changed() { leaving = true; conceal(); channel?.postMessage('changed'); }
   };
 })();

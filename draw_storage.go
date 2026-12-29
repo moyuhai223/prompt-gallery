@@ -40,7 +40,19 @@ type finishedBatch struct {
 	Attempts int
 }
 
-func clearFinished(w http.ResponseWriter, owner int64, selection []finishedBatch) {
+// The client freezes a half-open submission-time window at confirmation.
+// Match exact IDs AND the window. A legacy client sends IDs only, never a sweep.
+type cleanupWindow struct{ From, Until int64 }
+
+func clearFinished(w http.ResponseWriter, owner int64, selection []finishedBatch, window *cleanupWindow) {
+	var from, until int64
+	if window != nil {
+		from, until = window.From, window.Until
+		if from < 0 || until <= from {
+			fail(w, 400, "清理时间范围无效")
+			return
+		}
+	}
 	if len(selection) == 0 || len(selection) > maxHistory {
 		fail(w, 400, "请选择要清理的已结束批次")
 		return
@@ -53,8 +65,9 @@ func clearFinished(w http.ResponseWriter, owner int64, selection []finishedBatch
 	defer tx.Rollback()
 	for _, b := range selection {
 		res, err := tx.Exec(`DELETE FROM draw_batches WHERE id=? AND owner=?
+   AND created>=? AND (?=0 OR created<?)
    AND NOT EXISTS(SELECT 1 FROM draw_jobs WHERE batch=? AND state IN ('queued','running'))
-   AND (SELECT sum(attempt) FROM draw_jobs WHERE batch=? AND owner=?)=?`, b.ID, owner, b.ID, b.ID, owner, b.Attempts)
+   AND (SELECT sum(attempt) FROM draw_jobs WHERE batch=? AND owner=?)=?`, b.ID, owner, from, until, until, b.ID, b.ID, owner, b.Attempts)
 		if err != nil {
 			fail(w, 503, "清理历史失败")
 			return
