@@ -123,7 +123,7 @@ func listJobs(w http.ResponseWriter, owner int64) {
 		if diag != nil {
 			message = diag.Message
 		}
-		jobs = append(jobs, map[string]any{"diagnostic": diag, "attempts": history[id], "id": id, "work": key, "slot": slot, "label": label, "model": model, "price": price, "state": state, "attempt": attempt, "message": message})
+		jobs = append(jobs, map[string]any{"stage": jobStage(id, attempt, state), "diagnostic": diag, "attempts": history[id], "id": id, "work": key, "slot": slot, "label": label, "model": model, "price": price, "state": state, "attempt": attempt, "message": message})
 		batches[len(batches)-1]["jobs"] = jobs
 	}
 	if rows.Err() != nil {
@@ -246,7 +246,7 @@ func enqueueDraw(w http.ResponseWriter, u user, c drawCommand) {
 		fail(w, 503, "保存生成参数失败")
 		return
 	}
-	// Interleave providers so the first pair can start in parallel.
+	// Interleave providers so the first round can start in parallel.
 	for range c.Count {
 		for _, slot := range c.Slots {
 			p := choices[slot]
@@ -270,7 +270,7 @@ var workers = struct {
 	sync.Mutex
 	cancel map[int64]*context.CancelFunc
 	wake   chan struct{}
-}{cancel: make(map[int64]*context.CancelFunc), wake: make(chan struct{}, 2)}
+}{cancel: make(map[int64]*context.CancelFunc), wake: make(chan struct{}, 3)}
 
 func wakeJobs() {
 	for range cap(workers.wake) {
@@ -372,7 +372,7 @@ func startJobs() error {
 			}
 		}
 	}()
-	for range 2 {
+	for range cap(workers.wake) {
 		go func() {
 			ticker := time.NewTicker(3 * time.Second)
 			defer ticker.Stop()
@@ -401,7 +401,13 @@ func runNextJob() bool {
 	var id, owner, group int64
 	var slot int
 	workers.Lock()
-	e := db.QueryRow(`UPDATE draw_jobs SET state='running',message='' WHERE id=(SELECT id FROM draw_jobs WHERE state='queued' AND ready<=? ORDER BY id LIMIT 1) RETURNING id,owner,batch,slot`, time.Now().Unix()).Scan(&id, &owner, &group, &slot)
+	// Keep the original two-request limit on each configured service. A third
+	// slot can be used by another profile, but never bypasses the shared AI cap.
+	var attempt int
+	e := db.QueryRow(`UPDATE draw_jobs SET state='running',message='' WHERE id=(
+ SELECT q.id FROM draw_jobs q WHERE q.state='queued' AND q.ready<=?
+ AND (SELECT count(*) FROM draw_jobs r WHERE r.state='running' AND r.slot=q.slot)<2
+ ORDER BY q.id LIMIT 1) RETURNING id,owner,batch,slot,attempt`, time.Now().Unix()).Scan(&id, &owner, &group, &slot, &attempt)
 	if e != nil {
 		workers.Unlock()
 		if e != sql.ErrNoRows {
@@ -410,6 +416,10 @@ func runNextJob() bool {
 		return false
 	}
 	ctx, cancel := context.WithCancel(context.Background())
+	progress := &jobProgress{attempt: attempt}
+	runningDraws.Store(id, progress)
+	defer runningDraws.CompareAndDelete(id, progress)
+	ctx = context.WithValue(ctx, progressKey{}, progress)
 	workers.cancel[id] = &cancel
 	workers.Unlock()
 	defer func() {
@@ -475,6 +485,7 @@ func runNextJob() bool {
 		failJob(issue.encoded())
 		return true
 	}
+	setJobStage(ctx, "storing")
 	if _, e = db.Exec(`UPDATE draw_jobs SET state='done',mime=?,output=? WHERE id=? AND state='running'`, "image/"+out.kind, out.data, id); e != nil {
 		failJob(problem(503, "storage", "已收到图片，但保存到临时存储失败", "请核对服务商账单、磁盘空间和数据库状态。", true).encoded())
 	}

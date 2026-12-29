@@ -99,10 +99,11 @@ func executeDrawing(ctx context.Context, c aiSettings, owner int64, prompt, size
 	if ctx.Err() != nil {
 		return nil, problem(409, "local_request", "任务已取消", "请检查本站配置与输入。", false)
 	}
-	m, issue := reserveCall(owner, kind, c.Price)
+	m, issue := reserveModelCall(owner, kind, c.Price, c.Drawing)
 	if issue != nil {
 		return nil, issue
 	}
+	setJobStage(ctx, "provider")
 	res, err := drawClient(c.DrawTimeout, 300).Do(req)
 	if err != nil {
 		return nil, networkProblem(err)
@@ -114,6 +115,7 @@ func executeDrawing(ctx context.Context, c aiSettings, owner int64, prompt, size
 		return reject(providerProblem(res.StatusCode, b))
 	}
 	invalid := func(r, m, a string) (*drawOutput, *drawProblem) { return reject(problem(502, r, m, a, true)) }
+	setJobStage(ctx, "receiving")
 	b, e := io.ReadAll(io.LimitReader(res.Body, (24<<20)+1))
 	if e != nil {
 		return reject(networkProblem(e))
@@ -121,6 +123,7 @@ func executeDrawing(ctx context.Context, c aiSettings, owner int64, prompt, size
 	if len(b) > 24<<20 {
 		return invalid("response_size", "响应超过 24 MB", "请降低分辨率或更换输出格式。")
 	}
+	setJobStage(ctx, "decoding")
 	var result struct {
 		Usage tokenUsage `json:"usage"`
 		Error json.RawMessage

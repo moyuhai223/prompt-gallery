@@ -844,16 +844,18 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
  </div>
 </dialog>
 <dialog id="jobDialog" class="mini" aria-label="生图控制台">
- <div class="studioHd between"><div class="row"><span class="spark" data-i="spark"></span><h2>生图控制台</h2></div><div class="row"><span id="jobWallet" class="tiny"></span><button class="ico" type="button" data-close data-i="close" aria-label="关闭生图控制台"></button></div></div>
+ <div class="studioHd between"><div class="row"><span class="spark" data-i="spark"></span><h2>生图控制台</h2></div><div class="row"><button type="button" id="showCosts" aria-haspopup="dialog" title="查看绘图费用明细"><span id="jobWallet" class="tiny"></span><b>费用</b></button><button class="ico" type="button" data-close data-i="close" aria-label="关闭生图控制台"></button></div></div>
  <div class="mobileSteps" aria-label="生图步骤"><button id="stepForm">生成参数</button><button id="stepResults">生成结果</button><button id="stepPast">生成历史</button></div>
  <p class="consoleAlert" id="consoleAlert" role="alert" tabindex="-1" hidden></p>
  <div class="jobLayout">
   <form id="jobForm">
-   <div class="presetBar"><select id="drawPresets" aria-label="绘图参数预设"><option value="">选择参数预设</option></select><button id="addPreset" class="jobLink" type="button">存为预设</button><button id="deletePreset" class="jobLink" type="button" hidden>删除</button></div>
-   <div class="tplField"><div class="between"><label for="jobPrompt">画面描述</label><button id="jobTemplates" type="button" class="tplEntry">提示词模板</button></div><textarea id="jobPrompt" rows="3" placeholder="描述主体、构图、光线与风格…" maxlength="16000" required></textarea></div>
-   <details id="wordTools"><summary>提示词助手</summary><select id="wordProfile" aria-label="文字助手模型"></select><div class="flow"><select id="wordMode" aria-label="润色方式"><option value="polish">润色</option><option value="expand">扩写</option><option value="en">译成英文</option><option value="zh">译成中文</option></select><button id="wordRun" type="button" class="jobLink">发送给助手</button></div><p id="wordAnswer" class="tiny"></p><button id="wordUse" type="button" hidden class="jobLink">使用这段描述</button></details>
+   <div class="presetBar"><select id="drawPresets" aria-label="绘图参数预设"><option value="">选择参数预设</option></select><button id="addPreset" class="jobLink" type="button">存为预设</button><button id="replacePreset" type="button" class="jobLink" hidden>更新</button><button id="deletePreset" class="jobLink" type="button" hidden>删除</button></div>
+   <div class="tplField"><div class="between"><label for="jobPrompt">画面描述</label><button id="wordUndo" type="button" hidden class="jobLink">撤销替换</button><button id="jobTemplates" type="button" class="tplEntry">提示词模板</button></div><textarea id="jobPrompt" rows="3" placeholder="描述主体、构图、光线与风格…" maxlength="16000" required></textarea></div>
+   <div id="wordShortcuts" class="drawShortcuts" hidden><button type="button" id="fastPolish">优化描述</button><button type="button" id="fastTranslate">译成英文</button><button type="button" id="fastEnglish">优化并译英</button></div>
+   <details id="wordTools"><summary>提示词助手</summary><select id="wordProfile" aria-label="文字助手模型"></select><div class="flow"><select id="wordMode" aria-label="润色方式"><option value="polish">润色</option><option value="polish_en">优化并译英</option><option value="expand">扩写</option><option value="en">译成英文</option><option value="zh">译成中文</option></select><button id="wordRun" type="button" class="jobLink">发送给助手</button></div><p id="wordAnswer" role="status" class="tiny"></p><button id="wordUse" type="button" hidden class="jobLink">使用这段描述</button></details>
    <div><div class="between"><b>绘图模型</b><button type="button" id="jobSettings" class="jobLink">模型设置</button></div><div id="drawCompare" role="group" aria-label="选择绘图模型"></div></div>
    <div class="jobOptions"><label>画幅<select id="jobSize"><option value="1024x1024">方形 · 1:1</option><option value="1536x1024">横向 · 3:2</option><option value="1024x1536">竖向 · 2:3</option></select></label><label>每个模型<select id="drawCount"><option value="1" selected>1 张</option><option value="2">2 张</option><option value="4">4 张</option><option value="8">8 张</option></select></label></div>
+   <div id="quickSizes" class="drawShortcuts" role="group" aria-label="常用画幅"></div>
    <div class="jobOptions" id="jobAdvanced" hidden><label>质量<select id="quality"></select></label><label>输出格式<select id="outputFormat"></select></label><label>规划复杂度<select id="complexity"></select></label><label>背景<select id="background"></select></label><label id="compressionField" hidden>压缩质量（0–100）<input type="number" min="0" max="100" step="1" id="compression" placeholder="服务默认"></label></div>
    <div id="refArea"><input type="file" id="multiRefs" hidden multiple accept="image/jpeg,image/png,image/webp"><div id="jobRefs" class="flow"></div><button type="button" id="chooseRefs" data-i="plus">选择、粘贴或拖入参考图</button>
     <div class="between"><button type="button" id="refLibrary" class="jobLink">从作品库选择</button><button type="button" id="maskEdit" class="jobLink" hidden>局部重绘</button></div><p id="refState" class="tiny"></p></div>
@@ -870,7 +872,8 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
      <div class="between jobHeading"><span class="tiny" id="jobCaption"></span><button type="button" id="useJob" class="jobLink">复用参数</button></div>
      <p id="batchPrompt" tabindex="0"></p>
      <div class="between jobSummary"><span id="jobStatus" aria-live="polite"></span><div class="flow"><button type="button" class="jobLink" id="compareJobs" hidden>双图对比</button><button type="button" class="jobLink" id="retryFailed" hidden>重试失败项</button><button id="jobSave" class="ghost" disabled>保存成功项</button></div></div>
-     <progress id="jobProgress" max="1" value="0" aria-label="任务完成进度"></progress><input id="resultTitle" maxlength="90" placeholder="作品名称（默认使用画面描述）" aria-label="作品名称"><div id="jobCards"></div>
+     <div id="runMetrics" class="runMetrics" hidden><div class="between"><b id="runCount"></b><time id="runElapsed"></time></div><div id="runModels"></div></div>
+     <progress id="jobProgress" max="1" value="0" aria-label="任务完成进度"></progress><div id="resultDestination" hidden><input id="resultTitle" maxlength="90" placeholder="作品名称（默认使用画面描述）" aria-label="作品名称"><label>存入<select id="resultCategory" aria-label="入库分类"></select></label></div><div id="jobCards"></div>
      <p class="tiny jobFoot">仅自己可见 · 保存后可在作品库编辑，清理记录不会删除作品。</p>
     </div>
    </div>
@@ -878,10 +881,15 @@ html[data-private] :is(#exploreOpen,#dockExplore,#shareWork,#publishWork,#profil
   </section>
  </div>
 </dialog>
+<dialog id="drawCosts" class="mini" aria-labelledby="costTitle">
+ <div class="between costTop"><div><h2 id="costTitle">绘图费用</h2><span id="costPeriod" class="tiny"></span></div><button type="button" class="ico" data-close data-i="close" aria-label="关闭费用面板"></button></div>
+ <div id="costBody" role="status"></div>
+ <p class="tiny costFoot">按发送时设置的单价预估，失败或取消也可能计费。未定价请求单列，实际费用请核对服务商账单。</p>
+</dialog>
 <dialog id="jobLight" class="mini" aria-label="查看绘图原图"><div><div class="between"><b id="jobFullName"></b><div class="row"><a id="jobDownload" class="jobLink" download>下载原图</a><button class="ico" data-close data-i="close" aria-label="关闭原图"></button></div></div><img id="jobFull" alt="绘图原图"></div></dialog>
 <dialog class="mini" id="refDialog" aria-label="选择参考图"><div class="studioHd between"><h2>从作品库添加</h2><button data-close class="ico" data-i="close" aria-label="关闭"></button></div><input type="search" id="refSearch" placeholder="搜索作品名称" aria-label="搜索作品名称"><div id="refGrid"></div></dialog>
 <dialog class="mini" id="maskDialog" aria-label="局部重绘"><div class="studioHd between"><h2>涂抹需要重绘的区域</h2><button data-close class="ico" data-i="close" aria-label="关闭"></button></div><div class="maskStage"><canvas id="maskCanvas"></canvas></div><div class="flow studioHd"><label>笔刷 <input type="range" id="brushSize" min="3" max="180" value="40"></label><button class="jobLink" id="maskClear">清空</button><button id="maskConfirm" class="primary">应用蒙版</button></div></dialog>
-<dialog class="mini" id="studioCompare" aria-label="双图对比"><div class="studioHd between"><h2>双图对比</h2><button data-close class="ico" data-i="close" aria-label="关闭"></button></div><div class="jobOptions"><select id="compareA" aria-label="图片 A"></select><select id="compareB" aria-label="图片 B"></select></div><div id="compareStage"><img alt="图片 A" id="imageA"><div id="compareClip"><img alt="图片 B" id="imageB"></div></div><div class="studioHd flow"><button id="compareMode" class="jobLink">滑动对比</button><input aria-label="对比分界线" type="range" min="0" max="100" id="compareSplit" hidden><label>同步缩放 <input id="compareZoom" type="range" min="100" max="400" value="100"></label></div></dialog>
+<dialog class="mini" id="studioCompare" aria-label="双图对比"><div class="studioHd between"><h2>双图对比</h2><button data-close class="ico" data-i="close" aria-label="关闭"></button></div><div class="jobOptions"><select id="compareA" aria-label="图片 A"></select><select id="compareB" aria-label="图片 B"></select></div><div id="compareStats" class="jobOptions tiny"><span id="statA"></span><span id="statB"></span></div><div id="compareStage"><img alt="图片 A" id="imageA"><div id="compareClip"><img alt="图片 B" id="imageB"></div></div><div class="studioHd flow"><button id="compareMode" class="jobLink">滑动对比</button><input aria-label="对比分界线" type="range" min="0" max="100" id="compareSplit" hidden><label>同步缩放 <input id="compareZoom" type="range" min="100" max="400" value="100"></label></div></dialog>
 <button id="jobNotification" hidden aria-live="polite"></button>
 <dialog class="mini ivDialog" id="visualDialog" aria-labelledby="visualTitle">
  <header class="studioHd between"><div class="row"><span class="spark" data-i="picture"></span><h2 id="visualTitle">以图搜图</h2></div><button class="ico" data-i="close" aria-label="关闭图片检索" data-close></button></header>

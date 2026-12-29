@@ -109,8 +109,15 @@ const studioTools=(()=>{
  function compare(batch,source){
   const jobs=batch.jobs.filter(j=>j.state==='done'),stage=$('compareStage');stage.classList.remove('slide');$('compareSplit').hidden=true;$('compareMode').textContent='滑动对比';$('compareZoom').value=100;$('compareSplit').value=50;
   for(const [i,id] of ['A','B'].entries()){
-   const select=$('compare'+id);select.replaceChildren(...jobs.map((j,k)=>new Option(`${k+1} · ${j.model}`,k)));select.selectedIndex=i;
-   select.onchange=()=>{$('image'+id).src=source(jobs[select.selectedIndex])};select.onchange();
+   const select=$('compare'+id),alternate=jobs.findIndex(j=>j.slot!==jobs[0].slot||j.model!==jobs[0].model);
+   select.replaceChildren(...jobs.map((j,k)=>new Option(`${k+1} · ${j.model}${j.label?' · '+j.label:''}`,k)));
+   select.selectedIndex=i===0?0:alternate>0?alternate:1;
+   select.onchange=()=>{
+    const job=jobs[select.selectedIndex],img=$('image'+id),info=$('stat'+id),a=job.attempts?.at(-1);
+    const prefix=[a?.started&&a.ended?((a.ended-a.started)/1000).toFixed(1)+' 秒':'',job.price?'¥'+(job.price/100).toFixed(2)+' / 次':'未定价'].filter(Boolean).join(' · ');
+    info.textContent=prefix;img.alt=id+' · '+job.model;
+    img.onload=()=>{info.textContent=`${img.naturalWidth}×${img.naturalHeight} · ${prefix}`};img.src=source(job);
+   };select.onchange();
   }
   stage.style.setProperty('--zoom','1');stage.style.setProperty('--split','50%');stage.style.setProperty('--focus','50% 50%');showDialog('studioCompare');
  }
