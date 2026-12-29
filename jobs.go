@@ -32,13 +32,17 @@ CREATE INDEX IF NOT EXISTS draw_group ON draw_jobs(batch,state);
 CREATE TRIGGER IF NOT EXISTS release_draw_refs AFTER UPDATE OF state ON draw_jobs
  WHEN NEW.state IN ('cancelled','done')
  AND NOT EXISTS (SELECT 1 FROM draw_jobs WHERE batch=NEW.batch AND state IN ('running','queued','failed'))
- BEGIN UPDATE draw_batches SET refs=x'5b5d' WHERE id=NEW.batch AND inputs>0; END;`
+ BEGIN UPDATE draw_batches SET refs=x'5b5d' WHERE id=NEW.batch AND inputs>0; END;` + consoleSchema
 
 const maxPending = 16
 const maxHistory = 80
 const historyTTL = 7 * 24 * time.Hour
 
 type drawCommand struct {
+	Token, Mask  string
+	Options      drawOptions
+	Attempt      int
+	Retry        []retryItem
 	Action       string
 	ID, Batch    int64
 	Prompt, Size string
@@ -53,12 +57,14 @@ func drawingJobs(w http.ResponseWriter, r *http.Request, u user) {
 		return
 	}
 	var c drawCommand
-	if !parse(w, r, &c, 12<<20) {
+	if !parse(w, r, &c, 14<<20) {
 		return
 	}
 	switch c.Action {
 	case "create":
 		enqueueDraw(w, u, c)
+	case "retryFailed":
+		retryFailed(w, u, c)
 	case "cancel", "retry", "delete":
 		changeJob(w, u, c)
 	default:
@@ -79,8 +85,19 @@ func drawingResult(w http.ResponseWriter, r *http.Request, u user) {
 }
 
 func listJobs(w http.ResponseWriter, owner int64) {
-	rows, e := db.Query(`SELECT b.id,b.created,b.prompt,b.size,b.inputs,b.rev,j.id,j.work,j.slot,j.label,j.model,j.price,j.state,j.attempt,j.message
- FROM draw_jobs j JOIN draw_batches b ON b.id=j.batch AND b.owner=j.owner WHERE j.owner=? ORDER BY b.id DESC,j.id`, owner)
+	tx, err := db.Begin()
+	if err != nil {
+		fail(w, 503, "任务暂不可用")
+		return
+	}
+	defer tx.Rollback()
+	history, err := jobAttempts(tx, owner)
+	if err != nil {
+		fail(w, 503, "无法读取重试记录")
+		return
+	}
+	rows, e := tx.Query(`SELECT b.id,b.created,b.prompt,b.size,b.inputs,b.rev,j.id,j.work,j.slot,j.label,j.model,j.price,j.state,j.attempt,j.message,coalesce(o.options,'{}')
+ FROM draw_jobs j JOIN draw_batches b ON b.id=j.batch AND b.owner=j.owner LEFT JOIN draw_options o ON o.batch=b.id AND o.owner=b.owner WHERE j.owner=? ORDER BY b.id DESC,j.id`, owner)
 	if e != nil {
 		fail(w, 503, "任务暂不可用")
 		return
@@ -91,25 +108,30 @@ func listJobs(w http.ResponseWriter, owner int64) {
 	var jobs []map[string]any
 	for rows.Next() {
 		var group, created, id, price int64
-		var prompt, size, key, label, model, state, message string
+		var prompt, size, key, label, model, state, message, options string
 		var inputs, rev, slot, attempt int
-		if rows.Scan(&group, &created, &prompt, &size, &inputs, &rev, &id, &key, &slot, &label, &model, &price, &state, &attempt, &message) != nil {
+		if rows.Scan(&group, &created, &prompt, &size, &inputs, &rev, &id, &key, &slot, &label, &model, &price, &state, &attempt, &message, &options) != nil {
 			fail(w, 503, "读取任务失败")
 			return
 		}
 		if group != prev {
 			prev = group
 			jobs = nil
-			batches = append(batches, map[string]any{"id": group, "created": created, "prompt": prompt, "size": size, "refs": inputs, "rev": rev})
+			batches = append(batches, map[string]any{"id": group, "created": created, "prompt": prompt, "size": size, "refs": inputs, "rev": rev, "options": json.RawMessage(options)})
 		}
-		jobs = append(jobs, map[string]any{"id": id, "work": key, "slot": slot, "label": label, "model": model, "price": price, "state": state, "attempt": attempt, "message": message})
+		diag := decodeProblem(message)
+		if diag != nil {
+			message = diag.Message
+		}
+		jobs = append(jobs, map[string]any{"diagnostic": diag, "attempts": history[id], "id": id, "work": key, "slot": slot, "label": label, "model": model, "price": price, "state": state, "attempt": attempt, "message": message})
 		batches[len(batches)-1]["jobs"] = jobs
 	}
 	if rows.Err() != nil {
 		fail(w, 503, "任务读取中断")
 		return
 	}
-	reply(w, map[string]any{"batches": batches})
+	tx.Rollback()
+	reply(w, map[string]any{"batches": batches, "now": time.Now().UnixMilli()})
 }
 
 func drawingProfile(root aiSettings, rev, slot int, admin bool) (aiSettings, bool) {
@@ -123,6 +145,11 @@ func drawingProfile(root aiSettings, rev, slot int, admin bool) (aiSettings, boo
 
 func enqueueDraw(w http.ResponseWriter, u user, c drawCommand) {
 	c.Prompt = strings.TrimSpace(c.Prompt)
+	c.Options.Masked = c.Mask != ""
+	if c.Token != "" && !validID.MatchString(c.Token) {
+		fail(w, 400, "提交标识无效")
+		return
+	}
 	n := len(c.Slots) * c.Count
 	if !validDrawing(c.Prompt, c.Size) || len(c.Refs) > 4 || len(c.Slots) < 1 || len(c.Slots) > 3 || n > maxPending || (c.Count != 1 && c.Count != 2 && c.Count != 4 && c.Count != 8) {
 		fail(w, 400, "请检查提示词、画幅、参考图和张数（每批最多 16 张）")
@@ -138,6 +165,10 @@ func enqueueDraw(w http.ResponseWriter, u user, c drawCommand) {
 		p, ok := drawingProfile(root, c.Rev, slot, u.Admin)
 		if !ok || choices[slot].Drawing != "" {
 			fail(w, 403, "模型不可用或重复")
+			return
+		}
+		if !p.acceptsDrawing(c.Size, len(c.Refs), c.Options) {
+			fail(w, 400, "所选模型不支持这组画幅、参考图或高级参数，请核对模型设置")
 			return
 		}
 		choices[slot] = p
@@ -160,6 +191,18 @@ func enqueueDraw(w http.ResponseWriter, u user, c drawCommand) {
 			refs = append(refs, img)
 		}
 	}
+	var mask []byte
+	if c.Options.Masked {
+		if len(refs) != 1 {
+			fail(w, 400, "局部重绘需要一张参考图")
+			return
+		}
+		mask, e = cleanMask(c.Mask, refs[0])
+		if e != nil {
+			fail(w, 400, "蒙版与参考图不匹配或未标注区域")
+			return
+		}
+	}
 	data, _ := json.Marshal(refs)
 	tx, e := db.Begin()
 	if e != nil {
@@ -167,6 +210,19 @@ func enqueueDraw(w http.ResponseWriter, u user, c drawCommand) {
 		return
 	}
 	defer tx.Rollback()
+	if c.Token != "" {
+		var existing int64
+		var count int
+		err := tx.QueryRow(`SELECT o.batch,count(j.id) FROM draw_options o JOIN draw_jobs j ON j.batch=o.batch AND j.owner=o.owner WHERE o.owner=? AND o.token=? GROUP BY o.batch`, u.ID, c.Token).Scan(&existing, &count)
+		if err == nil {
+			reply(w, map[string]any{"id": existing, "count": count, "reused": true})
+			return
+		}
+		if err != sql.ErrNoRows {
+			fail(w, 503, "无法核对提交记录")
+			return
+		}
+	}
 	var total, busy int
 	if tx.QueryRow(`SELECT count(*),count(*) FILTER(WHERE state IN ('queued','running')) FROM draw_jobs WHERE owner=?`, u.ID).Scan(&total, &busy) != nil {
 		fail(w, 503, "读取队列失败")
@@ -184,6 +240,10 @@ func enqueueDraw(w http.ResponseWriter, u user, c drawCommand) {
 	group, e := res.LastInsertId()
 	if e != nil {
 		fail(w, 503, "批次编号不可用")
+		return
+	}
+	if recordOptions(tx, group, u.ID, c, mask) != nil {
+		fail(w, 503, "保存生成参数失败")
 		return
 	}
 	// Interleave providers so the first pair can start in parallel.
@@ -237,9 +297,7 @@ func changeJob(w http.ResponseWriter, u user, c drawCommand) {
 			fail(w, 503, "读取绘图设置失败")
 			return
 		}
-		res, err = db.Exec(`UPDATE draw_jobs SET state='queued',ready=0,message='',attempt=attempt+1
-  WHERE id=? AND owner=? AND state='failed' AND batch IN(SELECT id FROM draw_batches WHERE rev=? AND owner=?) AND
-  (SELECT count(*) FROM draw_jobs WHERE owner=? AND state IN ('queued','running'))<?`, c.ID, u.ID, root.Rev, u.ID, u.ID, maxPending)
+		res, err = retryOne(db, c.ID, u.ID, root.Rev, c.Attempt)
 	case "delete":
 		tx, e := db.Begin()
 		if e != nil {
@@ -369,6 +427,9 @@ func runNextJob() bool {
 	var model string
 	var price int64
 	failJob := func(message string) {
+		if !strings.HasPrefix(message, "{") {
+			message = problem(409, "local_task", message, "检查当前账号、模型配置及本地存储。", false).encoded()
+		}
 		if _, e := db.Exec(`UPDATE draw_jobs SET state='failed',message=? WHERE id=? AND state='running'`, message, id); e != nil {
 			log.Print("cannot record failed drawing")
 		}
@@ -401,13 +462,21 @@ func runNextJob() bool {
 		failJob("读取参考图失败")
 		return true
 	}
-	out, problem := executeDrawing(ctx, c, owner, prompt, size, refs)
-	if problem != nil {
-		failJob(problem.msg)
+	var opts drawOptions
+	var options string
+	var mask []byte
+	err := db.QueryRow(`SELECT options,mask FROM draw_options WHERE batch=? AND owner=?`, group, owner).Scan(&options, &mask)
+	if err != nil && err != sql.ErrNoRows || err == nil && json.Unmarshal([]byte(options), &opts) != nil {
+		failJob("读取生成参数失败")
+		return true
+	}
+	out, issue := executeDrawing(ctx, c, owner, prompt, size, refs, opts, mask)
+	if issue != nil {
+		failJob(issue.encoded())
 		return true
 	}
 	if _, e = db.Exec(`UPDATE draw_jobs SET state='done',mime=?,output=? WHERE id=? AND state='running'`, "image/"+out.kind, out.data, id); e != nil {
-		failJob("结果存储失败，请核对账单和磁盘空间")
+		failJob(problem(503, "storage", "已收到图片，但保存到临时存储失败", "请核对服务商账单、磁盘空间和数据库状态。", true).encoded())
 	}
 	return true
 }

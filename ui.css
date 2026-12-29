@@ -64,3 +64,46 @@ body[data-pwa-locked]>:not(#pwaLock),body[data-pwa-locked]>:not(#pwaLock) *{visi
 body[data-pwa-locked] dialog:not(#pwaLock)::backdrop{background:transparent;backdrop-filter:none}
 #pwaLock{animation:none;box-shadow:none}body[data-page] #pwaLock::backdrop{background:var(--bg);backdrop-filter:none}
 .pwaOfflineMark{color:var(--tone)}
+
+/* Studio: one queue for every generation, meaningful states rather than fake progress. */
+#jobDialog{width:min(1210px,96vw);color:var(--ink);overscroll-behavior:contain;max-height:94dvh}
+#jobDialog .studioHd{padding:15px 22px}#jobDialog .jobLayout{grid-template-columns:minmax(330px,34%) minmax(0,1fr)}
+#jobDialog :is(button,select,input,textarea,summary):focus-visible{outline:2px solid var(--tone);outline-offset:2px}
+#jobDialog .jobLink,#modelCaps .jobLink,#maskDialog .jobLink,#studioCompare .jobLink,#checkModel{color:var(--tone);font-weight:580}
+#jobDialog .jobLink{min-height:30px}#jobDialog .flow,.jobHeading,.jobSummary{flex-wrap:wrap}#jobDialog label,.jobHeading span,.jobSummary span,.jobBar>*{min-width:0;overflow-wrap:anywhere}
+#jobDialog .jobSummary{gap:9px;line-height:1.65}#jobStatus{font-weight:620;color:var(--ink)}
+#jobDialog #jobForm{gap:14px;padding:20px 20px 0}#jobForm textarea{resize:vertical}#jobDialog #jobSubmit{margin-top:8px;background:var(--solid);color:var(--on-solid);font-weight:620}
+.submitBlock{position:sticky;bottom:0;padding:12px 0 16px;background:var(--bg);border-top:1px solid var(--line);z-index:1}
+#refArea.refHover{background:var(--wash);outline:2px dashed var(--tone);border-radius:10px}#refArea>#jobRefs{align-items:flex-start;gap:10px}#refArea .refItem{display:grid;gap:2px}
+#jobDialog .mobileSteps{display:none}#jobDialog .jobCard[data-state=failed],#jobDialog .jobCard[data-state=unknown]{border-color:color-mix(in srgb,#cf4f35 32%,var(--line))}
+#jobDialog .jobCard:is([data-state=failed],[data-state=unknown]) .jobPic,.consoleAlert{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;line-height:1.65;min-height:142px;aspect-ratio:auto;height:auto;padding:16px 17px;overflow:visible;background:color-mix(in srgb,#db4d33 7%,var(--bg))}
+#jobDialog .jobPic p{font-size:13px;text-align:left;padding:0}#jobDialog .jobPic b,.jobWarn,#jobDialog .jobWarn,#jobDialog #jobError,#usageError,.consoleAlert{color:#a63b26}body.dark #jobDialog :is(.jobPic b,.jobWarn,#jobError,#usageError,.consoleAlert){color:#ffb7a6}
+#jobDialog .jobCard:is([data-state=running],[data-state=queued],[data-state=cancelled]) .jobPic b{color:var(--secondary)}
+#jobDialog .jobCard[data-state=running] .jobPic b:before{content:'';display:inline-block;vertical-align:middle;margin-right:9px;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--tone);border-radius:50%;animation:studioSpin 1s linear infinite}
+@keyframes studioSpin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#jobDialog .jobCard .jobPic b:before{animation:none!important}}
+#jobDialog .consoleAlert{min-height:0;padding:10px 20px;border-bottom:1px solid var(--line);font-size:13px;font-weight:580;overflow-wrap:anywhere}
+#jobDialog .jobBar{align-content:space-between;line-height:1.55;gap:8px}#jobDialog .jobBar .flow{gap:8px;justify-content:flex-start}#jobDialog .jobBar time{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+#jobDialog .jobPic img{max-height:52dvh}#jobDialog button.jobPic{aspect-ratio:1.4;height:auto;max-height:52dvh}
+#jobDialog .jobDetails{border-top:1px solid var(--line);padding:11px 13px;color:var(--secondary);font-size:13px}#jobDialog .jobDetails pre{margin:9px 0;white-space:pre-wrap;word-break:break-word;font:12px/1.6 ui-monospace,monospace;user-select:text}
+#jobDialog summary,#modelCaps summary{cursor:pointer;font-size:13px;font-weight:580;color:var(--secondary)}#modelCaps{min-width:0}#modelCaps[open]>*+*,#wordTools[open]>*+*{margin-top:10px}#modelCaps .check{font-size:12px}#modelCaps .flow{flex-wrap:wrap}
+#wordTools .flow select{flex:1}#wordAnswer{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto}
+#resultTitle,.jobFilters :is(input,select),#refSearch,#studioCompare select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;max-width:100%;font-size:13px;color:var(--ink);width:100%;min-width:0;margin:0}
+#resultTitle{margin-bottom:12px}.jobFilters{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(100px,.75fr) minmax(100px,1fr);gap:8px}.jobRow span{overflow-wrap:anywhere;text-align:left}.jobRow .clearJob{flex-shrink:0}
+#drawBadge,#historyBadge{margin-left:auto;white-space:nowrap;color:var(--tone);font-weight:600;font-size:11px!important}
+#jobNotification{position:fixed;z-index:20;right:22px;bottom:28px;max-width:calc(100vw - 44px);border-radius:14px;box-shadow:0 8px 35px #0002;background:var(--solid);color:var(--on-solid);padding:15px 18px;font-size:14px;line-height:1.5}
+#refDialog,#maskDialog{width:min(94vw,760px)}#refSearch{margin:16px;width:calc(100% - 32px)}#refGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));max-height:60dvh;gap:10px;overflow:auto;padding:0 16px 16px}#refGrid button{display:grid;gap:7px;min-width:0;grid-template-columns:minmax(0,1fr)}#refGrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}#refGrid small{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.maskStage{display:grid;place-items:center;padding:16px;background:var(--panel)}#maskCanvas{touch-action:none;cursor:crosshair;max-height:56dvh;max-width:100%;background-size:100% 100%;border-radius:5px}
+#studioCompare{width:min(96vw,1110px)}#studioCompare .jobOptions{padding:10px 15px;grid-template-columns:repeat(2,minmax(0,1fr))}#compareStage{height:min(58dvh,680px);display:flex;position:relative;background:var(--soft);overflow:hidden;isolation:isolate;touch-action:pan-y}
+#compareStage>img,#compareStage>div{width:50%;height:100%;overflow:hidden}#compareStage img{display:block;height:100%;object-fit:contain;transform-origin:var(--focus);transform:scale(var(--zoom))}#imageA{z-index:-1}#compareClip{background:var(--soft)}#imageB{width:100%}#compareStage.slide>*{position:absolute;inset:0;width:100%;height:100%}#compareStage.slide #compareClip{clip-path:inset(0 calc(100% - var(--split)) 0 0)}#compareStage.slide:after{content:'';position:absolute;left:var(--split);top:0;height:100%;border-left:2px solid white;box-shadow:0 0 4px #0006}
+#maskDialog .flow,#studioCompare .flow{flex-wrap:wrap;gap:14px}#maskDialog input,#studioCompare input{accent-color:var(--tone);vertical-align:middle}#jobDialog :is(#jobError,#usageError):not(:empty){margin:11px 0}
+@media(max-width:930px){#jobDialog .jobLayout{grid-template-columns:316px minmax(0,1fr)}#jobDialog #jobForm{padding:14px 15px 0}}
+@media(max-width:760px){
+ #jobDialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;inset:0;margin:0;border-radius:0;display:none;padding:0}
+ #jobDialog[open]{display:flex;flex-direction:column;overflow:hidden}#jobDialog .studioHd{padding:12px 16px}#jobDialog .studioHd,#jobDialog .mobileSteps,#jobDialog .consoleAlert{flex:none}
+ #jobDialog .mobileSteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line);gap:4px;padding:0 10px}
+ .mobileSteps button{min-height:43px;color:var(--muted);font-size:14px;border-radius:0;border-bottom:2px solid transparent}.mobileSteps [aria-pressed=true]{border-color:var(--tone);color:var(--tone);font-weight:660}
+ #jobDialog .jobLayout{flex:1;min-height:0;overflow:hidden;display:block}#jobDialog #jobForm,#jobDialog #jobOutput{height:100%;max-height:none;overflow-y:auto;padding:14px 15px calc(14px + env(safe-area-inset-bottom))}
+ #jobDialog .jobTabs{padding:0 0 7px;position:static;justify-content:flex-end}#jobDialog .jobTabs>.flow{display:none}#jobDialog .jobHeading{margin:10px 0}#jobDialog #jobCards{grid-template-columns:minmax(0,1fr)}
+ .jobFilters{grid-template-columns:1fr 1fr}.jobFilters input{grid-column:1/-1}#jobDialog .submitBlock{position:static;padding:12px 0 0}#jobNotification{bottom:calc(76px + env(safe-area-inset-bottom));right:12px}#jobDialog :is(textarea,select,input:not([type=checkbox])){font-size:16px!important}
+}
+#wireExample{margin:8px 0 0;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--secondary);font:12px/1.6 ui-monospace,monospace;user-select:text}#wirePanel p{margin-top:6px}#compression{margin:0;width:100%}#compressionField{grid-column:1/-1}

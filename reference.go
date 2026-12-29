@@ -7,8 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"image/jpeg"
+	"image/png"
 	"mime/multipart"
 	"net/textproto"
+	"strconv"
 )
 
 // Never forward the original upload or its EXIF. Limit dimensions before decode.
@@ -32,18 +34,23 @@ func cleanReference(reference string) ([]byte, error) {
 	}
 	return clean.Bytes(), nil
 }
-func drawingBody(payload map[string]any, refs [][]byte) ([]byte, string, string, error) {
+func drawingBody(payload map[string]any, refs [][]byte, mask []byte) ([]byte, string, string, error) {
 	if len(refs) == 0 {
 		body, e := json.Marshal(payload)
 		return body, "application/json", "/images/generations", e
 	}
 	var buf bytes.Buffer
 	w := multipart.NewWriter(&buf)
-	for _, name := range []string{"model", "prompt", "size", "response_format"} {
+	for _, name := range []string{"model", "prompt", "size", "response_format", "quality", "output_format", "complexity", "background"} {
 		if v, ok := payload[name].(string); ok {
 			if err := w.WriteField(name, v); err != nil {
 				return nil, "", "", err
 			}
+		}
+	}
+	if v, ok := payload["output_compression"].(int); ok {
+		if err := w.WriteField("output_compression", strconv.Itoa(v)); err != nil {
+			return nil, "", "", err
 		}
 	}
 	if err := w.WriteField("n", "1"); err != nil {
@@ -54,12 +61,34 @@ func drawingBody(payload map[string]any, refs [][]byte) ([]byte, string, string,
 		name = "image[]"
 	}
 	for i, raw := range refs {
-		disposition := fmt.Sprintf(`form-data; name="%s"; filename="reference-%d.jpg"`, name, i+1)
-		part, err := w.CreatePart(textproto.MIMEHeader{"Content-Disposition": {disposition}, "Content-Type": {"image/jpeg"}})
+		typ, ext := "image/jpeg", "jpg"
+		if len(mask) > 0 {
+			img, err := jpeg.Decode(bytes.NewReader(raw))
+			if err != nil {
+				return nil, "", "", err
+			}
+			var p bytes.Buffer
+			if err = png.Encode(&p, img); err != nil {
+				return nil, "", "", err
+			}
+			raw = p.Bytes()
+			typ, ext = "image/png", "png"
+		}
+		disposition := fmt.Sprintf(`form-data; name="%s"; filename="reference-%d.%s"`, name, i+1, ext)
+		part, err := w.CreatePart(textproto.MIMEHeader{"Content-Disposition": {disposition}, "Content-Type": {typ}})
 		if err != nil {
 			return nil, "", "", err
 		}
 		if _, err = part.Write(raw); err != nil {
+			return nil, "", "", err
+		}
+	}
+	if len(mask) > 0 {
+		part, err := w.CreatePart(textproto.MIMEHeader{"Content-Disposition": {`form-data; name="mask"; filename="mask.png"`}, "Content-Type": {"image/png"}})
+		if err != nil {
+			return nil, "", "", err
+		}
+		if _, err = part.Write(mask); err != nil {
 			return nil, "", "", err
 		}
 	}

@@ -41,6 +41,9 @@ var dashboardJS []byte
 //go:embed images.js
 var imagesJS []byte
 
+//go:embed studio.js
+var studioJS []byte
+
 //go:embed jobs.js
 var jobsJS []byte
 
@@ -388,6 +391,8 @@ func serve(w http.ResponseWriter, r *http.Request) {
 				io.WriteString(w, "\n;")
 				w.Write(organizerJS)
 				io.WriteString(w, "\n;")
+				w.Write(studioJS)
+				io.WriteString(w, "\n;")
 				w.Write(jobsJS)
 				io.WriteString(w, "\n;")
 				w.Write(imagesJS)
@@ -494,6 +499,8 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		drawingResult(w, r, u)
 	case path == "/api/ai":
 		aiTool(w, r, u)
+	case path == "/api/admin/ai/check" && post && u.Admin:
+		checkDrawing(w, r, u)
 	case path == "/api/admin/ai" && u.Admin:
 		configureAI(w, r)
 	case path == "/api/admin/upgrade" && u.Admin:

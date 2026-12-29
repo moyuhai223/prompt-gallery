@@ -1,204 +1,300 @@
-// Only the create and retry actions enqueue paid work. Polls read private metadata;
-// thumbnails are fetched separately, and references never go into user presets.
-(() => {
+// A paid request is possible only on explicit create/retry. Refresh never submits.
+const drawingConsole=(()=>{
  const panel=$('jobDialog'),form=$('jobForm'),picker=$('drawPresets'),grid=$('jobCards');
- const money=cents=>'¥'+(cents/100).toFixed(2), source=job=>'/api/jobs/image?work='+encodeURIComponent(job.work);
- const live=job=>job.state==='running'||job.state==='queued';
- const saved=job=>items.some(item=>item.id===job.work),savable=job=>job.state==='done'&&!saved(job);
+ const money=cents=>'¥'+(cents/100).toFixed(2),source=j=>'/api/jobs/image?work='+encodeURIComponent(j.work);
  const selected=()=>models.filter(p=>p.check.checked),active=()=>batches.find(b=>b.id===currentID);
- const dateLabel=b=>new Date(b.created*1000).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
- let models=[],batches=[],refs=[],currentID=0,configRev=0,epoch=0,poll,serial=0;
- let uploading=false,submitting=false,saving=false,usage=null;
- const report=e=>{$('jobError').textContent=e.message||String(e)};
- function tab(past,scroll=true){
-  press($('jobsNow'),!past);press($('jobsPast'),past);
-  $('jobQueue').hidden=past;$('jobHistory').hidden=!past;
-  if(scroll){$('jobOutput').scrollTop=0;mobilePage(true)}
+ const live=j=>j.state==='running'||j.state==='queued',saved=j=>items.some(item=>item.id===j.work),savable=j=>j.state==='done'&&!saved(j);
+ const state=j=>j.diagnostic?.unknown?'unknown':j.state;
+ const labels={done:'成功',running:'生成中',queued:'排队中',failed:'失败',unknown:'结果未知',cancelled:'已取消'};
+ const stamp=ms=>new Date(ms).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ const seconds=ms=>Math.max(0,ms/1000).toFixed(1)+' 秒';
+ const summary=jobs=>Object.entries(labels).map(([k,name])=>{const n=jobs.filter(j=>state(j)===k).length;return n?`${name} ${n}`:''}).filter(Boolean).join(' · ');
+ const button=(text,fn,cls='jobLink')=>{const x=el('button',cls,text);x.type='button';x.onclick=fn;return x};
+ const inputOptions=()=>({compression:$('compressionField').hidden||val('compression')===''?undefined:Number(val('compression')),quality:val('quality'),format:val('outputFormat'),complexity:val('complexity'),background:val('background')});
+ const parameters=b=>[b.options?.quality&&'质量 '+b.options.quality,b.options?.format?.toUpperCase(),b.options?.compression!=null&&'压缩 '+b.options.compression,b.options?.complexity&&'规划 '+b.options.complexity,b.options?.background&&'背景 '+b.options.background,b.options?.masked?'局部重绘':b.refs?`${b.refs} 张参考图`:'文生图'].filter(Boolean).join(' · ');
+ let models=[],batches=[],currentID=0,configRev=0,epoch=0,poll,serial=0,clock=0,skew=0,usage=null,loading=false;
+ let submitting=false,changing=false,saving=false,editingHere=false,requestUnclear=false,textProfiles=[],lastPrompt='',lastTitle='';
+ const watched=new Set(),titles=new Map();
+ function report(msg){const n=$('consoleAlert');n.hidden=!msg;n.textContent=msg;if(msg&&panel.open)n.scrollIntoView({block:'nearest'})}
+ const references=studioTools.setupRefs(controls,report);
+ function tab(view){
+  const past=view==='past';panel.dataset.results=String(view!=='form');
+  for(const [id,key] of [['stepForm','form'],['stepResults','now'],['stepPast','past']])press($(id),view===key);
+  press($('jobsNow'),!past);press($('jobsPast'),past);$('jobQueue').hidden=past;$('jobHistory').hidden=!past;
+  $('jobOutput').scrollTop=0;panel.scrollTop=0;
  }
- function mobilePage(results){
-  panel.dataset.results=String(results);$('jobMobile').textContent=results?'改参数':'看结果';
-  if(matchMedia('(max-width:760px)').matches)panel.scrollTop=0;
+ function preview(picks,refs){
+  const o=inputOptions();
+  $('wireExample').textContent=picks.map(p=>{
+   const fields={model:p.drawing,prompt:'[已省略]',size:val('jobSize'),n:1};
+   if(p.explicitBase64)fields.response_format='b64_json';
+   if(o.quality)fields.quality=o.quality;if(o.format)fields.output_format=o.format;
+   if(o.complexity)fields.complexity=o.complexity;if(o.background)fields.background=o.background;
+   if(o.compression!=null)fields.output_compression=o.compression;
+   if(!refs.length)return `POST …/images/generations · JSON\n${JSON.stringify(fields,null,2)}`;
+   const form=Object.entries(fields).map(([k,v])=>`${k}=${v}`);
+   form.push(`文件字段 ${refs.length>1?'image[]':'image'} × ${refs.length}`);if(references.mask)form.push('文件字段 mask × 1');
+   return 'POST …/images/edits · multipart/form-data\n'+form.join('\n');
+  }).join('\n\n')||'请先选择模型';
  }
- $('jobMobile').onclick=()=>mobilePage(panel.dataset.results!=='true');
  function controls(){
-  const picks=selected(),count=Number(val('drawCount')),n=picks.length*count;
+  const picks=selected(),count=Number(val('drawCount')),n=picks.length*count,caps=studioTools.options(picks),refs=references.refs;
   const unpriced=picks.some(p=>!p.price),estimate=picks.reduce((sum,p)=>sum+p.price*count,0);
-  const blocked=usage&&usage.budget>=0&&(unpriced||estimate+usage.spent>usage.budget);
-  const remaining=usage&&usage.cap>=0?usage.cap-usage.calls:Infinity;
-  let msg='将提示词'+(refs.length?'和 '+refs.length+' 张参考图预览':'')+'发给所选服务商。失败或取消也可能计费。';
-  if(!n)msg=models.length?'请至少选择一个模型。':'请在管理后台的 AI 接口中启用并授权绘图模型。';
-  else if(n>16)msg='每批最多 16 张，请减少模型或张数。';
-  else if(blocked)msg=unpriced?'设置预算后，只能使用已定价模型。':'本批预估费用超过本月剩余预算。';
-  else if(remaining<n)msg='剩余 AI 调用次数不足，请减少张数或联系管理员。';
-  $('jobConsent').textContent=msg;
-  $('jobSubmit').lastChild.textContent=submitting?'正在提交…':n?`生成 ${n} 张 · ${unpriced?'含未定价模型':'预估 '+money(estimate)}`:'加入队列';
-  $('jobSubmit').disabled=!!(submitting||uploading||!n||n>16||blocked||remaining<n);
-  $('chooseRefs').disabled=uploading||submitting||refs.length===4;
-  $('addPreset').disabled=!picks.length||n>16;
-  for(const p of models)p.check.disabled=submitting||(!p.check.checked&&picks.length>=3);
+  let block='';
+  if(loading)block='正在读取模型配置…';
+  else if(!n)block=models.length?'请至少选择一个模型，最多可对比 3 个。':'请在管理后台的 AI 接口中启用绘图模型。';
+  else if(n>16)block='每批最多 16 张，请减少模型或张数。';
+  else if(!val('jobSize'))block='所选模型没有共同画幅，请减少选择。';
+  else if(caps.required&&!refs.length)block='当前模型需要参考图。';
+  else if(refs.length>caps.limit)block='参考图超过当前模型的限制，请移除或更换模型。';
+  else if(references.mask&&!caps.mask)block='当前模型不支持蒙版，请移除或更换模型。';
+  else if(val('background')==='transparent'&&!['png','webp'].includes(val('outputFormat')))block='透明背景请选择 PNG 或 WebP 格式。';
+  else if(usage&&usage.budget>=0&&(unpriced||estimate+usage.spent>usage.budget))block=unpriced?'设置预算后只能使用已定价模型。':'本批预估费用超过本月剩余预算。';
+  else if(usage&&usage.cap>=0&&usage.cap-usage.calls<n)block='剩余 AI 调用次数不足，请减少张数。';
+  else if(references.busy)block='正在准备参考图…';
+  $('jobConsent').textContent=block||`将描述${refs.length?`和 ${refs.length} 张参考图预览`:''}${references.mask?'及蒙版':''}发给所选服务商。失败或取消也可能计费。`;
+  $('jobConsent').classList.toggle('jobWarn',!!block&&!loading);
+  $('jobSubmit').lastChild.textContent=submitting?'正在提交…':n?`生成 ${n} 张 · ${unpriced?'含未定价模型':'预估 '+money(estimate)}`:'开始生成';
+  $('jobSubmit').disabled=!!(submitting||changing||block);$('addPreset').disabled=!n||n>16||!val('jobSize')||submitting;
+  for(const m of models)m.check.disabled=submitting||(!m.check.checked&&picks.length>=3);
+  references.controls(caps,submitting);preview(picks,refs);
   $('jobWallet').textContent=usage?`本月预估 ${money(usage.spent)}${usage.budget>=0?' / '+money(usage.budget):''}${usage.unpriced?' · 另有 '+usage.unpriced+' 次未定价':''}`:'';
  }
- function chooseModels(data,slot){
+ function chooseModels(data,slots){
   configRev=data.rev;models=data.profiles.filter(p=>p.drawing);const list=$('drawCompare');list.replaceChildren();
   for(const p of models){
    const label=el('label',''),box=el('input',''),title=el('span','',p.drawing);
    title.append(el('small','',(p.label?p.label+' · ':'')+p.host));box.type='checkbox';box.value=p.slot;p.check=box;
-   box.checked=p.slot===(slot??models[0].slot);box.onchange=dirty;
+   box.checked=slots?.length?slots.includes(p.slot):p===models[0];box.onchange=dirty;
    label.append(box,title,el('em','',p.price?money(p.price):'未定价'));list.append(label);
   }
-  controls();
+  textProfiles=data.profiles.filter(p=>p.model);$('wordProfile').replaceChildren(...textProfiles.map((p,i)=>new Option(`${p.model} · ${p.host}`,i)));
+  $('wordTools').hidden=!textProfiles.length;
  }
+ $('wordRun').onclick=async()=>{
+  const p=textProfiles[Number(val('wordProfile'))],text=val('jobPrompt'),ticket=epoch;if(!p||!text)return report('请先填写画面描述。');
+  if(!confirm(`发送描述到 ${p.host} · ${p.model}，消耗一次 AI 调用，不会自动生图。继续？`))return;
+  $('wordRun').disabled=true;$('wordUse').hidden=true;$('wordAnswer').textContent='正在处理…';
+  try{const a=await api('ai',{action:val('wordMode'),text,rev:configRev,slot:p.slot});if(epoch!==ticket)return;$('wordAnswer').textContent=a.text;$('wordUse').hidden=false}
+  catch(e){if(ticket===epoch)$('wordAnswer').textContent='助手调用失败：'+e.message}finally{$('wordRun').disabled=false}
+ };
+ $('wordUse').onclick=()=>{const text=$('wordAnswer').textContent;if(new Blob([text]).size>16000)return report('助手输出过长，请精简至 16 KB 以内。');$('jobPrompt').value=text;$('wordTools').open=false};
  function dirty(){picker.value='';$('deletePreset').hidden=true;controls()}
  function presets(value=''){
   picker.replaceChildren(new Option('选择参数预设',''),...(prefs.drawPresets||[]).map((p,i)=>new Option(p.name,i)));
   picker.value=value;$('deletePreset').hidden=value==='';
  }
+ function applySettings(p){
+  if(p.rev!==configRev||!p.slots.length||p.slots.length>3||!p.slots.every(s=>models.some(m=>m.slot===s))){
+   for(const m of models)m.check.checked=false;controls();report('服务设置已变化，已保留描述，请重新选择模型和参数。');return false
+  }
+  for(const m of models)m.check.checked=p.slots.includes(m.slot);controls();
+  for(const [id,v] of Object.entries({jobSize:p.size,drawCount:p.count,quality:p.quality,outputFormat:p.format,complexity:p.complexity,background:p.background})){
+   const sel=$(id);if([...sel.options].some(o=>o.value===String(v||'')))sel.value=v||'';
+  }
+  $('compression').value=p.compression??'';controls();return true;
+ }
  $('addPreset').onclick=async()=>{
   const list=prefs.drawPresets||[];if(list.length>=20)return toast('最多 20 个预设，请先删除旧预设');
-  const name=prompt('预设名称（保存模型、画幅与张数，不含提示词或图片）','')?.trim();if(!name)return;
+  const name=prompt('预设名称（仅保存参数，不含描述、图片或蒙版）','')?.trim();if(!name)return;
   if(name.length>32||list.some(p=>p.name===name))return toast('请使用不重复的名称，最多 32 字符');
-  const p={name,slots:selected().map(m=>m.slot),rev:configRev,size:val('jobSize'),count:val('drawCount')};
+  const p={name,slots:selected().map(m=>m.slot),rev:configRev,size:val('jobSize'),count:val('drawCount'),...inputOptions()};
   if(await update({drawPresets:[...list,p]})){presets(String(list.length));toast('已保存参数预设')}
  };
- picker.onchange=()=>{
-  const p=prefs.drawPresets?.[picker.selectedIndex-1];$('deletePreset').hidden=!p;if(!p)return;
-  if(p.rev!==configRev||!p.slots.every(s=>models.some(m=>m.slot===s))){
-   for(const m of models)m.check.checked=false;controls();return toast('服务设置已变化，请重新选择模型')
-  }
-  for(const m of models)m.check.checked=p.slots.includes(m.slot);
-  $('jobSize').value=p.size;$('drawCount').value=p.count;controls();
- };
- $('deletePreset').onclick=async()=>{
-  const at=picker.selectedIndex-1;if(at<0||!confirm('删除这个参数预设？'))return;
-  if(await update({drawPresets:prefs.drawPresets.filter((_,i)=>i!==at)}))presets();
- };
- $('jobSize').onchange=$('drawCount').onchange=dirty;
- function thumbnails(){
-  $('jobRefs').replaceChildren(...refs.map((raw,i)=>{
-   const btn=el('button',''),img=el('img','');btn.type='button';btn.setAttribute('aria-label',`移除参考图 ${i+1}`);
-   img.alt='';img.src='data:image/jpeg;base64,'+raw;btn.append(img,el('span','','×'));
-   btn.onclick=()=>{if(uploading||submitting)return;refs.splice(i,1);thumbnails()};return btn
-  }));controls();
+ picker.onchange=()=>{const p=prefs.drawPresets?.[picker.selectedIndex-1];$('deletePreset').hidden=!p;if(p)applySettings(p)};
+ $('deletePreset').onclick=async()=>{const at=picker.selectedIndex-1;if(at<0||!confirm('删除这个参数预设？'))return;if(await update({drawPresets:prefs.drawPresets.filter((_,i)=>i!==at)}))presets()};
+ $('compression').oninput=dirty;
+ for(const id of ['jobSize','drawCount','quality','outputFormat','complexity','background'])$(id).onchange=dirty;
+ function reuse(b){
+  const slots=[...new Set(b.jobs.map(j=>j.slot))];if(references.refs.length&&!confirm('复用这批参数会清空当前参考图，继续？'))return;
+  references.clear();report('');$('jobPrompt').value=b.prompt;tab('form');dirty();
+  if(applySettings({slots,rev:b.rev,size:b.size,count:b.jobs.length/slots.length,...b.options})&&b.refs)report(`已复用文字与参数。请重新选择 ${b.refs} 张参考图${b.options?.masked?'并绘制蒙版':''}，没有自动提交。`);
+  $('jobPrompt').focus();
  }
- $('chooseRefs').onclick=()=>$('multiRefs').click();
- $('multiRefs').onchange=async e=>{
-  const files=[...e.target.files],ticket=epoch;e.target.value='';
-  if(files.length+refs.length>4)return toast('最多添加 4 张参考图');
-  uploading=true;controls();
-  try{
-   for(const f of files){
-    if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>30*1024*1024)throw Error();
-    const url=URL.createObjectURL(f);
-    try{const raw=await compressedPreview(url);if(ticket!==epoch)return;if(raw.length>2700000)throw Error();refs.push(raw)}finally{URL.revokeObjectURL(url)}
-   }
-  }catch{if(ticket===epoch)toast('请选择 30 MB 以内的 JPEG、PNG 或 WebP 图片')}
-  finally{if(ticket===epoch){uploading=false;thumbnails()}}
- };
- function view(job){
-  $('jobFull').src=source(job);$('jobDownload').href=source(job);$('jobFullName').textContent=job.model;showDialog('jobLight');
- }
+ function view(job){$('jobFull').src=source(job);$('jobDownload').href=source(job);$('jobFullName').textContent=job.model;showDialog('jobLight')}
  $('jobLight').addEventListener('close',()=>$('jobFull').removeAttribute('src'));
- async function saveResults(batch,jobs){
-  if(saving)return;saving=true;paint();
+ const title=b=>val('resultTitle')||Array.from(b.prompt).slice(0,25).join('');
+ function imageParams(b,w,h){const actual=`${w}x${h}`;return `${actual}${b.size!==actual?' · 请求 '+b.size:''} · ${parameters(b)}`}
+ async function saveResults(b,jobs){
+  if(saving)return;saving=true;paint();const name=title(b);
   try{
    const rows=[];
-   for(const job of jobs.filter(savable)){
-    const r=await fetch(source(job));if(!r.ok)throw Error('结果无效或已清理');
-    const blob=await r.blob(),url=await api('upload',blob),now=Date.now();
-    try{const im=await createImageBitmap(blob);coverShapes[url]=im.width===im.height?'square':im.width>im.height?'wide':'tall';im.close()}catch{}
-    rows.push({id:job.work,name:Array.from(batch.prompt).slice(0,25).join('')+' · '+(batch.jobs.indexOf(job)+1),prompt:batch.prompt,cat:'其他',
-     engine:job.model,params:batch.size+(batch.refs?` · ${batch.refs} 张参考图`:''),memo:'',negative:'',tags:'',images:[url],time:now,updated:now,star:false});
+   for(const j of jobs.filter(savable)){
+    const r=await fetch(source(j));if(!r.ok)throw Error('结果无效或已清理');
+    const blob=await r.blob(),im=await createImageBitmap(blob),w=im.width,h=im.height;im.close();const url=await api('upload',blob),now=Date.now();
+    coverShapes[url]=w===h?'square':w>h?'wide':'tall';coverSizes[url]=[w,h];
+    rows.push({id:j.work,name:name+(b.jobs.length>1?' · '+(b.jobs.indexOf(j)+1):''),prompt:b.prompt,cat:'其他',engine:j.model,params:imageParams(b,w,h),memo:'',negative:'',tags:'',images:[url],time:now,updated:now,star:false});
    }
-   if(rows.length&&await commit(rows))toast(`已保存 ${rows.length} 张到私人作品库`);
-  }catch(e){toast(e.message)}finally{saving=false;if(panel.open)paint()}
+   if(rows.length){if(await commit(rows)){report('');toast(`已保存 ${rows.length} 张到私人作品库`)}else report('作品未保存，请检查存储空间或刷新作品库后再试，临时结果仍保留。')}
+  }catch{report('保存失败，请检查临时图片是否过期、网络和存储空间。不会重新生成。')}finally{saving=false;if(panel.open)paint()}
  }
- async function change(data,button){
-  const ticket=epoch;button.disabled=true;
-  try{await api('jobs',data);if(ticket===epoch)await refresh()}
-  catch(e){if(ticket===epoch){button.disabled=false;toast(e.message)}}
+ async function sendEditor(b,j){
+  if(saving||submitting)return;const ticket=epoch;const name=title(b);
+  if(editingHere&&draft.length>=20)return report('当前作品已有 20 张图片。');
+  if(editingHere&&val('prompt')&&val('prompt')!==b.prompt&&!confirm('使用这张图的描述替换当前提示词？'))return;
+  try{const src=await dataURL(source(j)),img=new Image();img.src=src;await img.decode();if(ticket!==epoch)return;
+   panel.close();if(!editingHere){editor();$('name').value=name}draft.push(src);thumbs();$('prompt').value=b.prompt;
+   if(!editingHere||!val('engine'))$('engine').value=j.model;if(!editingHere||!val('params'))$('params').value=imageParams(b,img.naturalWidth,img.naturalHeight);
+  }catch{report('没有读到可编辑的图片，请刷新后检查结果。')}
+ }
+ async function change(data){
+  if(changing||submitting)return;changing=true;controls();report('');
+  try{await api('jobs',data);if(data.action.startsWith('retry'))watched.add(currentID);await refresh()}
+  catch(e){report(e.status&&!e.uncertain?e.message:'操作结果未知，请先刷新历史并核对任务，避免重复计费。');await refresh()}
+  finally{changing=false;controls()}
+ }
+ function retry(b,jobs,bulk){
+  if(changing||submitting||!jobs.length)return;
+  const price=jobs.every(j=>j.price)?'预估 '+money(jobs.reduce((n,j)=>n+j.price,0)):'含未定价模型';
+  const warning=jobs.some(j=>state(j)==='unknown')?'上次结果未知，可能已扣费。请先核对服务商账单。\n':'';
+  if(!confirm(`${warning}重新发送 ${jobs.length} 张的描述及已有参考图，${price}，可能再次计费。确认重试？`))return;
+  change(bulk?{action:'retryFailed',batch:b.id,rev:b.rev,retry:jobs.map(j=>({id:j.id,attempt:j.attempt}))}:{action:'retry',id:jobs[0].id,attempt:jobs[0].attempt});
+ }
+ const elapsed=a=>!a?'':a.started?`等待 ${seconds(a.started-a.queued)} · 耗时 ${seconds((a.ended||Date.now()+skew)-a.started)}`:`等待 ${seconds((a.ended||Date.now()+skew)-a.queued)}`;
+ function tick(){const b=active();if(!b)return;for(const j of b.jobs.filter(live)){const t=grid.querySelector(`[data-job="${j.id}"] time`);if(t)t.textContent=elapsed(j.attempts?.at(-1))}}
+ function diagnostics(b,j){
+  const d=j.diagnostic,details=el('details','jobDetails'),a=j.attempts?.at(-1);
+  const lines=[`任务 ${j.id} · 第 ${j.attempt} 次`,stamp(a?.queued||b.created*1000),`${b.refs?'images/edits':'images/generations'} · ${b.size}`,`服务配置 #${j.slot+1} · ${j.model}`,j.label&&`服务：${j.label}`,elapsed(a),d?.upstream&&`上游 HTTP ${d.upstream}`,d?.reason&&`原因：${d.reason}`,d?.requestId&&`请求 ID：${d.requestId}`].filter(Boolean);
+  const text=lines.join('\n').replace(/(?:sk-|bearer\s+)[\w.-]+/gi,'[已隐藏]');
+  details.append(el('summary','',j.attempt>1?'查看详情与重试记录':'查看技术详情'),el('pre','',text));
+  for(const prev of (j.attempts||[]).slice(0,-1))details.append(el('p','tiny',`第 ${prev.attempt} 次 · ${stamp(prev.queued)} · ${labels[state(prev)]} · ${prev.message||''} ${elapsed(prev)}`));
+  details.append(button('复制脱敏信息',async()=>{try{await navigator.clipboard.writeText(text);toast('已复制诊断信息')}catch{toast('复制受限，请选中详情手动复制')}}));return details
  }
  function card(b,j){
-  const node=el('article','jobCard'),bar=el('div','between jobBar'),caption=el('span',''),action=el('button','jobLink');
-  node.dataset.state=j.state;node.dataset.job=j.id;node.dataset.attempt=j.attempt;node.dataset.message=j.message;
-  caption.append(el('b','',j.model),el('small','',(j.label||'模型 '+(j.slot+1))+(j.attempt>1?` · 第 ${j.attempt} 次`:'')));bar.append(caption);
+  const node=el('article','jobCard'),bar=el('div','between jobBar'),caption=el('span',''),actions=el('div','flow');
+  node.dataset.state=state(j);node.dataset.job=j.id;node.dataset.attempt=j.attempt;node.dataset.message=j.message;
+  caption.append(el('b','',j.model),el('small','',(j.label||'模型 '+(j.slot+1))+(j.attempt>1?` · 第 ${j.attempt} 次`:'')),el('time','',elapsed(j.attempts?.at(-1))));bar.append(caption,actions);
   if(j.state==='done'){
-   const hero=el('button','jobPic'),img=el('img','');img.alt=j.model+' 生成结果';img.loading='lazy';img.src=source(j);
-   hero.append(img);hero.onclick=()=>view(j);node.append(hero);
-   action.className='ghost keepJob';action.onclick=()=>saveResults(b,[j]);bar.append(action);
+   const hero=button('',()=>view(j),'jobPic'),img=el('img',''),actual=el('small','');img.alt=j.model+' 生成结果';img.loading='lazy';
+   img.onload=()=>{const size=`${img.naturalWidth}x${img.naturalHeight}`;actual.textContent='实际 '+size+(b.size===size?'':` · 请求 ${b.size}`);actual.classList.toggle('jobWarn',b.size!=='auto'&&b.size!==size)};
+   img.onerror=()=>{actual.className='jobWarn';actual.textContent='预览加载失败，请检查网络或临时结果是否过期。无需重新生图。';hero.replaceChildren(el('b','','点击重新加载预览'));hero.onclick=()=>{hero.replaceChildren(img);hero.onclick=()=>view(j);img.src=source(j)}};
+   img.src=source(j);hero.append(img);node.append(hero);caption.append(actual);
+   actions.append(button(editingHere?'添加到当前作品':'带入编辑器',()=>sendEditor(b,j)),button('存到作品库',()=>saveResults(b,[j]),'ghost keepJob'));
   }else{
-   const surface=el('div','jobPic');surface.append(el('b','',({queued:'等待中',running:'生成中…',failed:'生成失败',cancelled:'已取消'})[j.state]));
-   if(j.message)surface.append(el('p','',j.message));node.append(surface);
-   if(live(j)){action.textContent='取消';action.onclick=()=>change({action:'cancel',id:j.id},action);bar.append(action)}
-   if(j.state==='failed'&&configRev===b.rev){action.textContent='重试';action.onclick=()=>{if(confirm(`重试会重新发送提示词和参考图，可能再次计费（${j.price?money(j.price):'未定价'}）。确认已核对上次请求？`))change({action:'retry',id:j.id},action)};bar.append(action)}
+   const surface=el('div','jobPic'),title=state(j)==='failed'?'生成失败':labels[state(j)];surface.append(el('b','',title));
+   if(j.message)surface.append(el('p','',j.message));if(j.diagnostic?.advice)surface.append(el('p','',j.diagnostic.advice));
+   if(state(j)==='unknown')surface.append(el('p','jobWarn','可能已扣费，不会自动重试。'));node.append(surface);
+   if(live(j))actions.append(button('取消',()=>{if(j.state!=='running'||confirm('本次请求可能已计费，取消后将不再接收结果。继续？'))change({action:'cancel',id:j.id})}));
+   if(j.state==='failed'){
+    if(configRev===b.rev&&j.attempt<32)actions.append(button(state(j)==='unknown'?'核对后重试':'重试这张',()=>retry(b,[j],false)));
+    actions.append(button('修改参数',()=>reuse(b)));if(!$('accounts').hidden)actions.append(button('模型设置',()=>settings(j.slot,b.rev)));
+   }
   }
-  node.append(bar);return node;
+  node.append(bar);if(j.state==='failed'||j.attempt>1)node.append(diagnostics(b,j));return node
  }
+ function history(){
+  const rows=$('jobRows'),q=val('jobSearch').toLowerCase(),filter=val('jobFilter'),model=val('jobModel'),list=[];rows.replaceChildren();
+  const names=[...new Set(batches.flatMap(b=>b.jobs.map(j=>j.model)))];$('jobModel').replaceChildren(new Option('全部模型',''),...names.map(n=>new Option(n,n)));if(names.includes(model))$('jobModel').value=model;
+  for(const b of batches){
+   if(!b.prompt.toLowerCase().includes(q))continue;const matches=b.jobs.filter(j=>(!filter||state(j)===filter)&&(!val('jobModel')||j.model===model));if(!matches.length)continue;
+   list.push(...matches);const row=el('div','jobRow'),pick=button('',()=>{currentID=b.id;paint();tab('now')},''),hours=Math.max(0,Math.ceil((b.created*1000+604800000-Date.now()-skew)/3600000));
+   const retained=b.jobs.filter(saved).length,problem=matches.find(j=>j.state==='failed');
+   pick.append(el('b','',b.prompt),el('span','tiny',`${stamp(b.created*1000)} · ${b.size} · ${summary(b.jobs)}`),el('span','tiny',`${[...new Set(matches.map(j=>j.model))].join(' / ')} · 已保存 ${retained}/${b.jobs.length} · ${hours>24?Math.ceil(hours/24)+' 天':hours+' 小时'}后清理`));
+   if(problem)pick.append(el('span','tiny jobWarn',problem.message));row.append(pick);
+   if(!b.jobs.some(live))row.append(button('清理',()=>{if(confirm(`清理这批任务及临时图片？还有 ${b.jobs.filter(savable).length} 张未保存，已入库作品不受影响。`))change({action:'delete',batch:b.id})},'clearJob'));
+   rows.append(row);
+  }
+  if(!list.length)rows.append(el('p','tiny',batches.length?'没有匹配的生成记录':'暂无生成记录'));
+  const done=list.filter(j=>j.state==='done'),failed=list.filter(j=>state(j)==='failed'),count=done.length+failed.length;
+  const durations=done.map(j=>j.attempts?.at(-1)).filter(a=>a?.started&&a.ended),average=durations.length?seconds(durations.reduce((n,a)=>n+a.ended-a.started,0)/durations.length):'—';
+  $('jobStats').textContent=list.length?`${summary(list)} · 已知结果成功率 ${count?Math.round(done.length/count*100)+'%':'—'} / 失败率 ${count?Math.round(failed.length/count*100)+'%':'—'} · 成功平均耗时 ${average}（仅统计有计时的最后一次）`:'';
+ }
+ for(const id of ['jobSearch','jobModel','jobFilter'])$(id).oninput=history;
  function paint(){
+  if(!panel.open)return;
   const b=active();$('jobBlank').hidden=!!b;$('jobBatch').hidden=!b;
   const pending=batches.flatMap(v=>v.jobs).filter(live).length;
   $('jobsNow').textContent=pending?`任务与结果 · ${pending}`:'任务与结果';$('jobsPast').textContent=`生成历史${batches.length?' · '+batches.length:''}`;
   if(b){
    const total=b.jobs.length,done=b.jobs.filter(j=>j.state==='done').length,waiting=b.jobs.filter(live).length;
-   $('jobCaption').textContent=`${dateLabel(b)} · ${b.size} · ${b.refs?b.refs+' 张参考图':'文生图'}`;
-   $('batchPrompt').textContent=b.prompt;
-   $('jobStatus').textContent=`已结束 ${total-waiting}/${total} · 成功 ${done} 张`;
-   $('jobProgress').max=total;$('jobProgress').value=total-waiting;
-   $('jobSave').disabled=saving||!b.jobs.some(savable);$('jobSave').textContent=saving?'保存中…':'保存全部';
-   $('jobSave').onclick=()=>saveResults(b,b.jobs);
-   $('useJob').onclick=()=>{$('jobPrompt').value=b.prompt;mobilePage(false);$('jobPrompt').focus()};
-   grid.style.setProperty('--pairs',new Set(b.jobs.map(j=>j.slot)).size===3?3:Math.min(2,total));
-   // Reuse finished images and focused controls while other jobs are running.
-   if(grid.dataset.batch!==String(b.id)){grid.dataset.batch=b.id;grid.replaceChildren()}
+   $('jobCaption').textContent=`${stamp(b.created*1000)} · 请求 ${b.size} · ${parameters(b)}`;$('batchPrompt').textContent=b.prompt;
+   $('jobStatus').textContent=summary(b.jobs);$('jobProgress').hidden=!waiting;$('jobProgress').max=total;$('jobProgress').value=total-waiting;
+   $('jobSave').hidden=total===1||!done;$('jobSave').disabled=saving||!b.jobs.some(savable);$('jobSave').textContent=saving?'保存中…':'保存成功项';$('jobSave').onclick=()=>saveResults(b,b.jobs);
+   $('useJob').onclick=()=>reuse(b);$('compareJobs').hidden=done<2;$('compareJobs').onclick=()=>studioTools.compare(b,source);
+   const failed=b.jobs.filter(j=>j.state==='failed'&&j.diagnostic&&!j.diagnostic.unknown&&j.attempt<32);
+   $('retryFailed').hidden=total===1||!failed.length||b.rev!==configRev;$('retryFailed').onclick=()=>retry(b,failed,true);$('retryFailed').textContent=`只重试失败 ${failed.length} 张`;
+   $('resultTitle').hidden=!done;grid.style.setProperty('--pairs',Math.min(2,total));
+   if(grid.dataset.batch!==String(b.id)){grid.dataset.batch=b.id;grid.replaceChildren();$('resultTitle').value=titles.get(b.id)||''}
    b.jobs.forEach((j,i)=>{
     let node=grid.children[i];
-    if(!node||node.dataset.state!==j.state||node.dataset.message!==j.message||node.dataset.attempt!==String(j.attempt)){
+    if(!node||node.dataset.job!==String(j.id)||node.dataset.state!==state(j)||node.dataset.message!==j.message||node.dataset.attempt!==String(j.attempt)){
      const next=card(b,j);if(node)node.replaceWith(next);else grid.append(next);node=next;
     }
     const btn=node.querySelector('.keepJob');if(btn){btn.disabled=saving||saved(j);btn.textContent=saved(j)?'已保存':'存到作品库'}
    });
-  }else grid.replaceChildren();
-  const rows=$('jobRows');rows.replaceChildren();
-  if(!batches.length)rows.append(el('p','tiny','暂无生成记录'));
-  for(const group of batches){
-   const row=el('div','jobRow'),open=el('button',''),running=group.jobs.filter(live).length;
-   const amount=group.jobs.length,ok=group.jobs.filter(j=>j.state==='done').length;
-   open.append(el('b','',group.prompt),el('span','tiny',`${dateLabel(group)} · ${group.size} · 成功 ${ok}/${amount}${running?' · 处理中 '+running:''}`));
-   open.onclick=()=>{currentID=group.id;paint();tab(false)};row.append(open);
-   if(!running){const del=el('button','clearJob','清理');del.onclick=()=>{if(confirm('清理整批记录和临时图片？已存入作品库的作品不受影响。'))change({action:'delete',batch:group.id},del)};row.append(del)}
-   rows.append(row);
+  }else{grid.replaceChildren();delete grid.dataset.batch}
+  history();clearInterval(clock);if(pending)clock=setInterval(tick,1000);
+ }
+ $('resultTitle').oninput=()=>titles.set(currentID,val('resultTitle'));
+ function monitor(){
+  const all=batches.flatMap(b=>b.jobs),pending=all.filter(live).length,bad=all.filter(j=>j.state==='failed').length;
+  $('drawBadge').hidden=!pending;$('drawBadge').textContent=`处理中 ${pending}`;$('historyBadge').hidden=!bad;$('historyBadge').textContent=`待查 ${bad}`;
+  for(const b of batches){
+   if(b.jobs.some(live)){watched.add(b.id);continue}
+   if(!watched.delete(b.id))continue;
+   const note=$('jobNotification');note.textContent=`生成结束 · ${summary(b.jobs)}　查看结果 →`;
+   if(!panel.open||currentID!==b.id){note.hidden=false;note.onclick=()=>{note.hidden=true;if(panel.open){currentID=b.id;paint();tab('now')}else open({batch:b.id})}}
+   else toast(`生成结束 · ${summary(b.jobs)}`);
   }
+  return pending;
+ }
+ async function readUsage(){
+  const ticket=epoch;
+  try{const stats=await api('usage');if(ticket!==epoch)return;usage=stats.users[0];$('usageError').textContent=''}
+  catch{if(ticket!==epoch)return;usage=null;$('usageError').textContent='暂时无法获取用量，任务照常刷新。提交仍会检查本站预算。'}
+  controls();
  }
  async function refresh(){
-  const id=++serial,ticket=epoch;clearTimeout(poll);
+  if(!owner)return;const id=++serial;clearTimeout(poll);
   try{
-   const [data,stats]=await Promise.all([api('jobs'),api('usage')]);if(ticket!==epoch||id!==serial)return;
-   batches=data.batches;usage=stats.users[0];if(!active())currentID=batches[0]?.id||0;
-   $('jobError').textContent='';paint();controls();
-   if(batches.some(b=>b.jobs.some(live)))poll=setTimeout(refresh,1800);
-  }catch(e){if(ticket===epoch&&id===serial){report(e);poll=setTimeout(refresh,7000)}}
+   const data=await api('jobs');if(id!==serial)return;batches=data.batches;if(data.now)skew=data.now-Date.now();
+   if(!active())currentID=batches[0]?.id||0;
+   $('jobError').textContent='';const pending=monitor();paint();
+   if(panel.open){controls();if(!pending||!usage)readUsage()}
+   if(pending)poll=setTimeout(refresh,panel.open?1800:4000);
+  }catch(e){if(id!==serial)return;$('jobError').textContent='任务刷新失败，保留上次结果。7 秒后重新检查。';
+   if(panel.open||watched.size){$('drawBadge').hidden=false;$('drawBadge').textContent='刷新失败';poll=setTimeout(refresh,7000)}}
  }
+ async function modelsFor(ticket,slots){
+  loading=true;controls();
+  try{const data=await api('ai');if(ticket!==epoch)return;
+   const changed=configRev&&configRev!==data.rev&&slots?.length;chooseModels(data,slots);
+   if(changed){for(const p of models)p.check.checked=false;report('服务设置已变更，请确认并重新选择模型。')}}catch{if(ticket===epoch){models=[];$('drawCompare').replaceChildren();report('读取绘图配置失败，请重新打开控制台。')}}
+  finally{if(ticket===epoch){loading=false;controls();grid.replaceChildren();paint()}}
+ }
+ let resumeSlot;
+ async function settings(slot,rev){
+  if($('accounts').hidden)return;resumeSlot=selected().map(m=>m.slot);await openAdmin('aiTab');
+  if(rev===aiSettingsRev&&providers[slot]){$('providerPick').value=slot;loadProvider()}
+ }
+ $('userDialog').addEventListener('close',()=>{if(panel.open&&resumeSlot){const slots=resumeSlot;resumeSlot=null;modelsFor(epoch,slots);refresh()}});
+ $('jobSettings').onclick=()=>settings(selected()[0]?.slot,configRev);
  form.onsubmit=async e=>{
-  e.preventDefault();if($('jobSubmit').disabled)return;
-  const text=val('jobPrompt'),ticket=epoch;if(!text)return toast('请填写画面描述');
-  submitting=true;controls();
+  e.preventDefault();if(submitting||changing||$('jobSubmit').disabled)return;
+  const text=val('jobPrompt');if(!text||new Blob([text]).size>16000)return report('请填写画面描述，最多 16 KB。');
+  if(requestUnclear&&!confirm('上次提交结果尚未确认，请先查看生成历史与账单。仍要新建一批可能计费的任务？'))return;
+  const token=uid(),ticket=epoch;requestUnclear=false;submitting=true;controls();report('');
+  const data={action:'create',token,rev:configRev,slots:selected().map(p=>p.slot),prompt:text,size:val('jobSize'),count:Number(val('drawCount')),refs:references.refs,mask:references.mask,options:inputOptions()};
   try{
-   const result=await api('jobs',{action:'create',rev:configRev,slots:selected().map(p=>p.slot),prompt:text,size:val('jobSize'),count:Number(val('drawCount')),refs});
-   if(ticket!==epoch)return;currentID=result.id;await refresh();if(ticket===epoch)tab(false);
-  }catch(e){if(ticket===epoch)toast(e.status?e.message:'提交结果未知，请先刷新生成历史，避免重复计费')}
-  finally{if(ticket===epoch){submitting=false;controls()}}
+   const result=await api('jobs',data);currentID=result.id;watched.add(result.id);if(lastTitle&&text===lastPrompt)titles.set(result.id,lastTitle);
+   if(panel.open&&ticket===epoch){tab('now');$('jobStatus').textContent=`已提交 ${result.count} 张，等待读取任务…`}
+   await refresh();
+  }catch(e){requestUnclear=!e.status||e.uncertain||e.status>=500;const message=requestUnclear?'提交结果未知，请先刷新生成历史，避免重复计费。':`未提交：${e.message}`;
+   report(message);if(!panel.open)toast(message);if(requestUnclear)refresh();
+  }finally{submitting=false;controls()}
  };
- async function open(fromStudio){
-  const ticket=++epoch;form.reset();models=[];batches=[];currentID=0;usage=null;uploading=submitting=false;
-  $('jobPrompt').value=fromStudio?val('drawPrompt'):'';$('jobSize').value=fromStudio?drawSize:'1024x1024';
-  refs=fromStudio&&referenceJPEG?[referenceJPEG]:[];const slot=fromStudio?drawChoices[Number(val('drawProfile'))]?.slot:undefined;
-  $('drawCompare').replaceChildren();$('jobError').textContent='';grid.replaceChildren();presets();thumbnails();paint();tab(false,false);
-  mobilePage(false);showDialog('jobDialog');panel.scrollTop=$('jobOutput').scrollTop=0;
-  configRev=0;
-  try{const data=await api('ai');if(ticket!==epoch)return;chooseModels(data,slot)}catch(e){if(ticket===epoch)toast(e.message)}
-  if(ticket!==epoch)return;
-  await refresh();if(ticket===epoch&&!fromStudio&&batches.length)tab(false);
+ async function open(opts={}){
+  const ticket=++epoch;editingHere=!!opts.editor;
+  if(opts.editor||opts.prompt){references.clear();$('jobPrompt').value=opts.editor?val('prompt'):opts.prompt;lastPrompt=val('jobPrompt');lastTitle=opts.title||(opts.editor?val('name'):'')}
+  if(opts.batch)currentID=opts.batch;
+  const slots=selected().map(m=>m.slot);$('jobSettings').hidden=$('accounts').hidden;$('jobNotification').hidden=true;
+  $('jobForm').scrollTop=0;$('jobSearch').value='';$('jobFilter').value='';$('jobModel').value='';presets();grid.replaceChildren();delete grid.dataset.batch;
+  if(!requestUnclear)report('');showDialog('jobDialog');tab(opts.history?'past':opts.batch?'now':'form');paint();
+  modelsFor(ticket,slots.length?slots:undefined);await refresh();
  }
- $('jobsNow').onclick=()=>tab(false);$('jobsPast').onclick=()=>tab(true);$('jobRefresh').onclick=refresh;
- $('jobsOpen').onclick=()=>open(false);$('openBatch').onclick=()=>open(true);
- panel.addEventListener('close',()=>{++epoch;clearTimeout(poll);refs=[];batches=[];models=[];$('jobRefs').replaceChildren();grid.replaceChildren();$('jobRows').replaceChildren();form.reset()});
+ $('jobsNow').onclick=$('stepResults').onclick=()=>tab('now');$('jobsPast').onclick=$('stepPast').onclick=()=>tab('past');$('stepForm').onclick=()=>tab('form');$('jobRefresh').onclick=refresh;
+ $('jobsOpen').onclick=()=>open({history:true});$('drawOpen').onclick=()=>open();$('useStudio').onclick=()=>open({editor:true});
+ panel.addEventListener('close',()=>{++epoch;clearInterval(clock);grid.replaceChildren();$('jobRows').replaceChildren();$('wordAnswer').textContent='';$('wordUse').hidden=true;
+  const n=active()?.jobs.filter(savable).length;if(n)toast(`还有 ${n} 张未入库，临时图片自提交起保留 7 天`);else if(batches.some(b=>b.jobs.some(live)))toast('已在后台生成，可从生成历史查看进度。')});
+ return {open,sync:refresh};
 })();

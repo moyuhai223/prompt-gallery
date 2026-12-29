@@ -32,7 +32,7 @@ func reserve(w http.ResponseWriter, owner int64, kind string) *meter {
 	return m
 }
 func reserveCall(owner int64, kind string, price int64) (*meter, *drawProblem) {
-	unavailable := &drawProblem{503, "用量统计不可用，请稍后再试"}
+	unavailable := problem(503, "usage_unavailable", "本站暂时无法核对用量", "尚未提交给服务商，请稍后再试。", false)
 	m := &meter{owner, monthUTC(), kind}
 	tx, e := db.Begin()
 	if e != nil {
@@ -47,7 +47,7 @@ func reserveCall(owner int64, kind string, price int64) (*meter, *drawProblem) {
 		return nil, unavailable
 	}
 	if n, _ := res.RowsAffected(); n != 1 {
-		return nil, &drawProblem{429, "本月 AI 请求额度已用完或已暂停，请联系管理员"}
+		return nil, problem(429, "local_quota", "本月 AI 请求额度已用完或已暂停，请联系管理员", "在本站后台检查本月 AI 次数上限。", false)
 	}
 	if price >= 0 {
 		var limit, spent int64
@@ -55,7 +55,7 @@ func reserveCall(owner int64, kind string, price int64) (*meter, *drawProblem) {
 			return nil, unavailable
 		}
 		if price > 10000000 || limit >= 0 && (price == 0 || spent+price > limit) {
-			return nil, &drawProblem{429, "绘图预算不足或模型尚未定价，请联系管理员"}
+			return nil, problem(429, "local_budget", "绘图预算不足或模型尚未定价，请联系管理员", "检查本站模型单价与月预算。", false)
 		}
 		if _, e = tx.Exec(`INSERT INTO draw_spend(owner,month,spent,unpriced) VALUES(?,?,?,?) ON CONFLICT(owner,month) DO UPDATE SET spent=spent+excluded.spent,unpriced=unpriced+excluded.unpriced`, owner, m.month, price, price == 0); e != nil {
 			return nil, unavailable

@@ -22,18 +22,22 @@ import (
 
 // Credentials are intentionally outside the SQLite snapshot and web root.
 type aiSettings struct {
-	Price    int64        `json:"price"`
-	Label    string       `json:"label"`
-	Drawing  string       `json:"drawing"`
-	Base64   bool         `json:"base64"`
-	Others   []aiSettings `json:"others,omitempty"`
-	Endpoint string       `json:"endpoint"`
-	Model    string       `json:"model"`
-	Vision   string       `json:"vision"`
-	Secret   string       `json:"secret,omitempty"`
-	Enabled  bool         `json:"enabled"`
-	Members  bool         `json:"members"`
-	Rev      int          `json:"rev"`
+	DrawTimeout   int              `json:"drawTimeout,omitempty"`
+	TextTimeout   int              `json:"textTimeout,omitempty"`
+	VisionTimeout int              `json:"visionTimeout,omitempty"`
+	Capabilities  drawCapabilities `json:"capabilities"`
+	Price         int64            `json:"price"`
+	Label         string           `json:"label"`
+	Drawing       string           `json:"drawing"`
+	Base64        bool             `json:"base64"`
+	Others        []aiSettings     `json:"others,omitempty"`
+	Endpoint      string           `json:"endpoint"`
+	Model         string           `json:"model"`
+	Vision        string           `json:"vision"`
+	Secret        string           `json:"secret,omitempty"`
+	Enabled       bool             `json:"enabled"`
+	Members       bool             `json:"members"`
+	Rev           int              `json:"rev"`
 }
 
 var configFile = filepath.Join("data", "ai.json")
@@ -144,6 +148,31 @@ func configureAI(w http.ResponseWriter, r *http.Request) {
 			c.Drawing = strings.TrimSpace(c.Drawing)
 			c.Endpoint = aiEndpoint(strings.TrimSuffix(strings.TrimSuffix(strings.TrimRight(strings.TrimSpace(c.Endpoint), "/"), "/images/generations"), "/images/edits"))
 			c.Secret = strings.TrimSpace(c.Secret)
+			for _, s := range []int{c.DrawTimeout, c.TextTimeout, c.VisionTimeout} {
+				if s != 0 && (s < 15 || s > 600) {
+					fail(w, 400, "超时须为 15 至 600 秒")
+					return
+				}
+			}
+			if isSunburst(c.Drawing) {
+				for _, size := range c.Capabilities.Sizes {
+					if !sunburstSize(size) {
+						fail(w, 400, "此模型尺寸须为 16 的倍数，每边最多 3840，比例在 1:3 至 3:1，总像素 655360 至 8294400")
+						return
+					}
+				}
+				for _, q := range c.Capabilities.Qualities {
+					if q == "standard" || q == "hd" {
+						fail(w, 400, "该模型不支持 standard 或 hd，请使用 low 到 max")
+						return
+					}
+				}
+				c.Base64 = false
+			}
+			if !c.Capabilities.valid() {
+				fail(w, 400, "请检查模型能力、画幅和参考图上限")
+				return
+			}
 			if c.Price < 0 || c.Price > 10000000 {
 				fail(w, 400, "绘图单价须为 0 至 10000000 分")
 				return
@@ -271,7 +300,7 @@ func aiTool(w http.ResponseWriter, r *http.Request, u user) {
 			if err != nil {
 				continue
 			}
-			item := map[string]any{"slot": i, "label": c.Label, "model": c.Model, "vision": c.Vision, "drawing": c.Drawing, "price": c.Price, "host": endpoint.Host, "rev": root.Rev, "enabled": true}
+			item := map[string]any{"slot": i, "label": c.Label, "model": c.Model, "vision": c.Vision, "drawing": c.Drawing, "price": c.Price, "host": endpoint.Host, "capabilities": c.Capabilities, "drawTimeout": c.DrawTimeout, "explicitBase64": c.Base64 && !isSunburst(c.Drawing), "rev": root.Rev, "enabled": true}
 			if len(options) == 0 {
 				for k, v := range item {
 					status[k] = v
@@ -380,7 +409,12 @@ func aiTool(w http.ResponseWriter, r *http.Request, u user) {
 	if m == nil {
 		return
 	}
-	res, err := aiClient.Do(out)
+	client := drawClient(c.TextTimeout, 75)
+	if req.Action == "vision" || req.Action == "organize" {
+		client = drawClient(c.VisionTimeout, 120)
+	}
+	extendAIWrite(w, client.Timeout)
+	res, err := client.Do(out)
 	if err != nil {
 		fail(w, 502, "无法连接 AI 服务，请检查公网 HTTPS 地址和超时设置")
 		return
