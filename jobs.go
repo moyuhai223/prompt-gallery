@@ -32,7 +32,7 @@ CREATE INDEX IF NOT EXISTS draw_group ON draw_jobs(batch,state);
 CREATE TRIGGER IF NOT EXISTS release_draw_refs AFTER UPDATE OF state ON draw_jobs
  WHEN NEW.state IN ('cancelled','done')
  AND NOT EXISTS (SELECT 1 FROM draw_jobs WHERE batch=NEW.batch AND state IN ('running','queued','failed'))
- BEGIN UPDATE draw_batches SET refs=x'5b5d' WHERE id=NEW.batch AND inputs>0; END;` + consoleSchema
+ BEGIN UPDATE draw_batches SET refs=x'5b5d' WHERE id=NEW.batch AND inputs>0; END;` + consoleSchema + resultSchema
 
 const maxPending = 16
 const maxHistory = 80
@@ -80,6 +80,10 @@ func drawingResult(w http.ResponseWriter, r *http.Request, u user) {
 	var mime string
 	var data []byte
 	key := r.URL.Query().Get("work")
+	if r.URL.Query().Get("thumb") == "1" {
+		resultPreview(w, r, u.ID, key)
+		return
+	}
 	if !validID.MatchString(key) || db.QueryRow(`SELECT mime,output FROM draw_jobs WHERE owner=? AND work=? AND state='done'`, u.ID, key).Scan(&mime, &data) != nil {
 		fail(w, 404, "结果不存在或已清理")
 		return
@@ -103,8 +107,7 @@ func listJobs(w http.ResponseWriter, owner int64) {
 	rows, e := tx.Query(`SELECT b.id,b.created,b.prompt,b.size,b.inputs,b.rev,j.id,j.work,j.slot,j.label,j.model,j.price,j.state,j.attempt,j.message,coalesce(o.options,'{}'),`+refDeadlineSQL+`,
  CASE WHEN b.inputs>0 AND length(b.refs)>4 THEN length(b.refs) ELSE 0 END + coalesce(length(o.mask),0),
  coalesce(length(j.output),0),
- EXISTS(SELECT 1 FROM works WHERE owner=j.owner AND id=j.work),
- EXISTS(SELECT 1 FROM trash WHERE owner=j.owner AND work=j.work)
+ `+resultInLibrary+`, `+resultInTrash+`
  FROM draw_jobs j JOIN draw_batches b ON b.id=j.batch AND b.owner=j.owner LEFT JOIN draw_options o ON o.batch=b.id AND o.owner=b.owner WHERE j.owner=? ORDER BY b.id DESC,j.id`, owner)
 	if e != nil {
 		fail(w, 503, "任务暂不可用")

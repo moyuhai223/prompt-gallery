@@ -47,6 +47,9 @@ var imagesJS []byte
 //go:embed studio.js
 var studioJS []byte
 
+//go:embed results.cjs
+var resultsJS []byte
+
 //go:embed jobs.js
 var jobsJS []byte
 
@@ -448,6 +451,9 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		w = a
 	}
 	switch {
+	case !post && path == "/results.js":
+		h.Set("Content-Type", "text/javascript; charset=utf-8")
+		w.Write(resultsJS)
 	case !post && path == "/api/admin/audit" && u.Admin:
 		listAudit(w, r, u)
 	case path == "/api/login-security":

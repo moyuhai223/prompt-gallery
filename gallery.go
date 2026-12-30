@@ -38,6 +38,7 @@ type work struct {
 	Images    []string `json:"images"`
 }
 type change struct {
+	FromJobs []resultSource `json:"fromJobs,omitempty"`
 	Rev      int64
 	Rows     []work
 	Remove   []string
@@ -118,6 +119,10 @@ func save(w http.ResponseWriter, r *http.Request, u user) {
 	}
 	if n, _ := res.RowsAffected(); n != 1 {
 		fail(w, 409, "其他窗口已修改作品，请保留未保存内容并刷新页面")
+		return
+	}
+	if c.FromJobs != nil && !currentResults(tx, u.ID, c) {
+		fail(w, 409, "所选结果已变化、已入库或已清理，请刷新后重新选择")
 		return
 	}
 	if len(c.Settings) > 0 && string(c.Settings) != "null" {
@@ -223,22 +228,19 @@ func upload(w http.ResponseWriter, r *http.Request, u user) {
 	fromJob := r.URL.Query().Get("fromJob") == "1"
 	var b []byte
 	var e error
+	var job struct {
+		Work    string
+		Attempt int
+	}
 	if fromJob {
-		var src struct {
-			Work    string
-			Attempt int
-		}
-		if !parse(w, r, &src, 1024) {
+		if !parse(w, r, &job, 1024) {
 			return
 		}
-		if !validID.MatchString(src.Work) || src.Attempt < 1 {
+		if !validID.MatchString(job.Work) || job.Attempt < 1 {
 			fail(w, 400, "请检查临时结果标识")
 			return
 		}
-		e = db.QueryRowContext(r.Context(), `SELECT output FROM draw_jobs j
- WHERE owner=? AND work=? AND attempt=? AND state='done' AND length(output) BETWEEN 1 AND ?
- AND NOT EXISTS(SELECT 1 FROM works WHERE owner=j.owner AND id=j.work)
- AND NOT EXISTS(SELECT 1 FROM trash WHERE owner=j.owner AND work=j.work)`, u.ID, src.Work, src.Attempt, 30<<20).Scan(&b)
+		e = db.QueryRowContext(r.Context(), `SELECT output FROM draw_jobs j WHERE j.owner=? AND j.work=? AND j.attempt=? AND `+importableResult, u.ID, job.Work, job.Attempt).Scan(&b)
 		if e == sql.ErrNoRows {
 			fail(w, 404, "临时结果已变化、已入库或不可用，请刷新历史")
 			return
@@ -254,36 +256,53 @@ func upload(w http.ResponseWriter, r *http.Request, u user) {
 			return
 		}
 	}
-	cfg, kind, e := image.DecodeConfig(bytes.NewReader(b))
-	if e != nil || cfg.Width <= 0 || cfg.Height <= 0 || cfg.Width > 16384 || cfg.Height > 16384 || int64(cfg.Width)*int64(cfg.Height) > 24000000 {
-		fail(w, 400, "仅支持 JPEG、PNG、WebP、GIF，最多 2400 万像素")
-		return
-	}
-	src, _, e := image.Decode(bytes.NewReader(b))
-	if e != nil {
-		fail(w, 400, "无法解码图片")
-		return
-	}
-	scale := max(cfg.Width, cfg.Height, 720)
-	dst := image.NewRGBA(image.Rect(0, 0, max(1, cfg.Width*720/scale), max(1, cfg.Height*720/scale)))
-	draw.Draw(dst, dst.Bounds(), image.White, image.Point{}, draw.Src)
-	draw.ApproxBiLinear.Scale(dst, dst.Bounds(), src, src.Bounds(), draw.Over, nil)
-	var thumb bytes.Buffer
-	if jpeg.Encode(&thumb, dst, &jpeg.Options{Quality: 86}) != nil {
-		fail(w, 500, "生成缩略图失败")
+	cfg, kind, thumb := makeThumb(w, b, 720)
+	if thumb == nil {
 		return
 	}
 	id := hex.EncodeToString(random(16))
-	e = storeOriginal(r.Context(), u.ID, id, "image/"+kind, b, thumb.Bytes(), time.Now().Unix())
+	e = storeOriginal(r.Context(), u.ID, id, "image/"+kind, b, thumb, time.Now().Unix())
 	if e != nil {
 		fail(w, 500, "图片保存失败")
 		return
 	}
 	if fromJob {
+		res, err := db.ExecContext(r.Context(), `INSERT INTO draw_copies(owner,work,attempt,image)
+   SELECT j.owner,j.work,j.attempt,? FROM draw_jobs j WHERE j.owner=? AND j.work=? AND j.attempt=? AND `+importableResult, id, u.ID, job.Work, job.Attempt)
+		if err != nil {
+			fail(w, 503, "临时图片登记失败，请稍后再试")
+			return
+		}
+		if n, err := res.RowsAffected(); err != nil || n != 1 {
+			fail(w, 409, "临时结果已变化，请刷新历史")
+			return
+		}
 		reply(w, map[string]any{"url": "/media/" + id, "width": cfg.Width, "height": cfg.Height})
 		return
 	}
 	reply(w, "/media/"+id)
+}
+func makeThumb(w http.ResponseWriter, b []byte, limit int) (image.Config, string, []byte) {
+	cfg, kind, e := image.DecodeConfig(bytes.NewReader(b))
+	if e != nil || cfg.Width <= 0 || cfg.Height <= 0 || cfg.Width > 16384 || cfg.Height > 16384 || int64(cfg.Width)*int64(cfg.Height) > 24000000 {
+		fail(w, 400, "仅支持 JPEG、PNG、WebP、GIF，最多 2400 万像素")
+		return image.Config{}, "", nil
+	}
+	src, _, e := image.Decode(bytes.NewReader(b))
+	if e != nil {
+		fail(w, 400, "无法解码图片")
+		return image.Config{}, "", nil
+	}
+	scale := max(cfg.Width, cfg.Height, limit)
+	dst := image.NewRGBA(image.Rect(0, 0, max(1, cfg.Width*limit/scale), max(1, cfg.Height*limit/scale)))
+	draw.Draw(dst, dst.Bounds(), image.White, image.Point{}, draw.Src)
+	draw.ApproxBiLinear.Scale(dst, dst.Bounds(), src, src.Bounds(), draw.Over, nil)
+	var thumb bytes.Buffer
+	if jpeg.Encode(&thumb, dst, &jpeg.Options{Quality: 86}) != nil {
+		fail(w, 500, "生成缩略图失败")
+		return image.Config{}, "", nil
+	}
+	return cfg, kind, thumb.Bytes()
 }
 func media(w http.ResponseWriter, r *http.Request, u user) {
 	var data []byte

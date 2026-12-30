@@ -915,7 +915,7 @@ body.dark :is(.expiryFlag,#expiryJump){color:#ffda98;background:#41321e}.jobRow:
 </dialog>
 <dialog id="jobDialog" class="mini" aria-label="生图控制台">
  <div class="studioHd between"><div class="row"><span class="spark" data-i="spark"></span><h2>生图控制台</h2></div><div class="row"><button type="button" id="showCosts" aria-haspopup="dialog" title="查看绘图费用明细"><span id="jobWallet" class="tiny"></span><b>费用</b></button><button class="ico" type="button" data-close data-i="close" aria-label="关闭生图控制台"></button></div></div>
- <div class="mobileSteps" aria-label="生图步骤"><button id="stepForm">生成参数</button><button id="stepResults">生成结果</button><button id="stepPast">生成历史</button></div>
+ <div class="mobileSteps" aria-label="生图步骤"><button id="stepForm">生成参数</button><button id="stepResults">生成结果</button><button id="stepGallery">结果图库</button><button id="stepPast">生成历史</button></div>
  <p class="consoleAlert" id="consoleAlert" role="alert" tabindex="-1" hidden></p>
  <div class="jobLayout">
   <form id="jobForm">
@@ -936,7 +936,7 @@ body.dark :is(.expiryFlag,#expiryJump){color:#ffda98;background:#41321e}.jobRow:
    <div class="submitBlock"><p class="tiny" id="jobConsent"></p><button class="primary" id="jobSubmit" data-i="spark" disabled>加入队列</button></div>
   </form>
   <section id="jobOutput">
-   <div class="between jobTabs"><div class="flow"><button id="jobsNow" aria-pressed="true">任务与结果</button><button id="jobsPast" aria-pressed="false">生成历史</button></div><button type="button" id="jobRefresh" class="jobLink">刷新</button></div>
+   <div class="between jobTabs"><div class="flow"><button id="jobsNow" aria-pressed="true">任务与结果</button><button id="jobsGallery" aria-pressed="false">结果图库</button><button id="jobsPast" aria-pressed="false">生成历史</button></div><button type="button" id="jobRefresh" class="jobLink">刷新</button></div>
    <p id="usageError" class="tiny" role="status"></p>
    <p id="jobError" class="tiny" role="status"></p>
    <div id="jobQueue">
@@ -950,6 +950,17 @@ body.dark :is(.expiryFlag,#expiryJump){color:#ffda98;background:#41321e}.jobRow:
      <p class="tiny jobFoot">仅自己可见 · 保存后可在作品库编辑，清理记录不会删除作品。</p>
     </div>
    </div>
+   <p id="resultLoading" class="tiny" role="status" hidden></p>
+   <section id="resultGallery" aria-label="结果图库" hidden>
+    <div class="rgSearch"><input id="resultSearch" type="search" aria-label="搜索生成结果" placeholder="搜索提示词或模型" maxlength="160"><select id="resultScope" aria-label="结果状态"><option value="all">全部结果</option><option value="open">未入库</option><option value="saved">已入库</option><option value="soon">即将到期</option><option value="trash">回收站</option></select></div>
+    <div class="between rgSummary"><span id="resultCount" class="tiny"></span><button type="button" class="jobLink" id="resultAll">全选</button></div>
+    <div id="resultInfo" role="status" hidden></div>
+    <div id="resultGroups"></div>
+    <div class="rgDock">
+     <div class="rgTotal"><strong id="resultChosen" aria-live="polite"></strong><button type="button" class="jobLink" id="resultClear">清空</button></div>
+     <div class="rgActions"><button type="button" id="resultSeparate">分别入库</button><button type="button" id="resultMerge">合并入库</button><button type="button" id="resultAppend">追加到作品</button></div>
+    </div>
+   </section>
    <div id="jobHistory" hidden><p class="tiny">最近 7 天 · 最多保留 80 张，清理记录不可撤销。</p><button type="button" id="expiryJump" hidden></button>
     <div class="cleanupTools" id="historyCleanup" hidden>
      <label>提交时间<select id="historyRange" aria-label="按提交时间选择清理范围">
@@ -968,6 +979,22 @@ body.dark :is(.expiryFlag,#expiryJump){color:#ffda98;background:#41321e}.jobRow:
     <p id="historyResult" class="tiny" role="status" hidden></p><p id="jobStats" class="tiny"></p><div id="jobRows"></div></div>
   </section>
  </div>
+</dialog>
+<dialog id="resultImport" class="mini" aria-labelledby="importTitle">
+ <div class="between"><h2 id="importTitle"></h2><button type="button" class="ico" id="importClose" data-i="close" aria-label="关闭入库确认"></button></div>
+ <p id="importIntro"></p>
+ <div id="importStrip"></div>
+ <div id="importNew">
+  <label id="importNameField">作品标题<input id="importName" maxlength="96" autocomplete="off"></label>
+  <div class="rgFields"><label>分类<select id="importCategory"></select></label><label>标签<input id="importTags" placeholder="用逗号分隔" maxlength="168" autocomplete="off"></label></div>
+ </div>
+ <div id="importExisting" hidden>
+  <label>查找作品<input id="importQuery" type="search" placeholder="搜索标题、分类或标签" maxlength="160" autocomplete="off"></label>
+  <label>追加到<select id="importTarget"></select></label>
+  <div id="importCapacity"></div>
+ </div>
+ <p id="importHint"></p><p id="importProgress" role="status"></p>
+ <div class="rgConfirm"><button type="button" id="importCancel" class="ghost">取消</button><button type="button" id="importConfirm" class="primary">确认入库</button></div>
 </dialog>
 <dialog id="drawCosts" class="mini" aria-labelledby="costTitle">
  <div class="between costTop"><div><h2 id="costTitle">绘图费用</h2><span id="costPeriod" class="tiny"></span></div><button type="button" class="ico" data-close data-i="close" aria-label="关闭费用面板"></button></div>
@@ -1482,11 +1509,11 @@ async function dbStart(){
  $('who').textContent=s.name;$('avatarLetter').textContent=Array.from(s.name)[0]?.toUpperCase()||'';$('accountRole').textContent=s.admin?'管理员':'个人账号';$('accounts').hidden=!s.admin;categories();render();drawingConsole.sync();
 }
 async function uploadImage(src){if(src.startsWith('/media/'))return src;if(!validSrc(src))throw Error('请选择 PNG、JPEG、WebP 或 GIF 图片');const blob=await (await fetch(src)).blob();if(blob.size>30*1024*1024)throw Error('单张图片不可超过 30 MB');const url=await api('upload',blob);try{const im=new Image();im.src=src;await im.decode();coverSizes[url]=[im.naturalWidth,im.naturalHeight];coverShapes[url]=im.naturalWidth===im.naturalHeight?'square':im.naturalWidth>im.naturalHeight?'wide':'tall'}catch{}return url}
-async function commit(rows=[],remove=[],settings=null,onError=null){
+async function commit(rows=[],remove=[],settings=null,onError=null,fromJobs=undefined){
  if(writing){toast('上次保存尚未完成，请稍后再试');return false}writing=true;
  try{
  const clean=[];for(const row of rows){let images=[];if(row.images.length>20)throw Error('每件作品最多 20 张图片');for(let src of row.images)images.push(await uploadImage(src));clean.push({...row,images})}
- const result=await api('save',{rev,rows:clean,remove,settings});rev=result.rev;bin=result.trash||[];const changed=new Set([...remove,...clean.map(r=>r.id)]);items=items.filter(r=>!changed.has(r.id)).concat(clean);
+ const result=await api('save',{rev,rows:clean,remove,settings,fromJobs});rev=result.rev;bin=result.trash||[];const changed=new Set([...remove,...clean.map(r=>r.id)]);items=items.filter(r=>!changed.has(r.id)).concat(clean);
  if(settings)prefs=settings;categories();render();return true
  }catch(e){if(onError)onError(e);else toast(e.message);return false}finally{writing=false}
 }

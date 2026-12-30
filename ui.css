@@ -135,3 +135,51 @@ body[data-pwa-locked] dialog:not(#pwaLock)::backdrop{background:transparent;back
 @media(max-width:930px){#runModels section{padding:7px 9px}#resultDestination{gap:8px}#jobDialog .drawShortcuts button{padding:5px 7px}}
 @media(max-width:760px){#showCosts{padding:6px 10px;gap:5px}#jobDialog .drawShortcuts button{min-height:36px}#showCosts #jobWallet{display:none}#jobDialog .presetBar select{width:0}#drawCosts{padding:17px}}
 @media(max-width:540px){#resultDestination{grid-template-columns:minmax(0,1fr)}#runModels{grid-auto-flow:row;gap:5px}#runModels section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:7px}#runModels section small{margin:0;grid-area:2/1}#runModels section span{align-self:center;grid-area:1/2/3/3;text-align:right}}
+/* Private job results: phone layouts share the same selection and confirmation. */
+#resultGallery{padding:15px 0 0;min-width:0}
+#jobDialog .jobTabs>.flow{gap:2px}
+.rgSearch,.rgFields{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,29%);gap:10px}
+.rgSearch :is(input,select),#resultImport :is(input,select){min-width:0;width:100%;border-radius:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:10px 12px;font-size:14px}
+.rgSummary{margin:9px 0 2px}.rgSummary .jobLink{font-size:13px}
+#resultInfo,#importHint{font-size:13px;color:var(--tone);background:var(--wash);line-height:1.65;padding:10px 13px;border-radius:12px;overflow-wrap:anywhere}
+.rgEmpty{display:grid;place-items:center;padding:48px 8px;text-align:center;min-height:180px;color:var(--muted);font-size:14px;line-height:1.7}
+.rgHead{margin:16px 0 9px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rgHead strong,.rgModel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rgHead strong{font-size:14px;font-weight:630}.rgHead span{flex:none;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.rgHead .jobWarn,#resultImport .jobWarn{color:var(--feedback)}
+.rgGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rgTile{position:relative;border-radius:14px;overflow:hidden;min-width:0;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.rgTile.rgSelected{outline:2px solid var(--tone);outline-offset:1px;background:var(--wash)}
+#resultGroups .rgPicture{display:block;width:100%;aspect-ratio:1.32;background:var(--soft);border-radius:0;padding:0;cursor:zoom-in;overflow:hidden}
+.rgPicture img,.rgPreview img{display:block;width:100%;height:100%;object-fit:cover}.rgBroken{padding:12px;font-size:12px}
+.rgModel{display:block;padding:9px 11px;line-height:1.3;font-size:12px;font-weight:580;color:var(--secondary)}
+#jobDialog .rgPick{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:32px;height:32px;padding:0;border-radius:50%;font-size:14px;font-weight:650;background:#12282166;border:2px solid #fff;box-shadow:0 1px 6px #0002;color:#fff}
+#jobDialog .rgPick[aria-pressed=true]{background:var(--solid);color:var(--on-solid)}
+#jobDialog .rgPick:disabled:not(:empty){width:auto;height:26px;padding:0 9px;opacity:1;background:#102b28bf;border-radius:10px;font-size:12px;border:none}
+#resultGallery :focus-visible,#resultImport :focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.rgDock{position:sticky;bottom:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:17px 0 0;background:var(--bg);padding:10px 12px;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.rgTotal,.rgActions,.rgConfirm{display:flex;align-items:center;gap:8px}
+.rgTotal strong{font-size:13px;font-variant-numeric:tabular-nums}.rgTotal .jobLink{font-size:13px}
+.rgActions button{padding:10px 13px;white-space:nowrap;font-size:13px;font-weight:620;color:var(--tone);background:var(--wash);border-radius:10px}
+.rgActions #resultMerge,#resultImport .primary{background:var(--solid);color:var(--on-solid)}
+#resultImport{width:min(520px,94vw);max-height:90dvh;padding:24px;overflow:auto;color:var(--ink);background:var(--bg)}
+#resultImport h2{font-size:21px;margin:0}#resultImport .between{justify-content:space-between}
+#resultImport label{display:block;color:var(--secondary);font-size:13px;font-weight:600;margin-top:14px;min-width:0}
+#resultImport :is(input,select){margin:6px 0 0;font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.rgFields{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+#importIntro,#importCapacity,#importProgress{font-size:13px;overflow-wrap:anywhere;color:var(--secondary);line-height:1.65;margin:10px 0}
+#importProgress:empty{display:none}#importHint{margin:16px 0 0}
+#importStrip{display:flex;gap:10px;overflow-x:auto;padding:4px;scrollbar-width:thin;overscroll-behavior-x:contain}
+#importStrip .rgPreview{flex:none;position:relative;width:92px;height:86px;background:var(--soft);border-radius:11px;padding:0;overflow:hidden}
+#importStrip .rgPreview[aria-pressed=true]{outline:2px solid var(--tone);outline-offset:2px}
+.rgPreview span{position:absolute;left:5px;bottom:5px;font-size:11px;font-weight:580;color:white;background:#0c2024b0;padding:4px 7px;border-radius:7px}
+.rgPreview[aria-pressed=true] span{background:var(--solid);color:var(--on-solid)}
+.rgConfirm{justify-content:flex-end;margin-top:18px}.rgConfirm button{min-height:42px;border-radius:12px;padding:0 20px;font-size:14px;font-weight:600}
+#resultImport button:disabled{opacity:.55;cursor:default}
+@media(max-width:980px){.rgGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.rgTotal,.rgActions{width:100%;justify-content:space-between}.rgActions button{flex:1;padding:10px 4px}#jobDialog .jobTabs>.flow button{font-size:12px;padding:8px}}
+@media(max-width:760px){
+ #jobDialog .mobileSteps{grid-template-columns:repeat(4,minmax(0,1fr))}#jobDialog .mobileSteps button{padding-inline:1px;font-size:13px}
+ #resultGallery{padding-top:0}.rgGrid{gap:10px}.rgDock{padding:9px;gap:6px}.rgActions{gap:5px}.rgActions button{font-size:12px}
+ .rgSearch :is(input,select){padding-inline:8px}#resultImport{padding:18px}#resultImport :is(input,select){font-size:16px}
+ #importStrip .rgPreview{width:75px;height:75px}.rgPicture{min-height:100px}
+}
