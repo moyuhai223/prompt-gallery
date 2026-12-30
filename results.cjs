@@ -2,7 +2,8 @@
 // A result is identified by a private job UUID AND its attempt, not a position.
 const resultTools = (() => {
   const limit = 20;
-  const key = ({j}) => `${j.work}:${j.attempt}`;
+  const identity = j => `${j.work}:${j.attempt}`;
+  const key = ({j}) => identity(j);
   const modes = {separate:'分别入库', merge:'合并入库', append:'追加到作品'};
   const fold = s => s.toLocaleLowerCase();
   function visible(batches, term, scope, now, savable) {
@@ -38,7 +39,94 @@ const resultTools = (() => {
     return [{...base, updated:now, images:base.images.concat(ordered.map(e=>e.url)),
       memo:[base.memo,...notes].filter(Boolean).join('\n\n')}];
   }
-  function mount({batches,now,savable,stamp,view,source,savePlan,title,busy,save}) {
+  const available=j=>j.state==='done'&&j.available!==false;
+  const ref=({work,attempt})=>({work,attempt});
+  // Keep the order seen on opening. Polls can remove unavailable results,
+  // but a freshly finished job must never move the user's current picture.
+  function reconcile(queue,at,live){
+    const index=new Map(live.filter(available).map(j=>[identity(j),j]));
+    const matched=queue.map(j=>index.get(identity(j)));
+    const before=matched.slice(0,at).filter(Boolean).length;
+    const jobs=matched.filter(Boolean);
+    return {jobs,at:Math.min(before,jobs.length-1)};
+  }
+  function mountViewer({batches,source,busy,changed}){
+    const light=$('jobLight'),confirm=$('discardResult'),remove=$('jobRemove');
+    const ids={zoom:'jobLight',big:'jobFull',lightTitle:'jobFullName',lightStatus:'jobStatusText',lightProgress:'jobLoadProgress'};
+    const viewer=pictureViewer.mount(id=>$(ids[id]||id.replace(/^light/,'job')),step);
+    let jobs=[],at=0,removing=false,chosen=null;
+    const live=()=>batches().flatMap(b=>b.jobs);
+    function position(j){
+      $('jobPosition').textContent=`任务 ${j.id} · ${j.inLibrary?'已入库':j.inTrash?'回收站':'未入库'}`;
+    }
+    function display(original){
+      const j=jobs[at],src=source(j);
+      $('jobDownload').href=src;position(j);
+      viewer.show({src,thumb:src+'&thumb=1',title:j.model,number:at+1,count:jobs.length},original);
+    }
+    function open(j,list){
+      if(removing||light.open)return;
+      jobs=reconcile(list,0,live()).jobs;
+      at=jobs.findIndex(x=>identity(x)===identity(j));
+      if(at<0){toast('临时图已清理，请刷新核对。');return}
+      showDialog('jobLight');display(true);
+    }
+    function step(by){
+      if(jobs.length<2||confirm.open||removing)return;
+      at=(at+by+jobs.length)%jobs.length;display(false);
+    }
+    function update(){
+      if(!light.open||removing)return;
+      const before=jobs[at],current=reconcile(jobs,at,live());
+      jobs=current.jobs;at=current.at;
+      if(!jobs.length||identity(before)!==identity(jobs[at])){
+        if(confirm.open)confirm.close();
+        if(!jobs.length){light.close();return}
+        display(false);return;
+      }
+      position(jobs[at]);
+      $('jobPage').textContent=`${at+1} / ${jobs.length}`;
+      $('jobPrev').hidden=$('jobNext').hidden=jobs.length<2;
+    }
+    light.addEventListener('keydown',e=>{
+      if(e.ctrlKey||e.metaKey||e.altKey||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+      e.preventDefault();step(e.key==='ArrowRight'?1:-1);
+    });
+    light.addEventListener('close',()=>{if(!light.open){jobs=[];$('jobDownload').removeAttribute('href')}});
+    remove.onclick=()=>{
+      if(removing||busy()||!jobs[at])return;
+      chosen=jobs[at];$('discardThumb').src=source(chosen)+'&thumb=1';
+      $('discardModel').textContent=`${chosen.model} · 任务 ${chosen.id}`;
+      $('discardStatus').textContent=chosen.inLibrary?'已入库，作品中的图片会保留。':chosen.inTrash?'回收站中的作品会保留。':'尚未入库，请先下载需要保留的原图。';
+      $('discardError').hidden=true;showDialog('discardResult');
+    };
+    $('discardCancel').onclick=()=>confirm.close();
+    confirm.addEventListener('cancel',e=>{if(removing)e.preventDefault()});
+    confirm.addEventListener('click',e=>{if(removing&&e.target===confirm)e.stopImmediatePropagation()},true);
+    confirm.addEventListener('close',()=>{if(!confirm.open){chosen=null;$('discardThumb').removeAttribute('src')}});
+    $('discardConfirm').onclick=async()=>{
+      const j=chosen;if(removing||!j||busy()||!confirm.open)return;
+      removing=true;$('discardConfirm').disabled=$('discardCancel').disabled=true;
+      $('discardConfirm').textContent='删除中…';
+      try{
+        await api('jobs/discard',ref(j));
+        for(const item of live())if(identity(item)===identity(j))item.available=false;
+        confirm.close();
+      }catch(e){
+        $('discardError').hidden=false;
+        $('discardError').textContent=e.status&&!e.uncertain?e.message:'删除未确认，请关闭后刷新核对。';
+      }finally{
+        removing=false;$('discardConfirm').disabled=$('discardCancel').disabled=false;
+        $('discardConfirm').textContent='确认删除';changed();
+      }
+    };
+    function reset(){if(confirm.open)confirm.close();if(light.open)light.close();jobs=[]}
+    return {open,update,reset};
+  }
+  function mount({batches,now,savable,stamp,source,savePlan,title,busy,save,changed}) {
+    const viewer=mountViewer({batches,source,busy,changed});
+    let zipOnly=false,transfer=null;
+    const canSelect=j=>zipOnly?available(j):savable(j);
     const box=$('resultGallery'),groups=$('resultGroups'),dialog=$('resultImport');
     const picked=new Set(),choices=new Map(),previews=new Map();
     let shown=[],lastRender='',mode='',cover=0,selection=[],pending=false,blocked=false,session=null;
@@ -50,20 +138,60 @@ const resultTools = (() => {
       img.onerror=()=>{img.alt='预览不可用';img.classList.add('rgBroken')};
       img.src=source(j)+'&thumb=1';return img;
     };
+    function zipStatus(text,warn=false){
+      const status=$('resultZipStatus');status.hidden=!text;status.textContent=text;status.classList.toggle('jobWarn',warn);
+    }
+    function purpose(download){
+      if(transfer||pending)return;
+      zipOnly=download;zipStatus('');note('');paint();
+    }
+    $('resultImportMode').onclick=()=>purpose(false);
+    $('resultZipMode').onclick=()=>purpose(true);
+    $('resultZip').onclick=async()=>{
+      if(transfer||busy()||!picked.size||pending)return;
+      const index=new Map(shown.map(e=>[key(e),e.j]));
+      const selected=[...picked].map(id=>index.get(id));
+      if(selected.some(j=>!j||!available(j))){paint();return}
+      const task=transfer=new AbortController(),account=owner;
+      sync();zipStatus(`正在打包 ${selected.length} 张原图…`);
+      try{
+        const response=await fetch('/api/jobs/export',{method:'POST',signal:task.signal,
+          headers:{'Content-Type':'application/json','X-Owner':String(account),'X-Prompt':'1'},
+          body:JSON.stringify({results:selected.map(ref)})});
+        if(response.status===401){pwaSession.restart();return}
+        const type=response.headers.get('Content-Type')||'';
+        if(!response.ok||!type.startsWith('application/zip')){
+          const msg=type.startsWith('text/plain')?(await response.text()).trim().slice(0,160):'';
+          throw Error(msg||'原图打包失败，请刷新重试。');
+        }
+        const blob=await response.blob(),size=Number(response.headers.get('Content-Length'));
+        if(!blob.size||(size&&!response.headers.has('Content-Encoding')&&size!==blob.size))throw Error('压缩包不完整，请重试。');
+        if(transfer!==task||account!==owner)return;
+        saveBlob(blob,'prompt-results.zip');zipStatus(`已请求下载 ${selected.length} 张原图，请在浏览器下载列表中查看。`);
+      }catch(e){if(transfer===task)zipStatus(e instanceof TypeError?'网络中断，请刷新后重新下载。':e.message,true)}
+      finally{if(transfer===task){transfer=null;sync()}}
+    };
     function sync(){
       const n=picked.size,order=new Map([...picked].map((id,i)=>[id,i+1]));
       let canPick=0;
       for(const [id,{pick,j}] of choices){
-        const rank=order.get(id),can=savable(j);
+        const rank=order.get(id),can=canSelect(j);
         if(can)canPick++;
         press(pick,!!rank);pick.disabled=!can||(!rank&&n===limit);
         pick.textContent=rank||(!can?(j.inLibrary?'已入库':'回收站'):'');
+        pick.setAttribute('aria-label',`${can?'选择':j.inLibrary?'已入库':'回收站'} · 任务 ${j.id} · ${j.model}`);
         pick.title=rank?'取消选择':!can?pick.textContent:n===limit?'每次最多 20 张':'选择图片';
         pick.parentElement.classList.toggle('rgSelected',!!rank);
       }
+      box.dataset.download=String(zipOnly);
+      press($('resultZipMode'),zipOnly);press($('resultImportMode'),!zipOnly);
+      $('resultZipMode').disabled=$('resultImportMode').disabled=!!transfer;
+      box.querySelector('.rgActions').hidden=zipOnly;
+      $('resultZip').disabled=!n||!!transfer||busy();
+      $('resultZip').textContent=transfer?'打包中…':'下载 ZIP';
       $('resultChosen').textContent=`已选 ${n} / ${limit}`;
       $('resultCount').textContent=`${shown.length} 张结果 · ${canPick} 张可选`;
-      $('resultAll').textContent=canPick>limit?'选满 20 张':'全选可入库';
+      $('resultAll').textContent=canPick>limit?'选满 20 张':zipOnly?'全选可下载':'全选可入库';
       $('resultAll').disabled=!canPick||n===Math.min(limit,canPick);
       $('resultClear').disabled=!n;
       $('resultSeparate').disabled=!n||busy();$('resultMerge').disabled=n<2||busy();
@@ -75,24 +203,24 @@ const resultTools = (() => {
     function card(entry,i){
       const {j}=entry,id=key(entry),tile=el('article','rgTile');
       const zoom=el('button','rgPicture');zoom.type='button';zoom.setAttribute('aria-label',`查看原图 ${i} · ${j.model}`);
-      zoom.onclick=()=>view(j);
+      zoom.onclick=()=>viewer.open(j,shown.map(e=>e.j));
       if(!previews.has(id))previews.set(id,thumb(entry));
       zoom.append(previews.get(id));
       const pick=el('button','rgPick');pick.type='button';pick.dataset.pick=j.id;
-      pick.setAttribute('aria-label',`${savable(j)?'选择':j.inLibrary?'已入库':'回收站'} ${i} · ${j.model}`);
-      pick.onclick=()=>{if(picked.has(id))picked.delete(id);else if(picked.size<limit&&savable(j))picked.add(id);note('');sync()};
+      pick.onclick=()=>{if(picked.has(id))picked.delete(id);else if(picked.size<limit&&canSelect(j))picked.add(id);note('');sync()};
       const model=el('span','rgModel',j.model);model.title=j.model;
       tile.append(zoom,pick,model);choices.set(id,{j,pick});return tile;
     }
     function paint(){
+      viewer.update();
       if(box.hidden)return;
       const clock=now();shown=visible(batches(),val('resultSearch'),val('resultScope'),clock,savable);
-      const available=new Set(shown.filter(e=>savable(e.j)).map(key));
+      const available=new Set(shown.filter(e=>canSelect(e.j)).map(key));
       for(const id of picked)if(!available.has(id)){picked.delete(id);if(!pending)note('已移除不可用或不在当前筛选中的选择。')}
       const sign=JSON.stringify(shown.map(e=>[key(e),e.j.inLibrary,e.j.inTrash,Math.floor(clock/60000)]));
       if(sign!==lastRender || !groups.childElementCount){
         lastRender=sign;choices.clear();const list=document.createDocumentFragment();
-        const live=new Set(batches().flatMap(b=>b.jobs.filter(j=>j.state==='done'&&j.available!==false).map(j=>key({j}))));
+        const live=new Set(batches().flatMap(b=>b.jobs.filter(j=>j.state==='done'&&j.available!==false).map(j=>identity(j))));
         for(const [id,img] of previews)if(!live.has(id)||img.classList.contains('rgBroken'))previews.delete(id);let group,grid;
         if(!shown.length)list.append(el('p','rgEmpty',val('resultSearch')||val('resultScope')!=='all'?'没有匹配的结果，请调整筛选条件。':'暂无成功的生成结果。生成完成后，可在这里跨批次选图。'));
         shown.forEach((e,i)=>{
@@ -110,6 +238,7 @@ const resultTools = (() => {
       sync();
     }
     function reset(){
+      viewer.reset();transfer?.abort();transfer=null;zipOnly=false;zipStatus('');
       picked.clear();choices.clear();previews.clear();shown=[];lastRender='';groups.replaceChildren();note('');
       $('resultSearch').value='';$('resultScope').value='all';
     }
@@ -137,7 +266,7 @@ const resultTools = (() => {
       [...$('importStrip').children].forEach((btn,i)=>{press(btn,i===cover);btn.lastChild.textContent=i===cover?'封面':i+1});
     }
     function open(next){
-      if(busy()||pending||dialog.open)return;
+      if(zipOnly||busy()||pending||dialog.open)return;
       const index=new Map(shown.map(e=>[key(e),e]));
       selection=savePlan([...picked].map(id=>index.get(id)).filter(Boolean));
       if(!selection.length||selection.length!==picked.size||selection.length>limit||(next==='merge'&&selection.length<2)){paint();return}
@@ -177,7 +306,7 @@ const resultTools = (() => {
       finally{lock(false);paint()}
     }
     $('resultScope').onchange=$('resultSearch').oninput=()=>{note('');paint()};
-    $('resultAll').onclick=()=>{for(const e of shown)if(savable(e.j)&&picked.size<limit)picked.add(key(e));note('');sync()};
+    $('resultAll').onclick=()=>{for(const e of shown)if(canSelect(e.j)&&picked.size<limit)picked.add(key(e));note('');sync()};
     $('resultClear').onclick=()=>{picked.clear();note('');sync()};
     $('resultSeparate').onclick=()=>open('separate');$('resultMerge').onclick=()=>open('merge');$('resultAppend').onclick=()=>open('append');
     $('importName').oninput=$('importTarget').onchange=validate;$('importQuery').oninput=listTargets;
@@ -186,8 +315,8 @@ const resultTools = (() => {
     dialog.addEventListener('cancel',e=>{if(pending)e.preventDefault()});
     dialog.addEventListener('click',e=>{if(e.target===dialog&&pending)e.stopImmediatePropagation()},true);
     dialog.addEventListener('close',()=>{selection=[];session=null;$('importStrip').replaceChildren();$('importTarget').replaceChildren()});
-    return {paint,reset};
+    return {paint,reset,view:viewer.open};
   }
-  return {mount,visible,plan};
+  return {mount,visible,plan,reconcile};
 })();
 if(typeof module!=='undefined')module.exports=resultTools;

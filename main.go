@@ -507,6 +507,10 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		preview(w, r, u, true)
 	case path == "/api/library":
 		library(w, r, u)
+	case post && path == "/api/jobs/discard":
+		discardResult(w, r, u)
+	case post && path == "/api/jobs/export":
+		exportResults(w, r, u)
 	case path == "/api/jobs":
 		drawingJobs(w, r, u)
 	case path == "/api/jobs/image" && !post:

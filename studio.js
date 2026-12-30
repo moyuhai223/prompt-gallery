@@ -144,7 +144,7 @@ const studioTools=(()=>{
   return {clear,controls,cancelPending,get revision(){return revision},fromResult:src=>add([src],true),get refs(){return refs.slice()},get mask(){return mask},get busy(){return busy}};
  }
  function compare(batch,source){
-  const jobs=batch.jobs.filter(j=>j.state==='done'),stage=$('compareStage');stage.classList.remove('slide');$('compareSplit').hidden=true;$('compareMode').textContent='滑动对比';$('compareZoom').value=100;$('compareSplit').value=50;
+  const jobs=batch.jobs.filter(j=>j.state==='done'&&j.available!==false),stage=$('compareStage');stage.classList.remove('slide');$('compareSplit').hidden=true;$('compareMode').textContent='滑动对比';$('compareZoom').value=100;$('compareSplit').value=50;
   for(const [i,id] of ['A','B'].entries()){
    const select=$('compare'+id),alternate=jobs.findIndex(j=>j.slot!==jobs[0].slot||j.model!==jobs[0].model);
    select.replaceChildren(...jobs.map((j,k)=>new Option(`${k+1} · ${j.model}${j.label?' · '+j.label:''}`,k)));

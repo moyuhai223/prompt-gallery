@@ -2,6 +2,7 @@ package main
 
 import (
 	"database/sql"
+	"fmt"
 	"net/http"
 )
 
@@ -85,10 +86,11 @@ func resultPreview(w http.ResponseWriter, r *http.Request, owner int64, key stri
 		fail(w, 404, "结果不存在或已清理")
 		return
 	}
-	_, _, thumb := makeThumb(w, raw, 420)
+	cfg, _, thumb := makeThumb(w, raw, 420)
 	if thumb == nil {
 		return
 	}
+	w.Header().Set("X-Original-Size", fmt.Sprintf("%dx%d", cfg.Width, cfg.Height))
 	w.Header().Set("Content-Type", "image/jpeg")
 	w.Write(thumb)
 }

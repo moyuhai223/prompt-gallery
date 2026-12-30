@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {plan,visible}=require('./results.cjs');
+const {plan,visible,reconcile}=require('./results.cjs');
 const pair=[0,1].map(i=>({b:{prompt:`prompt${i}`},j:{work:`work${i}`,model:`model${i}`},name:`name${i}`,cat:`cat${i}`,params:`params${i}`,url:`url${i}`}));
 const opts={cat:'人像',tags:'A,B',name:'跨批次',id:'merged',cover:1};
 test('result gallery filters private successes and expiring unsaved jobs',()=>{
@@ -29,4 +29,21 @@ test('no truncation, duplicates, empty merges or demo writes',()=>{
   assert.equal(plan('merge',group.slice(0,20),opts,1)[0].images.length,20);
   for(const entries of [[],[pair[0]],group,[pair[0],pair[0]]])assert.throws(()=>plan('merge',entries,opts,1));
   for(const target of [null,{demo:true,images:['a']},{images:Array(19).fill('x')}])assert.throws(()=>plan('append',pair,{target},1));
+});
+
+const queue=[0,1,2,3].map(i=>({work:`image${i}`,attempt:1,state:'done',available:true}));
+test('viewer keeps filtered order and current job when new results arrive',()=>{
+  const list=[queue[2],queue[0],queue[3]];
+  const current=reconcile(list,1,[...queue].reverse());
+  assert.deepEqual(current,{jobs:list,at:1});
+  assert.deepEqual(reconcile(list,1,[queue[0],queue[3]]),{jobs:[queue[0],queue[3]],at:0});
+});
+test('discard selects next, or previous at the end, and closes on empty',()=>{
+  assert.deepEqual(reconcile(queue,1,[queue[0],queue[2],queue[3]]),{jobs:[queue[0],queue[2],queue[3]],at:1});
+  assert.equal(reconcile(queue,3,queue.slice(0,3)).at,2);
+  assert.deepEqual(reconcile(queue,1,[]),{jobs:[],at:-1});
+});
+test('viewer rejects changed attempts, failed and unavailable output',()=>{
+  const live=[{...queue[0],attempt:2},{...queue[1],state:'failed'},{...queue[2],available:false},{...queue[3],inLibrary:true}];
+  assert.deepEqual(reconcile(queue,2,live),{jobs:[live[3]],at:0});
 });

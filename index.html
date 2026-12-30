@@ -953,12 +953,13 @@ body.dark :is(.expiryFlag,#expiryJump){color:#ffda98;background:#41321e}.jobRow:
    <p id="resultLoading" class="tiny" role="status" hidden></p>
    <section id="resultGallery" aria-label="结果图库" hidden>
     <div class="rgSearch"><input id="resultSearch" type="search" aria-label="搜索生成结果" placeholder="搜索提示词或模型" maxlength="160"><select id="resultScope" aria-label="结果状态"><option value="all">全部结果</option><option value="open">未入库</option><option value="saved">已入库</option><option value="soon">即将到期</option><option value="trash">回收站</option></select></div>
-    <div class="between rgSummary"><span id="resultCount" class="tiny"></span><button type="button" class="jobLink" id="resultAll">全选</button></div>
+    <div class="between rgSummary"><div class="rgPurpose" role="group" aria-label="选图用途"><button type="button" id="resultImportMode" aria-pressed="true">选图入库</button><button type="button" id="resultZipMode" aria-pressed="false">批量下载</button></div><span id="resultCount" class="tiny"></span><button type="button" class="jobLink" id="resultAll">全选</button></div>
     <div id="resultInfo" role="status" hidden></div>
     <div id="resultGroups"></div>
     <div class="rgDock">
-     <div class="rgTotal"><strong id="resultChosen" aria-live="polite"></strong><button type="button" class="jobLink" id="resultClear">清空</button></div>
+     <div class="rgTotal"><strong id="resultChosen" aria-live="polite"></strong><button type="button" class="jobLink" id="resultClear">清空</button><button type="button" id="resultZip" disabled>下载 ZIP</button></div>
      <div class="rgActions"><button type="button" id="resultSeparate">分别入库</button><button type="button" id="resultMerge">合并入库</button><button type="button" id="resultAppend">追加到作品</button></div>
+     <span id="resultZipStatus" role="status" hidden></span>
     </div>
    </section>
    <div id="jobHistory" hidden><p class="tiny">最近 7 天 · 最多保留 80 张，清理记录不可撤销。</p><button type="button" id="expiryJump" hidden></button>
@@ -1001,7 +1002,29 @@ body.dark :is(.expiryFlag,#expiryJump){color:#ffda98;background:#41321e}.jobRow:
  <div id="costBody" role="status"></div>
  <p class="tiny costFoot">按发送时设置的单价预估，失败或取消也可能计费。未定价请求单列，实际费用请核对服务商账单。</p>
 </dialog>
-<dialog id="jobLight" class="mini" aria-label="查看绘图原图"><div><div class="between"><b id="jobFullName"></b><div class="row"><a id="jobDownload" class="jobLink" download>下载原图</a><button class="ico" data-close data-i="close" aria-label="关闭原图"></button></div></div><img id="jobFull" alt="绘图原图"></div></dialog>
+<dialog id="jobLight" class="mini" aria-label="查看绘图结果">
+ <div class="jrStage"><img id="jobFull" alt="绘图结果" draggable="false"></div>
+ <div class="jrHeader">
+  <div><b id="jobFullName"></b><span id="jobPosition"></span></div>
+  <a id="jobDownload" download>下载原图</a>
+  <button type="button" id="jobRemove">删除临时图</button>
+  <button type="button" class="ico" data-close data-i="close" aria-label="关闭原图" autofocus></button>
+ </div>
+ <div class="jrFooter">
+  <div id="jobState" hidden><span id="jobStatusText" role="status"></span><progress id="jobLoadProgress" max="100" aria-label="原图加载进度" hidden></progress><button type="button" id="jobFetch" hidden>查看原图</button></div>
+  <div class="jrTools" role="group" aria-label="切换与缩放">
+   <button type="button" id="jobPrev" aria-label="上一张" data-i="left"></button><span id="jobPage" aria-live="polite"></span><button type="button" id="jobNext" aria-label="下一张" data-i="right"></button>
+   <button type="button" id="jobMinus" aria-label="缩小">−</button><button type="button" id="jobReset" aria-label="重置缩放" title="恢复适屏 (0)">100%</button><button type="button" id="jobPlus" aria-label="放大">＋</button>
+  </div>
+ </div>
+</dialog>
+<dialog id="discardResult" class="mini" aria-labelledby="discardTitle" aria-describedby="discardWarning">
+ <h2 id="discardTitle">删除这张临时图？</h2>
+ <div class="jrConfirm"><img id="discardThumb" alt="待删除的临时图"><div><b id="discardModel"></b><p id="discardStatus"></p></div></div>
+ <p id="discardWarning">只删除这张生成结果的临时原图，无法撤销。同批其他图片、任务记录和作品库不受影响。</p>
+ <p id="discardError" role="alert" hidden></p>
+ <div class="row"><button class="ghost" type="button" id="discardCancel" autofocus>取消</button><button type="button" id="discardConfirm">确认删除</button></div>
+</dialog>
 <dialog class="mini" id="refDialog" aria-label="选择参考图"><div class="studioHd between"><h2>从作品库添加</h2><button data-close class="ico" data-i="close" aria-label="关闭"></button></div><input type="search" id="refSearch" placeholder="搜索作品名称" aria-label="搜索作品名称"><div id="refGrid"></div></dialog>
 <dialog class="mini" id="maskDialog" aria-label="局部重绘"><div class="studioHd between"><h2>涂抹需要重绘的区域</h2><button data-close class="ico" data-i="close" aria-label="关闭"></button></div><div class="maskStage"><canvas id="maskCanvas"></canvas></div><div class="flow studioHd"><label>笔刷 <input type="range" id="brushSize" min="3" max="180" value="40"></label><button class="jobLink" id="maskClear">清空</button><button id="maskConfirm" class="primary">应用蒙版</button></div></dialog>
 <dialog class="mini" id="studioCompare" aria-label="双图对比"><div class="studioHd between"><h2>双图对比</h2><button data-close class="ico" data-i="close" aria-label="关闭"></button></div><div class="jobOptions"><select id="compareA" aria-label="图片 A"></select><select id="compareB" aria-label="图片 B"></select></div><div id="compareStats" class="jobOptions tiny"><span id="statA"></span><span id="statB"></span></div><div id="compareStage"><img alt="图片 A" id="imageA"><div id="compareClip"><img alt="图片 B" id="imageB"></div></div><div class="studioHd flow"><button id="compareMode" class="jobLink">滑动对比</button><input aria-label="对比分界线" type="range" min="0" max="100" id="compareSplit" hidden><label>同步缩放 <input id="compareZoom" type="range" min="100" max="400" value="100"></label></div></dialog>

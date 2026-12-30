@@ -84,7 +84,7 @@ func drawingResult(w http.ResponseWriter, r *http.Request, u user) {
 		resultPreview(w, r, u.ID, key)
 		return
 	}
-	if !validID.MatchString(key) || db.QueryRow(`SELECT mime,output FROM draw_jobs WHERE owner=? AND work=? AND state='done'`, u.ID, key).Scan(&mime, &data) != nil {
+	if !validID.MatchString(key) || db.QueryRow(`SELECT mime,output FROM draw_jobs WHERE owner=? AND work=? AND state='done' AND length(output) BETWEEN 1 AND 31457280`, u.ID, key).Scan(&mime, &data) != nil {
 		fail(w, 404, "结果不存在或已清理")
 		return
 	}

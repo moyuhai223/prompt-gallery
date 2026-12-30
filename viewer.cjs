@@ -39,6 +39,8 @@ const pictureViewer = (() => {
     function notice(text, action = '', busy = false) {
       $('lightState').hidden = !text;
       status.textContent = text;
+      // Hiding a focused action sends keyboard events to the document body.
+      if (!action && document.activeElement === load) reset.focus({preventScroll: true});
       load.hidden = !action;
       load.textContent = action;
       progress.hidden = !busy;
